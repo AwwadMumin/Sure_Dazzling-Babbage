@@ -1,7 +1,8 @@
 module Zakat
   PURPOSES = %w[personal rental for_sale].freeze
   LIVESTOCK_CATEGORIES = %w[camels sheep cows].freeze
-  OTHER_ASSET_CATEGORIES = (LIVESTOCK_CATEGORIES + %w[money_owed crops]).freeze
+  METAL_CATEGORIES = %w[gold silver jewellery].freeze
+  OTHER_ASSET_CATEGORIES = (METAL_CATEGORIES + LIVESTOCK_CATEGORIES + %w[money_owed crops]).freeze
   IRRIGATIONS = %w[rain mixed paid].freeze
   NISAB_BASES = %w[gold silver].freeze
   MADHHABS = %w[hanafi maliki shafii hanbali].freeze

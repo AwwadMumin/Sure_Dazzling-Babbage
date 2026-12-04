@@ -1,4 +1,4 @@
-# Works out what one user owes in Zakat from the accounts they can see.
+# Works out what one user owes in Zakat from the accounts they own.
 #
 # Money-like wealth is added up in the family currency: cash, trading stocks
 # at full value, long-term stocks at the income they earned over the last
@@ -21,7 +21,7 @@ class Zakat::Calculator
   def currency = family.currency
 
   def accounts
-    @accounts ||= user.accessible_accounts.visible.includes(:accountable).to_a
+    @accounts ||= family.accounts.where(owner_id: user.id).visible.includes(:accountable).to_a
   end
 
   # --- Nisab ---------------------------------------------------------------
@@ -60,10 +60,17 @@ class Zakat::Calculator
   # --- Money ---------------------------------------------------------------
 
   def wealth_lines
-    @wealth_lines ||= [ cash_line, trading_stocks_line, long_term_income_line, for_sale_line, rental_line, owed_to_family_line ].compact
+    @wealth_lines ||= [ cash_line, trading_stocks_line, long_term_income_line, metals_line, for_sale_line, rental_line, owed_to_family_line ].compact
   end
 
   def total_wealth = wealth_lines.sum(&:amount)
+
+  # Currencies with no exchange rate, whose amounts are missing from the figures.
+  def unconverted_currencies
+    total_wealth
+    debts
+    @unconverted.to_a
+  end
 
   def debts
     @debts ||= rules.deduct_debts? ? accounts.select { |a| a.classification == "liability" }.sum { |a| convert(a.balance, a.currency) } : 0.to_d
@@ -112,7 +119,7 @@ class Zakat::Calculator
     when "Depository" then account.classification == "asset" ? balance : 0
     when "Investment" then cash_balance + (balance - cash_balance) * trading_fraction
     when "Vehicle", "Property" then account.accountable.zakat_purpose == "for_sale" ? balance : 0
-    when "OtherAsset" then account.accountable.zakat_category == "money_owed" ? balance : 0
+    when "OtherAsset" then counted_other_asset?(account) ? balance : 0
     else 0
     end
     amount -= balance if rules.deduct_debts? && account.classification == "liability"
@@ -145,6 +152,7 @@ class Zakat::Calculator
     def convert(amount, from_currency)
       Money.new(amount, from_currency).exchange_to(currency).amount
     rescue Money::ConversionError
+      (@unconverted ||= Set.new) << from_currency
       0.to_d
     end
 
@@ -210,6 +218,20 @@ class Zakat::Calculator
       total = (of_type("Vehicle") + of_type("Property")).select { |a| a.accountable.zakat_purpose == "rental" }
                                                          .sum { |a| convert(a.accountable.zakat_rental_income.to_d, a.currency) }
       line(:rental_income, total)
+    end
+
+    def counted_other_asset?(account)
+      case account.accountable.zakat_category
+      when "gold", "silver", "money_owed" then true
+      when "jewellery" then rules.jewellery_zakatable?
+      else false
+      end
+    end
+
+    def metals_line
+      total = other_assets.select { |a| Zakat::METAL_CATEGORIES.include?(a.accountable.zakat_category) && counted_other_asset?(a) }
+                          .sum { |a| convert(a.balance, a.currency) }
+      line(:metals, total)
     end
 
     def owed_to_family_line

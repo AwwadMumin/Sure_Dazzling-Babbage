@@ -51,7 +51,11 @@ en:
     rental_income_hint: Income received from renting it out. Only this income counts, not the value.
     category_label: Zakat type
     category_none: Not a Zakat asset
+    metal_value_hint: Enter the current market value as the balance, priced at the item's own karat. Choose jewellery only for pieces that are worn.
     categories:
+      gold: Gold savings (bars, coins)
+      silver: Silver savings
+      jewellery: Worn gold or silver jewellery
       camels: Camels
       sheep: Sheep and goats
       cows: Cows
@@ -115,6 +119,7 @@ en:
       for_sale: Vehicles and property for sale (full value)
       rental_income: Rental income
       money_owed: Money people owe you
+      metals: Gold and silver
     show:
       title: Zakat
       tabs:
@@ -162,6 +167,8 @@ en:
       price_unavailable: The live price could not be fetched. Enter a price per gram above.
       wealth_title: Zakatable wealth
       wealth_hint: Debts you owe are taken off the total.
+      wealth_hint_no_debts: Under this madhhab, debts you owe are not taken off.
+      missing_rate: "No exchange rate for %{currencies}. Those amounts are missing from the figures below."
       nisab_reached: Nisab reached
       nisab_not_reached: Below nisab
       item: Item

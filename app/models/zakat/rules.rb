@@ -1,19 +1,21 @@
 # The Zakat thresholds and rates for one madhhab. Every madhhab starts from the
-# same figures; change a school's entry in OVERRIDES to give it its own.
+# same figures; a school's entry in OVERRIDES holds where it differs.
 class Zakat::Rules
   DEFAULTS = {
     crop_threshold_kg: 650,
     crop_rates: { "rain" => BigDecimal("0.10"), "mixed" => BigDecimal("0.075"), "paid" => BigDecimal("0.05") },
     livestock_thresholds: { "camels" => 5, "cows" => 30, "sheep" => 40 },
     # Debts the family owes are taken off the zakatable money.
-    deduct_debts: true
+    deduct_debts: true,
+    # Worn gold and silver jewellery counts.
+    jewellery_zakatable: true
   }.freeze
 
   OVERRIDES = {
     "hanafi" => {},
-    "maliki" => {},
-    "shafii" => {},
-    "hanbali" => {}
+    "maliki" => { jewellery_zakatable: false },
+    "shafii" => { jewellery_zakatable: false, deduct_debts: false },
+    "hanbali" => { jewellery_zakatable: false }
   }.freeze
 
   def self.for(madhhab)
@@ -28,6 +30,8 @@ class Zakat::Rules
   end
 
   def deduct_debts? = @config[:deduct_debts]
+
+  def jewellery_zakatable? = @config[:jewellery_zakatable]
 
   def crop_threshold_kg = @config[:crop_threshold_kg]
 
