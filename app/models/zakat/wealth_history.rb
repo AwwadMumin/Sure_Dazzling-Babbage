@@ -33,6 +33,9 @@ class Zakat::WealthHistory
     [ series[:total].fetch(date, 0.to_d) + @calculator.standing_income, 0.to_d ].max
   end
 
+  # Whether any account has a figure for that day.
+  def recorded?(date) = date >= @to || series[:total].key?(date)
+
   # The cash-like part of the wealth that day (debts counted against it).
   def cash(date) = series[:cash].fetch(date, 0.to_d)
 

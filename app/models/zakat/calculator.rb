@@ -113,13 +113,19 @@ class Zakat::Calculator
   # Wealth after debts, before leaving out money already paid on.
   def raw_net_wealth = [ total_wealth - debts, 0.to_d ].max
 
-  # Money already paid Zakat on stays out of new calculations until the year
-  # it was paid for is over.
+  # Payments whose year is not over; see Zakat::Exclusions for what they leave out.
   def exclusions
     @exclusions ||= user.zakat_cycles.paid.to_a.select { |c| c.excluding?(Date.current) }
   end
 
-  def excluded_amount = [ exclusions.sum { |c| c.paid_net.to_d }, raw_net_wealth ].min
+  def excluded_amount
+    @excluded_amount ||= if exclusions.empty?
+      0.to_d
+    else
+      history = Zakat::WealthHistory.new(self, from: exclusions.map(&:paid_on).min)
+      [ Zakat::Exclusions.held(exclusions, history, Date.current), raw_net_wealth ].min
+    end
+  end
 
   def net_wealth = raw_net_wealth - excluded_amount
 

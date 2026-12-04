@@ -126,8 +126,10 @@ class Zakat::Tracker
 
     def replay(from, to, rebuild:)
       nisab = calculator.nisab
-      history = Zakat::WealthHistory.new(calculator, from: from, to: to)
       paid = @user.zakat_cycles.paid.to_a
+      # Back far enough to see whether money paid on early has been held since.
+      reach = paid.select { |c| c.ends_on > from }.map(&:paid_on)
+      history = Zakat::WealthHistory.new(calculator, from: [ from, *reach ].min, to: to)
       forget_unpaid_cycles if rebuild
 
       cycles = open_cycles
@@ -148,7 +150,7 @@ class Zakat::Tracker
     end
 
     def judge(cycles, history, date, paid, nisab)
-      wealth = [ history.raw_net(date) - excluded_on(paid, date), 0.to_d ].max
+      wealth = [ history.raw_net(date) - Zakat::Exclusions.held(paid, history, date), 0.to_d ].max
       return advance_lots(cycles, date, wealth, history.cash(date), history.trade(date), nisab) if rules.separate_receipts?
 
       [ advance_single(cycles.first, date, wealth, nisab) ].compact.select(&:open?)
@@ -214,10 +216,6 @@ class Zakat::Tracker
       return lot_net(cycle) if rules.separate_receipts?
 
       cycle.due? ? cycle.matured_net.to_d : calculator.net_wealth
-    end
-
-    def excluded_on(cycles, date)
-      cycles.select { |c| c.paid_on <= date && date < c.ends_on }.sum { |c| c.paid_net.to_d }
     end
 
     def start_cycle(date, lot_net: nil)

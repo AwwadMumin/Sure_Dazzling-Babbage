@@ -73,10 +73,11 @@ class Zakat::Insights
     @trend ||= begin
       today = Date.current
       from = today - calculator.hawl_days
-      history = Zakat::WealthHistory.new(calculator, from: from, to: today)
       paid = @user.zakat_cycles.paid.to_a
+      reach = paid.select { |c| c.ends_on > from }.map(&:paid_on)
+      history = Zakat::WealthHistory.new(calculator, from: [ from, *reach ].min, to: today)
       dates = (0...TREND_POINTS).map { |i| from + (calculator.hawl_days * i / (TREND_POINTS - 1)) }
-      wealth = dates.map { |d| [ history.raw_net(d) - paid.select { |c| c.paid_on <= d && d < c.ends_on }.sum { |c| c.paid_net.to_d }, 0.to_d ].max }
+      wealth = dates.map { |d| [ history.raw_net(d) - Zakat::Exclusions.held(paid, history, d), 0.to_d ].max }
       nisab = calculator.nisab
 
       series = [ { name: I18n.t("zakat.insights.net_wealth"), color: "var(--color-success)", values: points(dates, wealth) } ]

@@ -48,11 +48,11 @@ Only accounts the user **owns** are counted, not accounts shared with them. Amou
 - A completed year with the nisab still held is **due**. A running year is shown only as **expected**.
 - A year keeps the calendar it began on.
 - When past daily balances or the settings change, every unpaid year is worked out again. Paid years are kept. Changing the calendar or typing a metal price does not trigger this.
-- Marking as paid records what contributed, and leaves that money out until the paid year's end date. A year opened by today's payment cannot be paid the same day.
+- Marking as paid records what contributed. Money paid on **early** is left out until the paid year's end date, and only while it is still held: the amount left out is the smaller of what was paid on and the lowest wealth since the payment. Paying a completed year leaves nothing out. A year opened by today's payment cannot be paid the same day.
 
 ## Formulas
 
-- Net wealth = counted wealth − deductible debts − money already paid on.
+- Net wealth = counted wealth − deductible debts − money paid on early and still held.
 - Money Zakat = net wealth × 2.5% (Hijri year) or × 2.577% (Gregorian year), when due.
 - Gold value = weight × karat / 24 × price of one gram of 24k gold.
 - By parts: gold value / gold nisab value + silver value / silver nisab value + other money / nisab ≥ 1.
@@ -95,7 +95,7 @@ Businesses, a minor's or ward's money, joint ownership shares, collecting a Hana
 | A replay is triggered by daily balances and settings only, not by gold items, rental income, exchange rates or stock purposes | Include them, or add a version stamp |
 | Edits made before the first visit after an update are not detected | Covered by the background job |
 | Unpaid years do not accumulate year by year | Each completed year its own record |
-| Money already paid on stays left out even if spent and replaced by new income | Apply the exclusion only to early payments, while the money is held |
+| Money paid on early that is spent and replaced on the same day is still treated as held | Follow transactions rather than daily balances |
 | Paying late starts the next year on the payment date | Start it at the previous year's end |
 | Maliki: personal land is not set against debts (worked example 17) | Treat personal property as a sellable asset |
 | Interest is recognised by the English word only | Add Arabic keywords and list what matched |

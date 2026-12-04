@@ -40,6 +40,7 @@ class Zakat::TrackerTest < ActiveSupport::TestCase
     end
 
     def raw_net(date) = @by_date.fetch(date, @default)
+    def recorded?(_date) = true
     def cash(date) = @cash_by_date.fetch(date) { raw_net(date) }
     def trade(date) = @trade_by_date.fetch(date, 0.to_d)
   end
