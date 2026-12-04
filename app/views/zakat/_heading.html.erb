@@ -1,0 +1,5 @@
+<%# locals: (icon:, title:) %>
+<div class="flex items-center gap-2 min-w-0">
+  <%= render DS::FilledIcon.new(variant: :container, icon: icon, size: "sm") %>
+  <h2 class="text-base font-medium text-primary truncate"><%= title %></h2>
+</div>

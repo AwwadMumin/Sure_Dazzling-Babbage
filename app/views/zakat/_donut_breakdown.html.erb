@@ -1,0 +1,51 @@
+<%# locals: (segments:, currency:, total:, center_label:) %>
+<% if segments.any? %>
+  <div class="flex flex-col items-center gap-4">
+    <div class="h-44 w-44 relative"
+         data-controller="donut-chart"
+         data-donut-chart-segments-value="<%= segments.map { |s| { id: s.id, name: s.name, amount: s.amount.to_f, color: s.color } }.to_json %>"
+         data-donut-chart-segment-opacity-value="0.9"
+         data-donut-chart-extended-hover-value="true"
+         data-donut-chart-hover-extension-value="3">
+      <div data-donut-chart-target="chartContainer" class="absolute inset-0 pointer-events-none"></div>
+
+      <div data-donut-chart-target="contentContainer" class="flex justify-center items-center h-full">
+        <div data-donut-chart-target="defaultContent" class="flex flex-col items-center">
+          <span class="text-xs text-secondary"><%= center_label %></span>
+          <span data-donut-chart-target="amount" class="text-xl font-medium text-primary privacy-sensitive whitespace-nowrap">
+            <%= format_money(Money.new(total, currency), precision: 0) %>
+          </span>
+        </div>
+
+        <% segments.each do |segment| %>
+          <div id="segment_<%= segment.id %>" class="hidden">
+            <div class="flex flex-col gap-1 items-center">
+              <span class="text-xs text-secondary"><%= segment.name %></span>
+              <span data-donut-chart-target="amount" class="text-xl font-medium text-primary privacy-sensitive whitespace-nowrap">
+                <%= format_money(Money.new(segment.amount, currency), precision: 0) %>
+              </span>
+              <span class="text-xs text-secondary"><%= segment.percentage %>%</span>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <div class="w-full space-y-1">
+      <% segments.each do |segment| %>
+        <div class="flex items-center justify-between gap-3 text-sm">
+          <span class="flex items-center gap-2 min-w-0">
+            <span class="h-2 w-2 shrink-0 rounded-full" style="background-color: <%= segment.color %>"></span>
+            <span class="truncate text-primary"><%= segment.name %></span>
+          </span>
+          <span class="flex items-center gap-3 shrink-0">
+            <span class="text-primary privacy-sensitive"><%= format_money(Money.new(segment.amount, currency), precision: 0) %></span>
+            <span class="w-9 text-right text-secondary"><%= segment.percentage %>%</span>
+          </span>
+        </div>
+      <% end %>
+    </div>
+  </div>
+<% else %>
+  <p class="text-sm text-secondary"><%= t("zakat.insights.nothing_yet") %></p>
+<% end %>

@@ -5,6 +5,7 @@ class ZakatController < ApplicationController
     @calculator = Zakat::Calculator.new(Current.user)
     @tracker = Zakat::Tracker.new(Current.user, calculator: @calculator)
     @tracker.refresh!
+    @insights = Zakat::Insights.new(@calculator)
     @cycles = @tracker.open_cycles
     @cycle = @tracker.open_cycle
     @due_amount = @tracker.due_amount

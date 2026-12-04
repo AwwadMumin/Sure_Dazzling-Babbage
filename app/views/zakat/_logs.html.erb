@@ -1,54 +1,80 @@
-<%# locals: (payments:) %>
+<%# locals: (payments:, insights:) %>
 <% if payments.empty? %>
-  <%= render DS::Card.new(class: "gap-2") do %>
-    <h2 class="text-lg font-medium text-primary"><%= t("zakat.logs.empty_title") %></h2>
+  <%= render DS::Card.new(class: "gap-3 items-center text-center py-10") do %>
+    <%= render DS::FilledIcon.new(variant: :container, icon: "history") %>
+    <h2 class="text-base font-medium text-primary"><%= t("zakat.logs.empty_title") %></h2>
     <p class="text-sm text-secondary"><%= t("zakat.logs.empty_hint") %></p>
   <% end %>
 <% else %>
+  <% currency = payments.first.currency %>
   <div class="space-y-6">
+    <div class="grid grid-cols-1 @3xl:grid-cols-3 gap-4">
+      <%= render DS::Card.new(class: "gap-4 @3xl:col-span-2") do %>
+        <div class="flex items-center justify-between gap-2">
+          <%= render "zakat/heading", icon: "history", title: t("zakat.logs.paid_so_far") %>
+          <%= render DS::Pill.new(label: t("zakat.logs.payments_count", count: insights.payments.size), tone: :gray, marker: false) %>
+        </div>
+        <p class="text-3xl font-semibold text-primary privacy-sensitive"><%= format_money(Money.new(insights.total_paid, currency)) %></p>
+        <%= render "zakat/trend_chart", data: insights.paid_trend, currency: currency %>
+      <% end %>
+
+      <%= render DS::Card.new(class: "gap-4") do %>
+        <%= render "zakat/heading", icon: "chart-pie", title: t("zakat.logs.paid_on_title") %>
+        <%= render "zakat/donut_breakdown", segments: insights.paid_mix, currency: currency, total: insights.paid_mix.sum(&:amount), center_label: t("zakat.show.mix_total") %>
+      <% end %>
+    </div>
+
     <% payments.each do |payment| %>
       <% snapshot = payment.snapshot %>
       <% currency = payment.currency %>
       <% net = (snapshot["total_net"] || payment.paid_net).to_d %>
       <% amount = (snapshot["total_amount"] || payment.paid_amount).to_d %>
       <%= render DS::Card.new(class: "gap-4") do %>
-        <div class="flex items-start justify-between gap-4">
-          <div>
-            <h2 class="text-lg font-medium text-primary"><%= t("zakat.logs.paid_on", date: format_date(payment.paid_on)) %></h2>
-            <p class="text-sm text-secondary">
-              <%= t("zakat.logs.year", started: format_date(payment.started_on), ends: format_date(payment.ends_on),
-                    calendar: t("zakat.calendars_short.#{payment.calendar}"),
-                    madhhab: payment.madhhab ? t("zakat.madhhabs.#{payment.madhhab}") : t("zakat.logs.no_madhhab")) %>
-            </p>
+        <div class="flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3 min-w-0">
+            <%= render DS::FilledIcon.new(variant: :container, icon: "badge-check") %>
+            <div class="min-w-0">
+              <h2 class="text-base font-medium text-primary"><%= t("zakat.logs.paid_on", date: format_date(payment.paid_on)) %></h2>
+              <p class="text-xs text-secondary truncate">
+                <%= t("zakat.logs.year", started: format_date(payment.started_on), ends: format_date(payment.ends_on),
+                      calendar: t("zakat.calendars_short.#{payment.calendar}"),
+                      madhhab: payment.madhhab ? t("zakat.madhhabs.#{payment.madhhab}") : t("zakat.logs.no_madhhab")) %>
+              </p>
+            </div>
           </div>
-          <%= render DS::Pill.new(label: t("zakat.logs.paid_flag"), tone: :green) %>
+          <div class="flex items-center gap-3 shrink-0">
+            <span class="text-xl font-semibold text-primary privacy-sensitive"><%= format_money(Money.new(amount, currency)) %></span>
+            <%= render DS::Pill.new(label: t("zakat.logs.paid_flag"), tone: :green) %>
+          </div>
         </div>
 
-        <%= render DS::Table.new(rows: snapshot.fetch("lines", []), label: t("zakat.logs.contributors")) do |table| %>
-          <% table.with_column(t("zakat.show.item")) { |line| line["name"] } %>
-          <% table.with_column(t("zakat.show.amount"), numeric: true, class: "privacy-sensitive") { |line| format_money(Money.new(line["amount"].to_d, currency)) } %>
-        <% end %>
+        <%= render DS::Disclosure.new(variant: :inline, align: :left, title: t("zakat.logs.details"), body_class: "mt-3 space-y-4") do %>
+          <%= render DS::Table.new(rows: snapshot.fetch("lines", []), label: t("zakat.logs.contributors"), inset: true) do |table| %>
+            <% table.with_column(t("zakat.show.item")) { |line| line["name"] } %>
+            <% table.with_column(t("zakat.show.amount"), numeric: true, class: "privacy-sensitive") { |line| format_money(Money.new(line["amount"].to_d, currency)) } %>
+          <% end %>
 
-        <dl class="space-y-2">
-          <%= render DS::DetailRow.new(label: t("zakat.show.total_wealth"), value: format_money(Money.new(snapshot["total_wealth"].to_d, currency)), value_class: "privacy-sensitive") %>
-          <%= render DS::DetailRow.new(label: t("zakat.show.debts"), value: format_money(Money.new(-snapshot["debts"].to_d, currency)), value_class: "privacy-sensitive") %>
-          <% snapshot.fetch("excluded", []).each do |paid| %>
-            <%= render DS::DetailRow.new(label: t("zakat.logs.excluded", date: format_date(Date.iso8601(paid["paid_on"]))), value: format_money(Money.new(-paid["amount"].to_d, currency)), value_class: "privacy-sensitive") %>
-          <% end %>
-          <%= render DS::DetailRow.new(label: t("zakat.show.net_wealth"), value: format_money(Money.new(net, currency)), value_class: "privacy-sensitive") %>
-          <%= render DS::DetailRow.new(label: t("zakat.logs.amount_paid", rate: number_to_percentage(snapshot["rate"].to_d * 100, precision: 3, strip_insignificant_zeros: true)), value: format_money(Money.new(amount, currency)), value_class: "privacy-sensitive font-medium text-primary") %>
-          <% snapshot.fetch("lots", []).each do |lot| %>
-            <%= render DS::DetailRow.new(label: t("zakat.logs.lot", started: format_date(Date.iso8601(lot["started_on"])), ends: format_date(Date.iso8601(lot["ends_on"]))), value: format_money(Money.new(lot["amount"].to_d, currency)), value_class: "privacy-sensitive") %>
-          <% end %>
-          <% snapshot.fetch("herds", []).each do |herd| %>
-            <%= render DS::DetailRow.new(label: t("zakat.show.herd_label", name: herd["name"], category: t("zakat.categories.#{herd["category"]}"), count: herd["count"]),
-                                         value: herd["due"].any? ? herd["due"].map { |animal, n| t("zakat.animals.#{animal}", count: n) }.to_sentence : t("zakat.show.nothing_due")) %>
-          <% end %>
-          <% snapshot.fetch("harvests", []).each do |harvest| %>
-            <%= render DS::DetailRow.new(label: t("zakat.show.harvest_label", name: harvest["name"], kg: number_with_delimiter(harvest["kg"].to_d.round(2)), irrigation: t("zakat.irrigations.#{harvest["irrigation"]}")),
-                                         value: harvest["due_kg"].to_d.positive? ? t("zakat.show.kilos", kg: number_with_delimiter(harvest["due_kg"].to_d.round(2))) : t("zakat.show.nothing_due")) %>
-          <% end %>
-        </dl>
+          <dl class="space-y-2">
+            <%= render DS::DetailRow.new(label: t("zakat.show.steps.total_wealth"), value: format_money(Money.new(snapshot["total_wealth"].to_d, currency)), value_class: "privacy-sensitive") %>
+            <%= render DS::DetailRow.new(label: t("zakat.show.steps.debts"), value: format_money(Money.new(-snapshot["debts"].to_d, currency)), value_class: "privacy-sensitive") %>
+            <% snapshot.fetch("excluded", []).each do |paid| %>
+              <%= render DS::DetailRow.new(label: t("zakat.logs.excluded", date: format_date(Date.iso8601(paid["paid_on"]))), value: format_money(Money.new(-paid["amount"].to_d, currency)), value_class: "privacy-sensitive") %>
+            <% end %>
+            <%= render DS::DetailRow.new(label: t("zakat.show.steps.net_wealth"), value: format_money(Money.new(net, currency)), value_class: "privacy-sensitive") %>
+            <%= render DS::DetailRow.new(label: t("zakat.logs.amount_paid", rate: number_to_percentage(snapshot["rate"].to_d * 100, precision: 3, strip_insignificant_zeros: true)), value: format_money(Money.new(amount, currency)), value_class: "privacy-sensitive font-medium text-primary") %>
+            <% snapshot.fetch("lots", []).each do |lot| %>
+              <%= render DS::DetailRow.new(label: t("zakat.logs.lot", started: format_date(Date.iso8601(lot["started_on"])), ends: format_date(Date.iso8601(lot["ends_on"]))), value: format_money(Money.new(lot["amount"].to_d, currency)), value_class: "privacy-sensitive") %>
+            <% end %>
+            <% snapshot.fetch("herds", []).each do |herd| %>
+              <%= render DS::DetailRow.new(label: t("zakat.show.herd_label", name: herd["name"], category: t("zakat.categories.#{herd["category"]}"), count: herd["count"]),
+                                           value: herd["due"].any? ? herd["due"].map { |animal, n| t("zakat.animals.#{animal}", count: n) }.to_sentence : t("zakat.show.nothing_due")) %>
+            <% end %>
+            <% snapshot.fetch("harvests", []).each do |harvest| %>
+              <%= render DS::DetailRow.new(label: t("zakat.show.harvest_label", name: harvest["name"], kg: number_with_delimiter(harvest["kg"].to_d.round(2)), irrigation: t("zakat.irrigations.#{harvest["irrigation"]}")),
+                                           value: harvest["due_kg"].to_d.positive? ? t("zakat.show.kilos", kg: number_with_delimiter(harvest["due_kg"].to_d.round(2))) : t("zakat.show.nothing_due")) %>
+            <% end %>
+          </dl>
+        <% end %>
       <% end %>
     <% end %>
   </div>
