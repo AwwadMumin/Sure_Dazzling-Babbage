@@ -1,8 +1,8 @@
 class HoldingsController < ApplicationController
   include StreamExtensions
 
-  before_action :set_holding, only: %i[show update destroy unlock_cost_basis remap_security reset_security sync_prices]
-  before_action :require_holding_write_permission!, only: %i[update destroy unlock_cost_basis remap_security reset_security sync_prices]
+  before_action :set_holding, only: %i[show update update_zakat destroy unlock_cost_basis remap_security reset_security sync_prices]
+  before_action :require_holding_write_permission!, only: %i[update update_zakat destroy unlock_cost_basis remap_security reset_security sync_prices]
 
   def index
     @account = accessible_accounts.find(params[:account_id])
@@ -42,6 +42,26 @@ class HoldingsController < ApplicationController
     end
 
     # Redirect to account page holdings tab to refresh list and close drawer
+    redirect_to account_path(@holding.account, tab: "holdings")
+  end
+
+  # Why the stock is held, for Zakat, and what a long-term one owes.
+  def update_zakat
+    purpose = params.dig(:zakat, :purpose)
+    if Current.user.zakat_enabled? && ZakatSecurityPurpose::PURPOSES.include?(purpose)
+      long_term = purpose == "long_term"
+      record = ZakatSecurityPurpose.find_or_initialize_by(account: @holding.account, security: @holding.security)
+      if record.update(
+        purpose: purpose,
+        dividends_amount: (params.dig(:zakat, :dividends).presence if long_term),
+        company_pays: long_term && ActiveModel::Type::Boolean.new.cast(params.dig(:zakat, :company_pays)) == true
+      )
+        flash[:notice] = t("zakat.holding_zakat_saved")
+      else
+        flash[:alert] = record.errors.full_messages.to_sentence
+      end
+    end
+
     redirect_to account_path(@holding.account, tab: "holdings")
   end
 

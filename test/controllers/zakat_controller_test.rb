@@ -118,6 +118,37 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     assert_equal 250, @user.zakat_cycles.paid.sole.paid_amount
   end
 
+  test "animals and crops can be marked as paid and show in the logs" do
+    @family.accounts.create!(name: "Flock", balance: 0, currency: @family.currency, owner: @user,
+                             accountable: OtherAsset.new(zakat_category: "sheep", zakat_quantity: 40))
+    get zakat_path
+    assert_select "form[action=?]", pay_kind_zakat_path(kind: "livestock", category: "sheep")
+
+    post pay_kind_zakat_path(kind: "livestock", category: "sheep")
+    assert_redirected_to zakat_path(tab: "logs")
+    assert_equal 1, @user.zakat_kind_payments.count
+
+    get zakat_path(tab: "logs")
+    assert_response :success
+    assert_select "body", /Paid in kind/
+
+    post pay_kind_zakat_path(kind: "livestock", category: "sheep")
+    assert_equal "There is nothing left to pay on this.", flash[:alert]
+    assert_equal 1, @user.zakat_kind_payments.count
+  end
+
+  test "paying the money does not close the animals" do
+    cash(10_000)
+    @family.accounts.create!(name: "Flock", balance: 0, currency: @family.currency, owner: @user,
+                             accountable: OtherAsset.new(zakat_category: "sheep", zakat_quantity: 40))
+    @user.zakat_cycles.create!(started_on: Date.current - 354, ends_on: Date.current, calendar: "hijri",
+                               status: "due", matured_on: Date.current, matured_net: 10_000)
+    post pay_zakat_path
+
+    assert_equal 0, @user.zakat_kind_payments.count
+    assert_not Zakat::Calculator.new(@user.reload).herds.sole.paid?
+  end
+
   private
     def cash(amount)
       @family.accounts.create!(name: "Cash", balance: amount, currency: @family.currency, accountable: Depository.new, owner: @user)

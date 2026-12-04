@@ -1,0 +1,11 @@
+<%# locals: (form:, dividends:, company_pays:, company_pays_value: "0", dividends_value: nil) %>
+<%# A long-term stock: does the company pay Zakat for the owner? If not, Zakat is owed on the dividends paid to the owner. Place inside an element with the zakat-fields controller whose main select is the purpose. %>
+<div class="hidden" data-zakat-fields-target="section" data-show-when="long_term">
+  <%= form.select company_pays,
+      [ [ t("zakat.company_pays_options.yes"), "1" ], [ t("zakat.company_pays_options.no"), "0" ] ],
+      { label: t("zakat.company_pays_label"), hint: t("zakat.company_pays_hint"), selected: company_pays_value, include_blank: false },
+      { data: { zakat_fields_target: "select", zakat_key: "company_pays", action: "zakat-fields#update" } } %>
+</div>
+<div class="hidden" data-zakat-fields-target="section" data-show-when="long_term company_pays:0">
+  <%= form.number_field dividends, { label: t("zakat.dividends_label"), hint: t("zakat.dividends_hint"), min: 0, step: "any" }.merge(dividends_value.nil? ? {} : { value: dividends_value }) %>
+</div>

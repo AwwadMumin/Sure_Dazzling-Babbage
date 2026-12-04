@@ -16,6 +16,7 @@ class Zakat::TrackerTest < ActiveSupport::TestCase
 
     def year_end(date) = date + 10
     def round_down(amount) = amount.to_d.floor(2)
+    def threshold = nisab
     def nisab_reached? = true
     def net_wealth = 4000.to_d
     def total_wealth = 4000.to_d
@@ -265,6 +266,24 @@ class Zakat::TrackerTest < ActiveSupport::TestCase
 
     assert_equal [ @today - 5 ], tracker.open_cycles.map(&:started_on)
     assert_nil tracker.pay!
+  end
+
+  test "a withdrawal on the day the year ends lowers what the year is paid on" do
+    %w[maliki shafii hanbali].each do |madhhab|
+      @user.zakat_cycles.destroy_all
+      cycles = track(madhhab, (-10..-1).to_h { |o| [ o, 4000 ] }.merge(0 => 2000))
+
+      assert_equal %w[due active], cycles.map(&:status), madhhab
+      assert_equal 2000, cycles.first.matured_net, madhhab
+      assert_equal 2000, cycles.last.lot_net, madhhab
+    end
+  end
+
+  test "an unpaid Hanafi year does not hide the one after it" do
+    cycles = track("hanafi", (-25..0).to_h { |o| [ o, 5000 ] })
+
+    assert_equal %w[due due active], cycles.map(&:status)
+    assert_equal [ @today - 20, @today - 10, @today ], cycles.map(&:started_on)
   end
 
   test "spending takes from later receipts even after older money starts a new year" do

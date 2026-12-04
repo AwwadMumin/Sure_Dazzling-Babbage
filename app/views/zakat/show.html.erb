@@ -125,12 +125,12 @@
               <% if @expected_amount.positive? %>
                 <p class="text-sm text-secondary privacy-sensitive"><%= t(".expected", amount: money.(@expected_amount, precision: 2)) %></p>
               <% end %>
-              <% if calc.herds.any? { |h| h.due.any? } || calc.harvests.any? { |h| h.due_kg.positive? } %>
+              <% if calc.herds.any?(&:owed?) || calc.harvests.any?(&:owed?) %>
                 <div class="flex flex-wrap gap-2">
-                  <% if (animals = calc.herds.sum { |h| h.due.sum(&:last) }).positive? %>
+                  <% if (animals = calc.herds.select(&:owed?).sum { |h| h.due.sum(&:last) }).positive? %>
                     <%= render DS::Pill.new(label: t(".animals_due", count: animals), tone: :amber, marker: false, icon: "paw-print") %>
                   <% end %>
-                  <% if (kg = calc.harvests.sum(&:due_kg)).positive? %>
+                  <% if (kg = calc.harvests.select(&:owed?).sum(&:due_kg)).positive? %>
                     <%= render DS::Pill.new(label: t(".crop_kg", kg: number_with_delimiter(kg.round(2))), tone: :amber, marker: false, icon: "wheat") %>
                   <% end %>
                 </div>
@@ -225,12 +225,16 @@
                 <% calc.herds.each do |herd| %>
                   <%= render "zakat/due_row", icon: "paw-print",
                       label: t(".herd_label", name: herd.name, category: t("zakat.categories.#{herd.category}"), count: herd.count),
-                      value: herd.due.any? ? herd.due.map { |animal, n| t("zakat.animals.#{animal}", count: n) }.to_sentence : t(".nothing_due") %>
+                      value: herd.due.any? ? herd.due.map { |animal, n| t("zakat.animals.#{animal}", count: n) }.to_sentence : t(".nothing_due"),
+                      paid_on: herd.payment&.paid_on,
+                      pay_path: (pay_kind_zakat_path(kind: "livestock", category: herd.category) if herd.owed?) %>
                 <% end %>
                 <% calc.harvests.each do |harvest| %>
                   <%= render "zakat/due_row", icon: "wheat",
                       label: t(".harvest_label", name: harvest.account.name, kg: number_with_delimiter(harvest.kg.round(2)), irrigation: t("zakat.irrigations.#{harvest.irrigation}")),
-                      value: harvest.due_kg.positive? ? t(".kilos", kg: number_with_delimiter(harvest.due_kg.round(2))) : t(".nothing_due") %>
+                      value: harvest.due_kg.positive? ? t(".kilos", kg: number_with_delimiter(harvest.due_kg.round(2))) : t(".nothing_due"),
+                      paid_on: harvest.payment&.paid_on,
+                      pay_path: (pay_kind_zakat_path(kind: "crop", account_id: harvest.account.id) if harvest.owed?) %>
                 <% end %>
               </div>
             <% end %>
@@ -365,7 +369,7 @@
     <% end %>
 
     <% tabs.with_panel(tab_id: "logs") do %>
-      <%= render "zakat/logs", payments: @payments, insights: insights %>
+      <%= render "zakat/logs", payments: @payments, kind_payments: @kind_payments, insights: insights %>
     <% end %>
   <% end %>
 </div>

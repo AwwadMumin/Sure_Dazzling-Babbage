@@ -14,6 +14,7 @@ class ZakatController < ApplicationController
     @payable_amount = @tracker.payable_amount
     @can_pay = @tracker.payable_cycles.any?
     @payments = Current.user.zakat_cycles.paid.logged.newest_first
+    @kind_payments = Current.user.zakat_kind_payments.newest_first
     @active_tab = params[:tab].presence_in(%w[overview logs]) || "overview"
     @breadcrumbs = [ [ t("breadcrumbs.home"), root_path ], [ t("breadcrumbs.zakat"), nil ] ]
   end
@@ -37,6 +38,16 @@ class ZakatController < ApplicationController
     tracker = Zakat::Tracker.new(Current.user)
     tracker.refresh!
     if tracker.pay!
+      redirect_to zakat_path(tab: "logs"), notice: t(".paid")
+    else
+      redirect_to zakat_path, alert: t(".nothing_due")
+    end
+  end
+
+  # Marks the animals of one herd, or one harvest's crop, as paid.
+  def pay_kind
+    key = params[:kind] == "crop" ? params[:account_id].to_s : params[:category].to_s
+    if Zakat::Calculator.new(Current.user).pay_in_kind!(params[:kind].to_s, key)
       redirect_to zakat_path(tab: "logs"), notice: t(".paid")
     else
       redirect_to zakat_path, alert: t(".nothing_due")

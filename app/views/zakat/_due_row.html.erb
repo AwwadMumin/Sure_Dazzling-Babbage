@@ -1,8 +1,15 @@
-<%# locals: (icon:, label:, value:) %>
-<div class="flex items-start gap-3">
-  <%= render DS::FilledIcon.new(variant: :container, icon: icon, size: "sm") %>
-  <div class="min-w-0">
-    <p class="text-xs text-secondary"><%= label %></p>
-    <p class="text-sm font-medium text-primary privacy-sensitive"><%= value %></p>
+<%# locals: (icon:, label:, value:, paid_on: nil, pay_path: nil) %>
+<div class="flex items-start justify-between gap-3">
+  <div class="flex items-start gap-3 min-w-0">
+    <%= render DS::FilledIcon.new(variant: :container, icon: icon, size: "sm") %>
+    <div class="min-w-0">
+      <p class="text-xs text-secondary"><%= label %></p>
+      <p class="text-sm font-medium text-primary privacy-sensitive"><%= value %></p>
+    </div>
   </div>
+  <% if paid_on %>
+    <%= render DS::Pill.new(label: t("zakat.show.paid_on", date: format_date(paid_on)), tone: :green) %>
+  <% elsif pay_path %>
+    <%= render DS::Button.new(text: t("zakat.show.pay"), href: pay_path, method: :post, variant: :outline, size: :sm) %>
+  <% end %>
 </div>

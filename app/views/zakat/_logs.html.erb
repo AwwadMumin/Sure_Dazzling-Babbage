@@ -1,13 +1,14 @@
-<%# locals: (payments:, insights:) %>
-<% if payments.empty? %>
+<%# locals: (payments:, kind_payments:, insights:) %>
+<% if payments.empty? && kind_payments.empty? %>
   <%= render DS::Card.new(class: "gap-3 items-center text-center py-10") do %>
     <%= render DS::FilledIcon.new(variant: :container, icon: "history") %>
     <h2 class="text-base font-medium text-primary"><%= t("zakat.logs.empty_title") %></h2>
     <p class="text-sm text-secondary"><%= t("zakat.logs.empty_hint") %></p>
   <% end %>
 <% else %>
-  <% currency = payments.first.currency %>
   <div class="space-y-6">
+    <% if payments.any? %>
+    <% currency = payments.first.currency %>
     <div class="grid grid-cols-1 @3xl:grid-cols-3 gap-4">
       <%= render DS::Card.new(class: "gap-4 @3xl:col-span-2") do %>
         <div class="flex items-center justify-between gap-2">
@@ -65,16 +66,23 @@
             <% snapshot.fetch("lots", []).each do |lot| %>
               <%= render DS::DetailRow.new(label: t("zakat.logs.lot", started: format_date(Date.iso8601(lot["started_on"])), ends: format_date(Date.iso8601(lot["ends_on"]))), value: format_money(Money.new(lot["amount"].to_d, currency)), value_class: "privacy-sensitive") %>
             <% end %>
-            <% snapshot.fetch("herds", []).each do |herd| %>
-              <%= render DS::DetailRow.new(label: t("zakat.show.herd_label", name: herd["name"], category: t("zakat.categories.#{herd["category"]}"), count: herd["count"]),
-                                           value: herd["due"].any? ? herd["due"].map { |animal, n| t("zakat.animals.#{animal}", count: n) }.to_sentence : t("zakat.show.nothing_due")) %>
-            <% end %>
-            <% snapshot.fetch("harvests", []).each do |harvest| %>
-              <%= render DS::DetailRow.new(label: t("zakat.show.harvest_label", name: harvest["name"], kg: number_with_delimiter(harvest["kg"].to_d.round(2)), irrigation: t("zakat.irrigations.#{harvest["irrigation"]}")),
-                                           value: harvest["due_kg"].to_d.positive? ? t("zakat.show.kilos", kg: number_with_delimiter(harvest["due_kg"].to_d.round(2))) : t("zakat.show.nothing_due")) %>
-            <% end %>
           </dl>
         <% end %>
+      <% end %>
+    <% end %>
+    <% end %>
+
+    <% if kind_payments.any? %>
+      <%= render DS::Card.new(class: "gap-4") do %>
+        <%= render "zakat/heading", icon: "paw-print", title: t("zakat.logs.kind_title") %>
+        <div class="space-y-3">
+          <% kind_payments.each do |payment| %>
+            <%= render "zakat/due_row", icon: payment.kind == "crop" ? "wheat" : "paw-print",
+                label: t("zakat.logs.kind_label", name: payment.name, date: format_date(payment.paid_on)),
+                value: payment.kind == "crop" ? t("zakat.show.kilos", kg: number_with_delimiter(payment.kilos.round(2))) : payment.animals.map { |animal, n| t("zakat.animals.#{animal}", count: n) }.to_sentence,
+                paid_on: payment.paid_on %>
+          <% end %>
+        </div>
       <% end %>
     <% end %>
   </div>

@@ -2,7 +2,8 @@
 # rules of the madhhab they chose (see Zakat::Rules).
 #
 # Money-like wealth is added up in the family currency: cash, trading stocks
-# at full value, long-term stocks through the cash their income becomes,
+# at full value, long-term stocks by the dividends paid to the owner (none
+# when the company pays Zakat itself),
 # assets for sale at full value, rented assets at their rental income, gold and
 # silver, and money owed to the family when the school counts it every year.
 # Debts come off that total as the school allows. Livestock and crops are owed
@@ -10,8 +11,15 @@
 # unsettled is listed in `needs_scholar` and kept out of the total.
 class Zakat::Calculator
   Line = Data.define(:key, :name, :amount, :note)
-  Herd = Data.define(:name, :category, :count, :due)
-  Harvest = Data.define(:account, :kg, :irrigation, :due_kg)
+  # `payment` is the ZakatKindPayment that already covers it, if any.
+  Herd = Data.define(:name, :category, :count, :due, :payment) do
+    def paid? = !payment.nil?
+    def owed? = due.any? && !paid?
+  end
+  Harvest = Data.define(:account, :kg, :irrigation, :due_kg, :payment) do
+    def paid? = !payment.nil?
+    def owed? = due_kg.positive? && !paid?
+  end
   # An amount shown but not counted: `reason` is a key under zakat.notices.
   Notice = Data.define(:name, :amount, :reason)
   # Money owed to the family and how the school treats it.
@@ -83,7 +91,7 @@ class Zakat::Calculator
   # --- Money ---------------------------------------------------------------
 
   def wealth_lines
-    @wealth_lines ||= [ cash_line, trading_stocks_line, for_sale_line, rental_line, metals_line, crypto_line, owed_to_family_line ].compact
+    @wealth_lines ||= [ cash_line, trading_stocks_line, long_term_stocks_line, for_sale_line, rental_line, metals_line, crypto_line, owed_to_family_line ].compact
   end
 
   def total_wealth = wealth_lines.sum(&:amount)
@@ -130,29 +138,35 @@ class Zakat::Calculator
   def net_wealth = raw_net_wealth - excluded_amount
 
   def nisab_reached?
-    threshold = nisab
-    !threshold.nil? && net_wealth >= threshold
+    limit = threshold
+    !limit.nil? && net_wealth >= limit
+  end
+
+  # What the net wealth must reach for Zakat to fall due. It is the nisab,
+  # except where gold and silver count by parts: the metals held are then each
+  # a share of the nisab already, so they lower what the rest must make up.
+  def threshold
+    base = nisab
+    return base unless base && rules.metal_combining == :parts
+
+    items = counted_metals
+    return base if items.empty? || items.any? { |a| !nisab_value(metal_kind(a))&.positive? }
+
+    metals = items.sum { |a| metal_value(a) }
+    shares = items.sum { |a| metal_value(a) / nisab_value(metal_kind(a)) }
+    metals + [ base * (1 - shares), 0.to_d ].max
   end
 
   def money_due = nisab_reached? ? round_down(net_wealth * money_rate) : 0.to_d
 
   def round_down(amount) = Zakat.round_down(amount, currency)
 
-  # Share of the investment holdings kept to trade, whose value counts in
-  # full; the rest are long-term and count only through their income.
-  def trading_fraction
-    @trading_fraction ||= begin
-      total = holdings.sum { |h| convert(h.amount_in_account_currency(unconvertible: 0), h.account.currency) }
-      trading = holdings.select { |h| purpose_for(h) == "trading" }.sum { |h| convert(h.amount_in_account_currency(unconvertible: 0), h.account.currency) }
-      total.positive? ? trading / total : 0.to_d
-    end
-  end
-
-  # What counts every day with no daily record: rented assets, gold and
-  # silver, less the interest left out and the debts set against other assets.
-  def standing_income
-    standing = wealth_lines.select { |l| %i[rental_income gold_silver].include?(l.key) }.sum(&:amount)
-    standing - interest_excluded + (debt_before_offset - debts)
+  # What counts on a day with no daily record: rented assets, gold and silver,
+  # dividends, less the interest left out and the debts set against other assets. An item
+  # counts from the day it was entered, since nothing says it was held earlier.
+  def standing_income(date = Date.current)
+    held = standing_items.select { |account, _| account.created_at.to_date <= date }.sum { |_, amount| amount }
+    held - interest_excluded + (debt_before_offset - debts)
   end
 
   # What one account adds to the zakatable wealth with the given balances, in
@@ -175,7 +189,7 @@ class Zakat::Calculator
         other = trade = account.accountable.zakat_purpose == "trading" ? balance : 0
       else
         cash = cash_balance
-        other = trade = (balance - cash_balance) * trading_fraction
+        other = trade = (balance - cash_balance) * trading_share(account)
       end
     when "Vehicle", "Property"
       other = trade = balance if account.accountable.zakat_purpose == "for_sale"
@@ -224,6 +238,7 @@ class Zakat::Calculator
       receivables.select { |r| r.treatment.mode == :needs_scholar }.each do |r|
         items << Notice.new(name: r.account.name, amount: r.amount, reason: "receivable")
       end
+      items.concat(stocks_without_share)
       items
     end
   end
@@ -268,8 +283,9 @@ class Zakat::Calculator
                            .group_by { |a| a.accountable.zakat_category }
                            .map do |category, herd_accounts|
       count = herd_accounts.sum { |a| a.accountable.zakat_quantity.to_i }
+      payment = kind_payments.find { |p| p.kind == "livestock" && p.category == category && p.quantity == count }
       Herd.new(name: herd_accounts.map(&:name).sort.to_sentence, category: category, count: count,
-               due: rules.livestock_due(category, count))
+               due: rules.livestock_due(category, count), payment: payment)
     end
   end
 
@@ -277,13 +293,40 @@ class Zakat::Calculator
     @harvests ||= other_assets.select { |a| a.accountable.zakat_category == "crops" }.map do |account|
       kg = account.accountable.zakat_quantity.to_d
       irrigation = account.accountable.zakat_irrigation
-      Harvest.new(account: account, kg: kg, irrigation: irrigation, due_kg: rules.crop_due_kg(kg, irrigation))
+      payment = kind_payments.find { |p| p.kind == "crop" && p.account_id == account.id && p.quantity == kg && p.irrigation == irrigation }
+      Harvest.new(account: account, kg: kg, irrigation: irrigation, due_kg: rules.crop_due_kg(kg, irrigation), payment: payment)
+    end
+  end
+
+  # Payments in kind whose year is not over.
+  def kind_payments
+    @kind_payments ||= user.zakat_kind_payments.covering(Date.current).to_a
+  end
+
+  # Records the animals or the crop owed as paid, and returns the record; nil
+  # when nothing is owed on it. `key` is the herd's category or the crop's account id.
+  def pay_in_kind!(kind, key)
+    case kind
+    when "livestock"
+      herd = herds.find { |h| h.category == key && h.owed? }
+      herd && create_kind_payment(kind: kind, category: herd.category, name: herd.name, quantity: herd.count,
+                                  due: herd.due.to_h { |animal, count| [ animal, count ] })
+    when "crop"
+      harvest = harvests.find { |h| h.account.id == key && h.owed? }
+      harvest && create_kind_payment(kind: kind, category: "crops", name: harvest.account.name, quantity: harvest.kg,
+                                     irrigation: harvest.irrigation, account: harvest.account, due: { "kg" => harvest.due_kg.to_s })
     end
   end
 
   private
     def other_assets
       @other_assets ||= accounts.select { |a| a.accountable_type == "OtherAsset" }
+    end
+
+    def create_kind_payment(attributes)
+      @kind_payments = nil
+      @herds = @harvests = nil
+      user.zakat_kind_payments.create!(attributes.merge(paid_on: Date.current, ends_on: year_end(Date.current)))
     end
 
     def convert(amount, from_currency)
@@ -362,15 +405,11 @@ class Zakat::Calculator
       end
     end
 
-    # Investments offer only their long-term part: trading stock is already zakatable.
+    # Investments offer only long-term stock: trading stock is already zakatable.
     def offset_value(account)
       return account.balance unless account.accountable_type == "Investment"
 
-      balance_only?(account) ? (account.accountable.zakat_purpose == "long_term" ? account.balance : 0) : account.balance - account.cash_balance - account_trading_value(account)
-    end
-
-    def account_trading_value(account)
-      holdings.select { |h| h.account_id == account.id && purpose_for(h) == "trading" }.sum { |h| h.amount_in_account_currency(unconvertible: 0) }
+      balance_only?(account) ? (account.accountable.zakat_purpose == "long_term" ? account.balance : 0) : (account.balance - account.cash_balance) * (1 - trading_share(account))
     end
 
     # --- Lines ---
@@ -408,8 +447,74 @@ class Zakat::Calculator
     end
 
     def trading_stocks_line
-      total = holdings.select { |h| purpose_for(h) == "trading" }.sum { |h| convert(h.amount_in_account_currency(unconvertible: 0), h.account.currency) }
+      total = holdings.select { |h| purpose_for(h) == "trading" }.sum { |h| holding_value(h) }
       line(:trading_stocks, total + balance_only_total("trading"))
+    end
+
+    # Long-term stock owes Zakat on the dividends paid to the owner, unless the
+    # company pays Zakat itself. The owner says how much was paid.
+    def long_term_stocks_line
+      line(:long_term_stocks, dividend_items.sum { |_, amount| amount })
+    end
+
+    # [account, dividends in the family currency] for each long-term stock the
+    # company does not pay Zakat on.
+    def dividend_items
+      @dividend_items ||= begin
+        held = holdings.select { |h| purpose_for(h) == "long_term" }.filter_map do |h|
+          amount = holding_dividends(h)
+          [ h.account, convert(amount, h.account.currency) ] if amount
+        end
+        entered = long_term_accounts.filter_map do |a|
+          amount = account_dividends(a)
+          [ a, convert(amount, a.currency) ] if amount
+        end
+        held + entered
+      end
+    end
+
+    def long_term_accounts
+      of_type("Investment").select { |a| balance_only?(a) && a.accountable.zakat_purpose == "long_term" }
+    end
+
+    def holding_value(holding) = convert(holding.amount_in_account_currency(unconvertible: 0), holding.account.currency)
+
+    # Dividends paid on a long-term holding, in its account's currency: 0 when
+    # the company pays Zakat itself, nil while the owner has not said.
+    def holding_dividends(holding)
+      record = purposes[[ holding.account_id, holding.security_id ]]
+      terms = holding.account.accountable
+      return 0.to_d if record ? record.company_pays : terms.zakat_company_pays
+
+      (record&.dividends_amount || terms.zakat_dividends)&.to_d
+    end
+
+    # The same for an investment account entered as a single balance.
+    def account_dividends(account)
+      terms = account.accountable
+      return 0.to_d if terms.zakat_company_pays
+
+      terms.zakat_dividends&.to_d
+    end
+
+    # The part of one account's holdings that is trading stock, by value.
+    def trading_share(account)
+      @trading_shares ||= {}
+      @trading_shares[account.id] ||= begin
+        held = holdings.select { |h| h.account_id == account.id }
+        total = held.sum { |h| h.amount_in_account_currency(unconvertible: 0) }
+        trading = held.select { |h| purpose_for(h) == "trading" }.sum { |h| h.amount_in_account_currency(unconvertible: 0) }
+        total.positive? ? trading / total : 0.to_d
+      end
+    end
+
+    # Long-term stock whose dividends are not given: shown, not counted.
+    def stocks_without_share
+      held = holdings.select { |h| purpose_for(h) == "long_term" && holding_dividends(h).nil? }
+                     .map { |h| Notice.new(name: h.name, amount: holding_value(h), reason: "stock_share") }
+      entered = long_term_accounts.select { |a| account_dividends(a).nil? }
+                                  .map { |a| Notice.new(name: a.name, amount: convert(a.balance, a.currency), reason: "stock_share") }
+      held + entered
     end
 
     def for_sale_line
@@ -418,10 +523,19 @@ class Zakat::Calculator
       line(:for_sale, total)
     end
 
+    def rental_accounts
+      (of_type("Vehicle") + of_type("Property")).select { |a| a.accountable.zakat_purpose == "rental" }
+    end
+
+    def rental_amount(account) = convert(account.accountable.zakat_rental_income.to_d, account.currency)
+
     def rental_line
-      total = (of_type("Vehicle") + of_type("Property")).select { |a| a.accountable.zakat_purpose == "rental" }
-                                                         .sum { |a| convert(a.accountable.zakat_rental_income.to_d, a.currency) }
-      line(:rental_income, total)
+      line(:rental_income, rental_accounts.sum { |a| rental_amount(a) })
+    end
+
+    # The rented assets, metals and dividends counted, each with what it adds.
+    def standing_items
+      rental_accounts.map { |a| [ a, rental_amount(a) ] } + counted_metals.map { |a| [ a, metal_value(a) ] } + dividend_items
     end
 
     # --- Gold and silver ---
