@@ -214,7 +214,7 @@
                 <%= render "zakat/due_row", icon: "banknote", label: t(".money_due", rate: rate_label), value: money.(@due_amount || 0, precision: 2) %>
                 <% calc.herds.each do |herd| %>
                   <%= render "zakat/due_row", icon: "paw-print",
-                      label: t(".herd_label", name: herd.account.name, category: t("zakat.categories.#{herd.category}"), count: herd.count),
+                      label: t(".herd_label", name: herd.name, category: t("zakat.categories.#{herd.category}"), count: herd.count),
                       value: herd.due.any? ? herd.due.map { |animal, n| t("zakat.animals.#{animal}", count: n) }.to_sentence : t(".nothing_due") %>
                 <% end %>
                 <% calc.harvests.each do |harvest| %>

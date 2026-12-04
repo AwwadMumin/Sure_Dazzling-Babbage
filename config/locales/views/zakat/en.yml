@@ -92,6 +92,7 @@ en:
       receivable: Scholars differ on this, so it is not counted
       interest: Forbidden money, not counted; give it away
       worn_jewelry: Worn jewelry is not zakatable in your school
+      below_nisab: Does not reach the nisab under your school's way of combining
     receivable_modes:
       at_collection: "Zakat when collected, for %{years} year(s)"
       none: No Zakat until collected, then a new year starts

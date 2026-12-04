@@ -78,10 +78,10 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
 
   test "gold and silver savings count in every school" do
     metal("gold", 3_000)
-    metal("silver", 200)
+    metal("silver", 700)
     Zakat::MADHHABS.each do |madhhab|
       @user.update_zakat_preferences(madhhab: madhhab)
-      assert_equal 3_200, calc.net_wealth, madhhab
+      assert_equal 3_700, calc.net_wealth, madhhab
     end
   end
 
@@ -100,7 +100,56 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
     assert_equal 1_000, calc.net_wealth
   end
 
+  test "Shafi'i does not add gold to silver, the Hanafi school does" do
+    combining_setup
+    metal("gold", 5_000)
+    metal("silver", 1_500)
+    { "shafii" => 1_500, "hanafi" => 6_500 }.each do |madhhab, expected|
+      @user.update_zakat_preferences(madhhab: madhhab)
+      assert_equal expected, calc.net_wealth, madhhab
+    end
+  end
+
+  test "Maliki and Hanbali add gold and silver as parts of their nisabs" do
+    combining_setup
+    gold = metal("gold", 4_250)
+    metal("silver", 595)
+    %w[maliki hanbali].each do |madhhab|
+      @user.update_zakat_preferences(madhhab: madhhab)
+      assert_equal 4_845, calc.net_wealth, "#{madhhab}: half and half"
+
+      gold.update!(balance: 3_825)
+      assert_equal 0, calc.net_wealth, "#{madhhab}: 0.45 and half"
+      gold.update!(balance: 4_250)
+    end
+  end
+
+  test "money helps gold reach the nisab" do
+    combining_setup
+    metal("gold", 5_000)
+    cash(600)
+    %w[shafii maliki hanbali].each do |madhhab|
+      @user.update_zakat_preferences(madhhab: madhhab)
+      assert_equal 5_600, calc.net_wealth, madhhab
+    end
+  end
+
+  test "herds of one kind in several accounts are judged together" do
+    2.times do |i|
+      @family.accounts.create!(name: "Flock #{i}", balance: 0, currency: @family.currency, owner: @user,
+                               accountable: OtherAsset.new(zakat_category: "sheep", zakat_quantity: 25))
+    end
+    herd = calc.herds.sole
+    assert_equal 50, herd.count
+    assert_equal [ [ "sheep", 1 ] ], herd.due
+  end
+
   private
+    # Gold nisab 8,500 and silver nisab 1,190.
+    def combining_setup
+      @user.update_zakat_preferences(nisab_basis: "lowest", gold_price_override: "100", silver_price_override: "2")
+    end
+
     def metal(category, amount)
       @family.accounts.create!(name: category, balance: amount, currency: @family.currency,
                                accountable: OtherAsset.new(zakat_category: category), owner: @user)

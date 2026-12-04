@@ -90,6 +90,34 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to zakat_path
   end
 
+  test "a second click does not pay the same money again" do
+    cash(10_000)
+    %w[hanafi shafii].each do |madhhab|
+      @user.update_zakat_preferences(madhhab: madhhab)
+      @user.zakat_cycles.destroy_all
+      @user.zakat_cycles.create!(started_on: Date.current - 354, ends_on: Date.current, calendar: "hijri",
+                                 status: "due", matured_on: Date.current, matured_net: 10_000)
+
+      post pay_zakat_path
+      post pay_zakat_path
+
+      assert_equal "There is no Zakat to pay yet.", flash[:alert], madhhab
+      assert_equal 1, @user.zakat_cycles.paid.count, madhhab
+
+      get zakat_path
+      assert_select "form[action=?]", pay_zakat_path, { count: 0 }, madhhab
+    end
+  end
+
+  test "a year keeps the rate of the calendar it began on" do
+    cash(10_000)
+    @user.zakat_cycles.create!(started_on: Date.current - 354, ends_on: Date.current, calendar: "hijri",
+                               status: "due", matured_on: Date.current, matured_net: 10_000)
+    @user.update_zakat_preferences(calendar: "gregorian")
+    post pay_zakat_path
+    assert_equal 250, @user.zakat_cycles.paid.sole.paid_amount
+  end
+
   private
     def cash(amount)
       @family.accounts.create!(name: "Cash", balance: amount, currency: @family.currency, accountable: Depository.new, owner: @user)

@@ -10,7 +10,7 @@
 # unsettled is listed in `needs_scholar` and kept out of the total.
 class Zakat::Calculator
   Line = Data.define(:key, :name, :amount, :note)
-  Herd = Data.define(:account, :category, :count, :due)
+  Herd = Data.define(:name, :category, :count, :due)
   Harvest = Data.define(:account, :kg, :irrigation, :due_kg)
   # An amount shown but not counted: `reason` is a key under zakat.notices.
   Notice = Data.define(:name, :amount, :reason)
@@ -228,9 +228,10 @@ class Zakat::Calculator
       items = []
       items << Notice.new(name: I18n.t("zakat.wealth.interest"), amount: interest_excluded, reason: "interest") if interest_excluded.positive?
       metal_assets.each do |account|
-        next if metal_counts?(account)
+        next if counted_metals.include?(account)
 
-        items << Notice.new(name: account.name, amount: metal_value(account), reason: "worn_jewelry")
+        reason = metal_counts?(account) ? "below_nisab" : "worn_jewelry"
+        items << Notice.new(name: account.name, amount: metal_value(account), reason: reason)
       end
       items
     end
@@ -254,11 +255,15 @@ class Zakat::Calculator
 
   # --- In kind -------------------------------------------------------------
 
+  # One herd per kind of animal: the nisab is judged on all the owner has,
+  # however many accounts they are entered in.
   def herds
-    @herds ||= other_assets.select { |a| Zakat::LIVESTOCK_CATEGORIES.include?(a.accountable.zakat_category) }.map do |account|
-      category = account.accountable.zakat_category
-      count = account.accountable.zakat_quantity.to_i
-      Herd.new(account: account, category: category, count: count, due: rules.livestock_due(category, count))
+    @herds ||= other_assets.select { |a| Zakat::LIVESTOCK_CATEGORIES.include?(a.accountable.zakat_category) }
+                           .group_by { |a| a.accountable.zakat_category }
+                           .map do |category, herd_accounts|
+      count = herd_accounts.sum { |a| a.accountable.zakat_quantity.to_i }
+      Herd.new(name: herd_accounts.map(&:name).sort.to_sentence, category: category, count: count,
+               due: rules.livestock_due(category, count))
     end
   end
 
@@ -440,7 +445,47 @@ class Zakat::Calculator
     def metals_line
       return nil if metal_assets.empty?
 
-      line(:gold_silver, metal_assets.select { |a| metal_counts?(a) }.sum { |a| metal_value(a) })
+      line(:gold_silver, counted_metals.sum { |a| metal_value(a) })
+    end
+
+    # The metal items that enter the total: those the school counts at all,
+    # and that reach the nisab by its way of combining.
+    def counted_metals
+      @counted_metals ||= begin
+        items = metal_assets.select { |a| metal_counts?(a) }
+        case rules.metal_combining
+        when :parts then reaches_nisab?(items) ? items : []
+        when :none then items.group_by { |a| metal_kind(a) }.values.select { |group| reaches_nisab?(group) }.flatten
+        else items
+        end
+      end
+    end
+
+    # Worn jewellery entered without saying which metal is taken as gold.
+    def metal_kind(account)
+      account.accountable.zakat_category == "silver" ? "silver" : "gold"
+    end
+
+    # Whether these items, with the money held, make up one nisab when each is
+    # taken as a share of its own. Without a price nothing can be judged, so
+    # the items are counted.
+    def reaches_nisab?(items)
+      shares = items.map do |account|
+        threshold = nisab_value(metal_kind(account))
+        return true unless threshold&.positive?
+
+        metal_value(account) / threshold
+      end
+      money = money_beside_metals
+      return true if money.positive? && !nisab&.positive?
+
+      shares.sum + (money.positive? ? money / nisab : 0) >= 1
+    end
+
+    # Money and goods held beside the metals, after debts.
+    def money_beside_metals
+      lines = [ cash_line, trading_stocks_line, for_sale_line, rental_line, crypto_line, owed_to_family_line ].compact
+      [ lines.sum(&:amount) - debts, 0.to_d ].max
     end
 
     # --- Crypto ---

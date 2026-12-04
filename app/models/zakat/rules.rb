@@ -27,6 +27,12 @@ class Zakat::Rules
     nil => { hawl: :whole_year, receipts: :join, debts: :all_types, early_days: nil, worn_jewelry: false }
   }.freeze
 
+  # How gold and silver reach the nisab (money and goods help either one):
+  #   :value  gold, silver and money are added by value
+  #   :parts  each is added as a share of its own nisab
+  #   :none   gold and silver are not added to each other
+  COMBINE = { "hanafi" => :value, "maliki" => :parts, "shafii" => :none, "hanbali" => :parts, nil => :value }.freeze
+
   # How money owed to the family is treated.
   #   mode:  :yearly         counted with the wealth every year
   #          :at_collection  counted when it is collected
@@ -51,6 +57,7 @@ class Zakat::Rules
   def hawl = @profile[:hawl]
   def separate_receipts? = @profile[:receipts] == :separate
   def debt_effect = @profile[:debts]
+  def metal_combining = COMBINE.fetch(madhhab)
   def worn_jewelry_counts? = @profile[:worn_jewelry]
   alias_method :jewellery_zakatable?, :worn_jewelry_counts?
 

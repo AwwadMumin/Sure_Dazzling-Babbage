@@ -73,10 +73,10 @@ class Zakat::Tracker
     return nil if cycles.empty?
 
     if rules.separate_receipts?
-      calculator.round_down(cycles.sum { |c| lot_net(c) } * calculator.money_rate)
+      calculator.round_down(cycles.sum { |c| lot_net(c) * rate_for(c) })
     else
       cycle = cycles.find(&:due?) || cycles.first
-      cycle.due? ? calculator.round_down(cycle.matured_net.to_d * calculator.money_rate) : calculator.money_due
+      cycle.due? ? calculator.round_down(cycle.matured_net.to_d * rate_for(cycle)) : calculator.money_due
     end
   end
 
@@ -84,6 +84,7 @@ class Zakat::Tracker
   # early where the school allows it and the nisab is owned.
   def payable?(cycle)
     return false unless payable_net(cycle).positive?
+    return false if opened_by_todays_payment?(cycle)
 
     cycle.due? || (calculator.nisab_reached? && rules.early_payment_allowed?(cycle.days_left))
   end
@@ -94,29 +95,43 @@ class Zakat::Tracker
   # nothing when no Zakat is owed. Several
   # lots paid together are logged as one payment on the first of them.
   def pay!
-    payable = payable_cycles
-    return nil if payable.empty?
-
-    parts = payable.map do |cycle|
-      net = payable_net(cycle)
-      [ cycle, net, calculator.round_down(net * calculator.money_rate) ]
-    end
-    total_net = parts.sum { |_, net, _| net }
-    total_amount = parts.sum { |_, _, amount| amount }
-    snapshot = snapshot_for(total_net, total_amount, parts)
-
-    parts.each_with_index do |(cycle, net, amount), index|
-      cycle.update!(
-        status: "paid", paid_on: Date.current, paid_amount: amount, paid_net: net, currency: calculator.currency,
-        snapshot: index.zero? ? snapshot : { "grouped" => true }
-      )
-    end
-    refresh!
-    parts.first.first
+    # Locked so that two requests at once cannot both pay the same money.
+    @user.with_lock { record_payment }
   end
 
   private
+    def record_payment
+      payable = payable_cycles
+      return nil if payable.empty?
+
+      parts = payable.map do |cycle|
+        net = payable_net(cycle)
+        [ cycle, net, calculator.round_down(net * rate_for(cycle)) ]
+      end
+      total_net = parts.sum { |_, net, _| net }
+      total_amount = parts.sum { |_, _, amount| amount }
+      snapshot = snapshot_for(total_net, total_amount, parts)
+
+      parts.each_with_index do |(cycle, net, amount), index|
+        cycle.update!(
+          status: "paid", paid_on: Date.current, paid_amount: amount, paid_net: net, currency: calculator.currency,
+          snapshot: index.zero? ? snapshot : { "grouped" => true }
+        )
+      end
+      refresh!
+      parts.first.first
+    end
+
     def hanafi? = rules.hanafi?
+
+    # A year keeps the rate of the calendar it began on.
+    def rate_for(cycle) = Zakat::MONEY_RATES.fetch(cycle.calendar)
+
+    # Paying a year that has already ended opens the next one the same day, on
+    # the same money. A second click must not pay that one too.
+    def opened_by_todays_payment?(cycle)
+      !cycle.due? && cycle.started_on == Date.current && @user.zakat_cycles.paid.exists?(paid_on: Date.current)
+    end
 
     def lot_net(cycle) = cycle.due? ? cycle.matured_net.to_d : cycle.lot_net.to_d
 
@@ -232,7 +247,7 @@ class Zakat::Tracker
 
     def snapshot_for(net, amount, parts)
       snapshot = {
-        "rate" => calculator.money_rate.to_s,
+        "rate" => rate_for(parts.first.first).to_s,
         "nisab" => calculator.nisab.to_s,
         "total_wealth" => calculator.total_wealth.to_s,
         "debts" => calculator.debts.to_s,
@@ -243,7 +258,7 @@ class Zakat::Tracker
         "paid_flag" => true,
         "lines" => calculator.wealth_lines.map { |l| { "name" => l.name, "amount" => l.amount.to_s, "paid" => true } },
         "excluded" => calculator.exclusions.map { |c| { "paid_on" => c.paid_on.iso8601, "amount" => c.paid_net.to_s } },
-        "herds" => calculator.herds.map { |h| { "name" => h.account.name, "category" => h.category, "count" => h.count, "due" => h.due } },
+        "herds" => calculator.herds.map { |h| { "name" => h.name, "category" => h.category, "count" => h.count, "due" => h.due } },
         "harvests" => calculator.harvests.map { |h| { "name" => h.account.name, "kg" => h.kg.to_s, "irrigation" => h.irrigation, "due_kg" => h.due_kg.to_s } }
       }
       snapshot["lots"] = parts.map { |c, n, a| { "started_on" => c.started_on.iso8601, "ends_on" => c.ends_on.iso8601, "net" => n.to_s, "amount" => a.to_s } } if rules.separate_receipts?
