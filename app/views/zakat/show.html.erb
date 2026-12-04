@@ -25,7 +25,15 @@
         <%= calc.rules.madhhab ? t(".subtitle", madhhab: t("zakat.madhhabs.#{calc.rules.madhhab}")) : t(".subtitle_no_madhhab") %>
       </p>
     </div>
-    <%= render DS::Button.new(variant: "icon", icon: "circle-help", type: :button, aria_label: t("zakat.tour.start"), title: t("zakat.tour.start"), data: { action: "zakat-tour#start" }) %>
+    <div class="flex items-center gap-2">
+      <% if Current.user.ai_enabled? %>
+        <%= button_to chats_path, params: { chat: { content: t(".ask_assistant_prompt") } }, class: "inline-flex items-center gap-1.5 rounded-lg border border-primary bg-container px-3 py-1.5 text-sm font-medium text-primary hover:bg-container-hover", data: { testid: "zakat-ask-assistant" } do %>
+          <%= icon "sparkles", size: "sm" %>
+          <%= t(".ask_assistant") %>
+        <% end %>
+      <% end %>
+      <%= render DS::Button.new(variant: "icon", icon: "circle-help", type: :button, aria_label: t("zakat.tour.start"), title: t("zakat.tour.start"), data: { action: "zakat-tour#start" }) %>
+    </div>
   </header>
 
   <%= render "zakat/tour" %>

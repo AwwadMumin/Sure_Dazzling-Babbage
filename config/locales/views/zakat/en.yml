@@ -230,6 +230,8 @@ en:
       interest: Interest earned
     show:
       title: Zakat
+      ask_assistant: Ask the assistant
+      ask_assistant_prompt: Explain my Zakat. Do I owe it now, how much, when does my year end, and is anything left out of the count?
       days_unit:
         one: day left
         other: days left
