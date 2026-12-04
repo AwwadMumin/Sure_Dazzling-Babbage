@@ -9,6 +9,8 @@ class ZakatController < ApplicationController
     @cycles = @tracker.open_cycles
     @cycle = @tracker.open_cycle
     @due_amount = @tracker.due_amount
+    @expected_amount = @tracker.expected_amount
+    @payable_amount = @tracker.payable_amount
     @can_pay = @tracker.payable_cycles.any?
     @payments = Current.user.zakat_cycles.paid.logged.newest_first
     @active_tab = params[:tab].presence_in(%w[overview logs]) || "overview"

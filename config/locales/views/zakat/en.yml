@@ -58,6 +58,7 @@ en:
         body: "The Zakat owed, split into money, animals and crops. Animals and crops come from the other assets you added."
     dashboard:
       title: Zakat to pay
+      expected_title: Expected Zakat
       due_now: Due now
       due_on: Due by %{date}
     pay:
@@ -272,6 +273,7 @@ en:
       received: Received on
       receipts_more: and %{count} more, soonest first
       amount_title: Zakat to pay
+      expected: "Not due yet: %{amount} if nothing changes until the year ends."
       pay: Mark as paid
       pay_confirm_title: Mark Zakat as paid?
       pay_confirm_body: "%{amount} will be recorded as paid. The money it was paid on stays out of the next calculation until %{date}."

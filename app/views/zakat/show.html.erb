@@ -115,6 +115,9 @@
                 <%= render DS::Pill.new(label: rate_label, tone: :gray) %>
               </div>
               <p class="text-3xl font-semibold text-primary privacy-sensitive"><%= money.(@due_amount || 0, precision: 2) %></p>
+              <% if @expected_amount.positive? %>
+                <p class="text-sm text-secondary privacy-sensitive"><%= t(".expected", amount: money.(@expected_amount, precision: 2)) %></p>
+              <% end %>
               <% if calc.herds.any? { |h| h.due.any? } || calc.harvests.any? { |h| h.due_kg.positive? } %>
                 <div class="flex flex-wrap gap-2">
                   <% if (animals = calc.herds.sum { |h| h.due.sum(&:last) }).positive? %>
@@ -132,7 +135,7 @@
                       method: :post,
                       confirm: CustomConfirm.new(
                         title: t(".pay_confirm_title"),
-                        body: t(".pay_confirm_body", amount: money.(@due_amount || 0, precision: 2), date: format_date(cycle.ends_on)),
+                        body: t(".pay_confirm_body", amount: money.(@payable_amount, precision: 2), date: format_date(cycle.ends_on)),
                         btn_text: t(".pay")
                       ),
                       full_width: true

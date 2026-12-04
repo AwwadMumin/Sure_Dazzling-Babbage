@@ -190,14 +190,14 @@ module ApplicationHelper
     }
   end
 
-  # The Zakat to pay on the open Hawl, as [Money, cycle], or nil when none is
-  # owed or Zakat is off. Shown with the totals on the dashboard.
+  # The Zakat owed now, or else what the year ending first would come to, as
+  # [Money, cycle]; nil when there is neither or Zakat is off. Shown with the totals on the dashboard.
   def zakat_due_summary
     return nil unless Current.user&.zakat_enabled?
 
     tracker = Zakat::Tracker.new(Current.user)
     cycle = tracker.open_cycle
-    amount = cycle && tracker.due_amount
+    amount = cycle && (cycle.due? ? tracker.due_amount : tracker.expected_on(cycle))
     return nil unless amount&.positive?
 
     [ Money.new(amount, tracker.calculator.currency), cycle ]

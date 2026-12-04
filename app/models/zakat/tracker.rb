@@ -67,17 +67,29 @@ class Zakat::Tracker
     @user.update_zakat_evaluated_on(today)
   end
 
-  # Zakat on money for the cycles that are open: nil when there are none.
+  # Zakat on money owed now, on completed years only: nil when no year is open.
   def due_amount
     cycles = open_cycles
     return nil if cycles.empty?
 
-    if rules.separate_receipts?
-      calculator.round_down(cycles.sum { |c| lot_net(c) * rate_for(c) })
-    else
-      cycle = cycles.find(&:due?) || cycles.first
-      cycle.due? ? calculator.round_down(cycle.matured_net.to_d * rate_for(cycle)) : calculator.money_due
-    end
+    cycles.select(&:due?).sum(0.to_d) { |c| amount_on(c, c.matured_net.to_d) }
+  end
+
+  # What the years still running would come to if nothing changed. Not owed yet.
+  def expected_amount
+    open_cycles.reject(&:due?).sum(0.to_d) { |c| expected_on(c) }
+  end
+
+  # The same for one running year.
+  def expected_on(cycle)
+    return calculator.money_due unless rules.separate_receipts?
+
+    amount_on(cycle, cycle.lot_net.to_d)
+  end
+
+  # What marking as paid would record now, early payment included.
+  def payable_amount
+    payable_cycles.sum(0.to_d) { |c| amount_on(c, payable_net(c)) }
   end
 
   # Whether Zakat on this cycle may be paid now: once the year is complete, or
@@ -106,7 +118,7 @@ class Zakat::Tracker
 
       parts = payable.map do |cycle|
         net = payable_net(cycle)
-        [ cycle, net, calculator.round_down(net * rate_for(cycle)) ]
+        [ cycle, net, amount_on(cycle, net) ]
       end
       total_net = parts.sum { |_, net, _| net }
       total_amount = parts.sum { |_, _, amount| amount }
@@ -126,6 +138,8 @@ class Zakat::Tracker
 
     # A year keeps the rate of the calendar it began on.
     def rate_for(cycle) = Zakat::MONEY_RATES.fetch(cycle.calendar)
+
+    def amount_on(cycle, net) = calculator.round_down(net * rate_for(cycle))
 
     # Paying a year that has already ended opens the next one the same day, on
     # the same money. A second click must not pay that one too.

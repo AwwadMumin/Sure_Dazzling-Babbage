@@ -159,4 +159,23 @@ class Zakat::TrackerTest < ActiveSupport::TestCase
     assert Zakat::Rules.for("hanafi").early_payment_allowed?(1000)
     assert Zakat::Rules.for("hanbali").early_payment_allowed?(354)
   end
+
+  test "only completed years are due; running ones are expected" do
+    cycles = track("maliki", (-12..-4).to_h { |o| [ o, 3000 ] }.merge((-3..0).to_h { |o| [ o, 5000 ] }))
+    tracker = Zakat::Tracker.new(@user, calculator: @calculator)
+
+    assert_equal %w[due active], cycles.map(&:status)
+    assert_equal 75, tracker.due_amount
+    assert_equal 50, tracker.expected_amount
+    assert_equal 125, tracker.payable_amount, "the running lot may be paid early"
+  end
+
+  test "nothing is due while every year is still running" do
+    track("maliki", (-5..0).to_h { |o| [ o, 3000 ] })
+    tracker = Zakat::Tracker.new(@user, calculator: @calculator)
+
+    assert_equal 0, tracker.due_amount
+    assert_equal 75, tracker.expected_amount
+    assert_equal 75, tracker.payable_amount, "early payment is within the last month"
+  end
 end
