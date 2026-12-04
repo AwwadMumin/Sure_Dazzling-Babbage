@@ -45,7 +45,10 @@ Only accounts the user **owns** are counted, not accounts shared with them. Amou
 - The nisab is the value of the gold or silver grams at the live price, or at a price the user types. Basis: the lower of the two (default), gold, or silver. Outside the Hanafi school, 92 g of gold can be chosen.
 - A year starts on the first day net wealth reaches the nisab. The first evaluation looks one year back.
 - Hijri year (default): the same Hijri date one year on, by the tabular calendar; real sightings can differ by a day. Gregorian year: 365 days, offered as a labelled option.
-- A completed year with the nisab still held is **due**. A running year is shown only as **expected**.
+- A completed year with the nisab still held is **due** and stays due until paid. The next year starts the day it ended, so unpaid years add up and are listed by year. A running year is shown only as **expected**.
+- Where debts reduce Zakat (Hanafi, Maliki, Hanbali, none chosen), Zakat still owed for earlier years of the same money comes off the later year. Shafi'i does not deduct it.
+- While a year is unpaid, the year that follows it is not offered for early payment.
+- Years are counted from the first day tracked, which is at most one year before the feature was first opened.
 - A year keeps the calendar it began on.
 - When past daily balances or the settings change, every unpaid year is worked out again. Paid years are kept. Changing the calendar or typing a metal price does not trigger this.
 - Marking as paid records what contributed. Money paid on **early** is left out until the paid year's end date, and only while it is still held: the amount left out is the smaller of what was paid on and the lowest wealth since the payment. Paying a completed year leaves nothing out. A year opened by today's payment cannot be paid the same day.
@@ -94,9 +97,8 @@ Businesses, a minor's or ward's money, joint ownership shares, collecting a Hana
 | A replay deletes and recreates unpaid years: ids change, and a payment can be matched to the wrong receipt if its start date moved | Compare and update years instead; link payments by id |
 | A replay is triggered by daily balances and settings only, not by gold items, rental income, exchange rates or stock purposes | Include them, or add a version stamp |
 | Edits made before the first visit after an update are not detected | Covered by the background job |
-| Unpaid years do not accumulate year by year | Each completed year its own record |
+| Zakat owed for years before tracking began is not counted | Let the user enter earlier unpaid years |
 | Money paid on early that is spent and replaced on the same day is still treated as held | Follow transactions rather than daily balances |
-| Paying late starts the next year on the payment date | Start it at the previous year's end |
 | Maliki: personal land is not set against debts (worked example 17) | Treat personal property as a sellable asset |
 | Interest is recognised by the English word only | Add Arabic keywords and list what matched |
 | Livestock and crops are incomplete: no grazing or one-year condition, one crop threshold for all schools, no payment record of their own | A separate module with its own years |

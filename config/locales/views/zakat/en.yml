@@ -279,6 +279,8 @@ en:
       pay: Mark as paid
       pay_confirm_title: Mark Zakat as paid?
       pay_confirm_body: "%{amount} will be recorded as paid. The money it was paid on stays out of the next calculation until %{date}."
+      pay_confirm_due: "%{amount} will be recorded as paid for the completed years."
+      year_ending: "Year ending %{date}"
       pay_too_early: "Your school does not allow paying earlier than %{days} days before the year ends."
       calendar: Year calendar
       subtitle: Worked out with %{madhhab} rules.

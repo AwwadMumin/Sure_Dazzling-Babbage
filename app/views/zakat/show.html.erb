@@ -115,6 +115,13 @@
                 <%= render DS::Pill.new(label: rate_label, tone: :gray) %>
               </div>
               <p class="text-3xl font-semibold text-primary privacy-sensitive"><%= money.(@due_amount || 0, precision: 2) %></p>
+              <% if @due_years.size > 1 %>
+                <dl class="space-y-2">
+                  <% @due_years.each do |year, amount| %>
+                    <%= render DS::DetailRow.new(label: t(".year_ending", date: format_date(year.ends_on)), value: money.(amount, precision: 2), value_class: "privacy-sensitive") %>
+                  <% end %>
+                </dl>
+              <% end %>
               <% if @expected_amount.positive? %>
                 <p class="text-sm text-secondary privacy-sensitive"><%= t(".expected", amount: money.(@expected_amount, precision: 2)) %></p>
               <% end %>
@@ -135,7 +142,7 @@
                       method: :post,
                       confirm: CustomConfirm.new(
                         title: t(".pay_confirm_title"),
-                        body: t(".pay_confirm_body", amount: money.(@payable_amount, precision: 2), date: format_date(cycle.ends_on)),
+                        body: t(cycle.due? ? ".pay_confirm_due" : ".pay_confirm_body", amount: money.(@payable_amount, precision: 2), date: format_date(cycle.ends_on)),
                         btn_text: t(".pay")
                       ),
                       full_width: true

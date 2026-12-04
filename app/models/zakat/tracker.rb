@@ -1,7 +1,10 @@
 # Keeps a user's Hawl cycles up to date.
 #
 # A year starts the first day the zakatable wealth reaches the nisab and runs
-# for one complete lunar year (see Zakat::Calculator#year_end). What happens
+# for one complete lunar year (see Zakat::Calculator#year_end). A completed
+# year stays `due` until paid, and the next one starts the day it ended, so
+# unpaid years add up. Where debts reduce Zakat, what is still unpaid for
+# earlier years of the same money comes off the later one. What happens
 # on the way depends on the school (Zakat::Rules):
 #
 # * Hanafi: one cycle. Money received joins it, a dip below the nisab does not
@@ -13,8 +16,8 @@
 #   Maliki and Shafi'i schools judge trade goods at the year end only.
 #   Spending takes from the newest lot first, so the old money keeps its year.
 #
-# Paying early closes a cycle and keeps the money it was paid on out of the
-# calculation until the year would have ended.
+# Paying early closes a cycle and leaves the money it was paid on out of the
+# calculation while it is held (see Zakat::Exclusions).
 class Zakat::Tracker
   # A rise in cash smaller than this share of the nisab is taken to be growth
   # of the money already held, not a new receipt.
@@ -34,7 +37,7 @@ class Zakat::Tracker
     @user.zakat_cycles.open.order(:started_on).to_a
   end
 
-  # The one to show: a cycle that is due, otherwise the one ending first.
+  # The one to show: the oldest due, otherwise the one ending first.
   def open_cycle
     cycles = open_cycles
     cycles.find(&:due?) || cycles.min_by(&:ends_on)
@@ -55,19 +58,25 @@ class Zakat::Tracker
     cycles = open_cycles
     return nil if cycles.empty?
 
-    cycles.select(&:due?).sum(0.to_d) { |c| amount_on(c, c.matured_net.to_d) }
+    cycles.select(&:due?).sum(0.to_d) { |c| amount_due(c) }
   end
 
-  # What the years still running would come to if nothing changed. Not owed yet.
+  def amount_due(cycle) = amount_on(cycle, cycle.matured_net.to_d)
+
+  # What the years still running would come to if nothing changed. Not owed
+  # yet. The year following an unpaid one is left to wait its turn.
   def expected_amount
-    open_cycles.reject(&:due?).sum(0.to_d) { |c| expected_on(c) }
+    open_cycles.reject { |c| c.due? || follows_unpaid?(c) }.sum(0.to_d) { |c| expected_on(c) }
   end
 
   # The same for one running year.
   def expected_on(cycle)
-    return calculator.money_due unless rules.separate_receipts?
+    unpaid = unpaid_before(cycle)
+    return amount_on(cycle, [ cycle.lot_net.to_d - unpaid, 0.to_d ].max) if rules.separate_receipts?
+    return calculator.money_due if unpaid.zero?
 
-    amount_on(cycle, cycle.lot_net.to_d)
+    base = calculator.net_wealth - unpaid
+    base < calculator.nisab ? 0.to_d : amount_on(cycle, base)
   end
 
   # What marking as paid would record now, early payment included.
@@ -80,6 +89,8 @@ class Zakat::Tracker
   def payable?(cycle)
     return false unless payable_net(cycle).positive?
     return false if opened_by_todays_payment?(cycle)
+    # The next year of money still owing is not offered for early payment.
+    return false if !cycle.due? && follows_unpaid?(cycle)
 
     cycle.due? || (calculator.nisab_reached? && rules.early_payment_allowed?(cycle.days_left))
   end
@@ -98,12 +109,12 @@ class Zakat::Tracker
     def evaluate
       today = Date.current
       last = @user.zakat_evaluated_on
-      tracked_from = @user.zakat_tracked_from ||
-        [ @user.zakat_cycles.minimum(:started_on), today - calculator.hawl_days ].compact.min
+      resume_from = [ last || today - calculator.hawl_days, today ].min
+      tracked_from = @user.zakat_tracked_from || [ @user.zakat_cycles.minimum(:started_on), resume_from ].compact.min
       rebuild = last.present? && @user.zakat_history_fingerprint.present? &&
         @user.zakat_history_fingerprint != fingerprint(before: last)
 
-      from = rebuild ? tracked_from : [ last || today - calculator.hawl_days, today ].min
+      from = rebuild ? tracked_from : resume_from
       replay(from, today, rebuild: rebuild)
 
       @user.update_zakat_tracking(
@@ -153,7 +164,7 @@ class Zakat::Tracker
       wealth = [ history.raw_net(date) - Zakat::Exclusions.held(paid, history, date), 0.to_d ].max
       return advance_lots(cycles, date, wealth, history.cash(date), history.trade(date), nisab) if rules.separate_receipts?
 
-      [ advance_single(cycles.first, date, wealth, nisab) ].compact.select(&:open?)
+      advance_single(cycles, date, wealth, nisab)
     end
 
     # A year keeps the calendar it began on, even when it is worked out again.
@@ -204,10 +215,39 @@ class Zakat::Tracker
 
     def amount_on(cycle, net) = calculator.round_down(net * rate_for(cycle))
 
-    # Paying a year that has already ended opens the next one the same day, on
-    # the same money. A second click must not pay that one too.
+    # The year that follows one paid today, or one opened by today's payment,
+    # is on the same money. A second click must not pay that one too.
     def opened_by_todays_payment?(cycle)
-      !cycle.due? && cycle.started_on == Date.current && @user.zakat_cycles.paid.exists?(paid_on: Date.current)
+      return false if cycle.due?
+
+      paid_today = @user.zakat_cycles.paid.where(paid_on: Date.current)
+      paid_today.exists?(ends_on: cycle.started_on) || (cycle.started_on == Date.current && paid_today.exists?)
+    end
+
+    # A later year starts the day the one before it ended.
+    def previous_year(cycle, statuses)
+      @user.zakat_cycles.where(status: statuses, ends_on: cycle.started_on).where.not(id: cycle.id).order(:started_on).first
+    end
+
+    def follows_unpaid?(cycle) = previous_year(cycle, "due").present?
+
+    # Zakat still owed for earlier years of this money, where debts reduce Zakat.
+    def unpaid_before(cycle)
+      return 0.to_d unless rules.deduct_debts?
+
+      total = 0.to_d
+      while (cycle = previous_year(cycle, "due"))
+        total += amount_due(cycle)
+      end
+      total
+    end
+
+    # When the money of this year was first received.
+    def received_on(cycle)
+      while (earlier = previous_year(cycle, %w[due paid]))
+        cycle = earlier
+      end
+      cycle.started_on
     end
 
     def lot_net(cycle) = cycle.due? ? cycle.matured_net.to_d : cycle.lot_net.to_d
@@ -227,31 +267,26 @@ class Zakat::Tracker
       )
     end
 
-    # One cycle for the whole wealth (Hanafi, or no school chosen).
-    def advance_single(cycle, date, wealth, nisab)
-      if cycle.nil?
-        wealth < nisab ? nil : start_cycle(date)
-      elsif cycle.status == "active"
-        if date >= cycle.ends_on
-          if wealth >= nisab
-            cycle.update!(status: "due", matured_on: date, matured_net: wealth)
-            cycle
-          else
-            cycle.update!(status: hanafi? ? "lapsed" : "broken")
-            nil
-          end
-        elsif hanafi? && wealth.zero?
-          cycle.update!(status: "broken")
-          nil
-        elsif rules.dip_breaks_year? && wealth < nisab
-          cycle.update!(status: "broken")
-          nil
+    # One running year for the whole wealth (Hanafi, or no school chosen),
+    # beside any earlier ones still unpaid. Returns the cycles still open.
+    def advance_single(cycles, date, wealth, nisab)
+      current = cycles.find { |c| c.status == "active" }
+
+      if current.nil?
+        cycles += [ start_cycle(date) ] unless wealth < nisab
+      elsif date >= current.ends_on
+        base = [ wealth - unpaid_before(current), 0.to_d ].max
+        if base >= nisab
+          current.update!(status: "due", matured_on: date, matured_net: base)
+          cycles += [ start_cycle(current.ends_on) ]
         else
-          cycle
+          current.update!(status: hanafi? ? "lapsed" : "broken")
         end
-      else
-        cycle
+      elsif (hanafi? && wealth.zero?) || (rules.dip_breaks_year? && wealth < nisab)
+        current.update!(status: "broken")
       end
+
+      cycles.select(&:open?)
     end
 
     # One cycle per receipt. Returns the cycles still open.
@@ -260,7 +295,9 @@ class Zakat::Tracker
 
       cycles.select { |c| c.status == "active" && date >= c.ends_on }.each do |c|
         if wealth >= nisab
-          c.update!(status: "due", matured_on: date, matured_net: c.lot_net)
+          c.update!(status: "due", matured_on: date, matured_net: [ c.lot_net.to_d - unpaid_before(c), 0.to_d ].max)
+          # The money is still held, so its next year starts where this ended.
+          cycles += [ start_cycle(c.ends_on, lot_net: c.lot_net) ]
         else
           c.update!(status: "broken")
         end
@@ -271,7 +308,8 @@ class Zakat::Tracker
       end
       cycles = cycles.select(&:open?)
 
-      delta = wealth - cycles.sum { |c| lot_net(c) }
+      # A due year's money is carried by the year that followed it.
+      delta = wealth - cycles.reject(&:due?).sum { |c| lot_net(c) }
       if delta.positive? && wealth >= nisab
         cycles = add_to_lots(cycles, date, delta, [ cash - @previous_cash, 0.to_d ].max, nisab)
       elsif delta.negative?
@@ -298,7 +336,7 @@ class Zakat::Tracker
       cycles += [ start_cycle(date, lot_net: receipt) ] if receipt.positive?
       growth = delta - receipt
       if growth.positive?
-        newest = cycles.select { |c| c.status == "active" }.last
+        newest = by_receipt(cycles).last
         if newest
           newest.update!(lot_net: newest.lot_net.to_d + growth)
         else
@@ -309,7 +347,7 @@ class Zakat::Tracker
     end
 
     def take_from_lots(cycles, amount)
-      cycles.select { |c| c.status == "active" }.reverse_each do |c|
+      by_receipt(cycles).reverse_each do |c|
         break unless amount.positive?
 
         taken = [ c.lot_net.to_d, amount ].min
@@ -318,6 +356,11 @@ class Zakat::Tracker
         remaining.positive? ? c.update!(lot_net: remaining) : c.update!(lot_net: 0, status: "broken")
       end
       cycles.select(&:open?)
+    end
+
+    # Running lots, the longest held first.
+    def by_receipt(cycles)
+      cycles.select { |c| c.status == "active" }.sort_by { |c| received_on(c) }
     end
 
     def snapshot_for(net, amount, parts)

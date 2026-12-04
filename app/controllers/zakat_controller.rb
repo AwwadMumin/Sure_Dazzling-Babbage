@@ -9,6 +9,7 @@ class ZakatController < ApplicationController
     @cycles = @tracker.open_cycles
     @cycle = @tracker.open_cycle
     @due_amount = @tracker.due_amount
+    @due_years = @cycles.select(&:due?).map { |c| [ c, @tracker.amount_due(c) ] }
     @expected_amount = @tracker.expected_amount
     @payable_amount = @tracker.payable_amount
     @can_pay = @tracker.payable_cycles.any?

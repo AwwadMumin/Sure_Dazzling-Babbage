@@ -83,8 +83,8 @@ class Zakat::TrackerTest < ActiveSupport::TestCase
     wealth = (-15..-11).to_h { |o| [ o, 5000 ] }.merge((-10..-6).to_h { |o| [ o, 100 ] }).merge(-5 => 3000)
     cycles = track("hanafi", wealth, default: 100)
 
-    assert_equal 1, cycles.size
-    assert_equal "due", cycles.first.status
+    assert_equal %w[due active], cycles.map(&:status)
+    assert_equal cycles.first.ends_on, cycles.last.started_on
     assert_equal 3000, cycles.first.matured_net
   end
 
@@ -168,7 +168,7 @@ class Zakat::TrackerTest < ActiveSupport::TestCase
     cycles = track("maliki", (-12..-4).to_h { |o| [ o, 3000 ] }.merge((-3..0).to_h { |o| [ o, 5000 ] }))
     tracker = Zakat::Tracker.new(@user, calculator: @calculator)
 
-    assert_equal %w[due active], cycles.map(&:status)
+    assert_equal %w[due active active], cycles.map(&:status), "the third is the first money's next year"
     assert_equal 75, tracker.due_amount
     assert_equal 50, tracker.expected_amount
     assert_equal 125, tracker.payable_amount, "the running lot may be paid early"
@@ -231,7 +231,7 @@ class Zakat::TrackerTest < ActiveSupport::TestCase
     @user.update_zakat_tracking(evaluated_on: @today - 20, tracked_from: @today - 12, fingerprint: nil)
     @user.zakat_cycles.destroy_all
     Zakat::Tracker.new(@user, calculator: @calculator).refresh!
-    assert_equal [ @today - 12 ], @user.zakat_cycles.map(&:started_on), "a dip does not break a Hanafi year"
+    assert_equal [ @today - 12, @today - 2 ], @user.zakat_cycles.order(:started_on).map(&:started_on), "a dip does not break a Hanafi year"
 
     @user.update_zakat_preferences(calendar: "gregorian")
     ids = @user.zakat_cycles.ids
@@ -241,5 +241,37 @@ class Zakat::TrackerTest < ActiveSupport::TestCase
     @user.update_zakat_preferences(madhhab: "hanbali")
     Zakat::Tracker.new(@user, calculator: FakeCalculator.new("hanbali")).refresh!
     assert_equal [ @today - 5 ], @user.zakat_cycles.open.map(&:started_on), "the dip breaks it for the others"
+  end
+
+  test "unpaid years add up, each taking off what is still owed where debts count" do
+    { "hanafi" => [ 250, BigDecimal("243.75") ], "shafii" => [ 250, 250 ] }.each do |madhhab, amounts|
+      @user.zakat_cycles.destroy_all
+      @user.update!(preferences: {})
+      track(madhhab, (-20..0).to_h { |o| [ o, 10_000 ] })
+      tracker = Zakat::Tracker.new(@user.reload, calculator: @calculator)
+      due = tracker.open_cycles.select(&:due?)
+
+      assert_equal [ @today - 20, @today - 10 ], due.map(&:started_on), madhhab
+      assert_equal amounts, due.map { |c| tracker.amount_due(c) }, madhhab
+      assert_equal amounts.sum, tracker.due_amount, madhhab
+      assert_equal amounts.sum, tracker.payable_amount, "the running year is not offered early"
+    end
+  end
+
+  test "paying late keeps the next year on its own date and cannot be clicked twice" do
+    track("hanafi", (-15..0).to_h { |o| [ o, 10_000 ] })
+    tracker = Zakat::Tracker.new(@user.reload, calculator: @calculator)
+    tracker.pay!
+
+    assert_equal [ @today - 5 ], tracker.open_cycles.map(&:started_on)
+    assert_nil tracker.pay!
+  end
+
+  test "spending takes from later receipts even after older money starts a new year" do
+    wealth = (-14..-8).to_h { |o| [ o, 3000 ] }.merge((-7..-1).to_h { |o| [ o, 5000 ] }).merge(0 => 4000)
+    track("shafii", wealth)
+
+    running = @user.zakat_cycles.where(status: "active").order(:started_on).map { |c| [ c.started_on, c.lot_net.to_i ] }
+    assert_equal [ [ @today - 7, 1000 ], [ @today - 4, 3000 ] ], running
   end
 end
