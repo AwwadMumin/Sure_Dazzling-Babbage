@@ -52,6 +52,7 @@ class Zakat::Rules
   def separate_receipts? = @profile[:receipts] == :separate
   def debt_effect = @profile[:debts]
   def worn_jewelry_counts? = @profile[:worn_jewelry]
+  alias_method :jewellery_zakatable?, :worn_jewelry_counts?
 
   # A dip below the nisab breaks the year in this school.
   def dip_breaks_year? = hawl != :both_ends

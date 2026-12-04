@@ -1,4 +1,4 @@
-# Works out what one user owes in Zakat from the accounts they can see, by the
+# Works out what one user owes in Zakat from the accounts they own, by the
 # rules of the madhhab they chose (see Zakat::Rules).
 #
 # Money-like wealth is added up in the family currency: cash, trading stocks
@@ -28,7 +28,7 @@ class Zakat::Calculator
   def currency = family.currency
 
   def accounts
-    @accounts ||= user.accessible_accounts.visible.includes(:accountable).to_a
+    @accounts ||= family.accounts.where(owner_id: user.id).visible.includes(:accountable).to_a
   end
 
   # --- Nisab ---------------------------------------------------------------
@@ -87,6 +87,13 @@ class Zakat::Calculator
   end
 
   def total_wealth = wealth_lines.sum(&:amount)
+
+  # Currencies with no exchange rate, whose amounts are missing from the figures.
+  def unconverted_currencies
+    total_wealth
+    debts
+    @unconverted.to_a
+  end
 
   # What is taken off the wealth for debts, after the school's rules.
   def debts
@@ -271,6 +278,7 @@ class Zakat::Calculator
     def convert(amount, from_currency)
       Money.new(amount, from_currency).exchange_to(currency).amount
     rescue Money::ConversionError
+      (@unconverted ||= Set.new) << from_currency
       0.to_d
     end
 
@@ -415,17 +423,18 @@ class Zakat::Calculator
     def metal_value(account)
       owned = account.accountable
       metal = owned.zakat_category
-      price = metal_price_per_gram(metal)
-      return 0.to_d unless price
-
       grams = owned.zakat_quantity.to_d
+      price = metal_price_per_gram(metal) if Zakat::NISAB_GRAMS["default"].key?(metal)
+      return convert(account.balance, account.currency) unless grams.positive? && price
+
       grams = grams * (owned.zakat_karat || 24) / 24 if metal == "gold"
       grams * price
     end
 
     # Worn jewelry is zakatable in the Hanafi school only.
     def metal_counts?(account)
-      account.accountable.zakat_metal_use != "worn_jewelry" || rules.worn_jewelry_counts?
+      worn = account.accountable.zakat_category == "jewellery" || account.accountable.zakat_metal_use == "worn_jewelry"
+      !worn || rules.worn_jewelry_counts?
     end
 
     def metals_line

@@ -83,12 +83,15 @@ class Zakat::Tracker
   # Whether Zakat on this cycle may be paid now: once the year is complete, or
   # early where the school allows it and the nisab is owned.
   def payable?(cycle)
+    return false unless payable_net(cycle).positive?
+
     cycle.due? || (calculator.nisab_reached? && rules.early_payment_allowed?(cycle.days_left))
   end
 
   def payable_cycles = open_cycles.select { |c| payable?(c) }
 
-  # Closes what can be paid as paid, recording what contributed to it. Several
+  # Closes what can be paid as paid, recording what contributed to it; does
+  # nothing when no Zakat is owed. Several
   # lots paid together are logged as one payment on the first of them.
   def pay!
     payable = payable_cycles

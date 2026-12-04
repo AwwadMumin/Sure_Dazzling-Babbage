@@ -1,8 +1,10 @@
 module Zakat
   PURPOSES = %w[personal rental for_sale].freeze
   LIVESTOCK_CATEGORIES = %w[camels sheep cows].freeze
-  METAL_CATEGORIES = %w[gold silver].freeze
-  OTHER_ASSET_CATEGORIES = (LIVESTOCK_CATEGORIES + METAL_CATEGORIES + %w[money_owed crops]).freeze
+  # Gold and silver are priced from their weight when it is given, otherwise
+  # at their balance; worn jewellery is always taken at its balance.
+  METAL_CATEGORIES = %w[gold silver jewellery].freeze
+  OTHER_ASSET_CATEGORIES = (METAL_CATEGORIES + LIVESTOCK_CATEGORIES + %w[money_owed crops]).freeze
   IRRIGATIONS = %w[rain mixed paid].freeze
   METAL_USES = %w[savings worn_jewelry trade rented].freeze
   KARATS = [ 24, 22, 21, 18, 14 ].freeze
