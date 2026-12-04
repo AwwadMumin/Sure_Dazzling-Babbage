@@ -27,4 +27,22 @@ class Zakat::OtherAssetFieldsTest < ActiveSupport::TestCase
     def asset(category, quantity, irrigation = nil)
       OtherAsset.new(zakat_category: category, zakat_quantity: quantity, zakat_irrigation: irrigation)
     end
+
+  test "an unknown Zakat category is rejected" do
+    assert_not OtherAsset.new(zakat_category: "banana").valid?
+    assert OtherAsset.new(zakat_category: "gold").valid?
+    assert OtherAsset.new(zakat_category: "").valid?
+  end
+
+  test "a negative rental income is rejected" do
+    [ Vehicle, Property ].each do |type|
+      record = type.new(zakat_purpose: "rental", zakat_rental_income: -1)
+      assert_not record.valid?, type.name
+      assert record.errors[:zakat_rental_income].any?, type.name
+
+      record.zakat_rental_income = 0
+      record.valid?
+      assert_empty record.errors[:zakat_rental_income], type.name
+    end
+  end
 end

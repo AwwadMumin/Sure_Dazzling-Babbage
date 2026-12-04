@@ -47,7 +47,7 @@ class ZakatController < ApplicationController
     # Empty goes back to the live price. Anything else must be a plain positive
     # number: "1,5" would otherwise be saved as 1.
     def valid_price?(value)
-      value.blank? || (value.to_s.match?(/\A\s*\d+(\.\d+)?\s*\z/) && value.to_d.positive?)
+      value.blank? || (value.to_s.match?(/\A\s*\d+(\.\d+)?\s*\z/) && value.to_d.positive? && value.to_d <= Zakat::MAX_METAL_PRICE)
     end
 
     def require_zakat_enabled!

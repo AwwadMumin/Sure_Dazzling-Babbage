@@ -122,4 +122,13 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     def cash(amount)
       @family.accounts.create!(name: "Cash", balance: amount, currency: @family.currency, accountable: Depository.new, owner: @user)
     end
+
+  test "a metal price too large to be real is rejected" do
+    @user.update_zakat_preferences(enabled: true)
+    patch zakat_path, params: { zakat: { gold_price_override: "1" + "0" * 40 } }
+
+    assert_redirected_to zakat_path
+    assert flash[:alert].present?
+    assert_nil @user.reload.zakat_metal_price_override("gold")
+  end
 end

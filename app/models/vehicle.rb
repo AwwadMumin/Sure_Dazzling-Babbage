@@ -1,6 +1,8 @@
 class Vehicle < ApplicationRecord
   include Accountable
 
+  validates :zakat_rental_income, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true, if: :zakat_rental_income_changed?
+
   attribute :mileage_unit, :string, default: "mi"
 
   # Form inputs for the purchase price and date, stored on the opening anchor.

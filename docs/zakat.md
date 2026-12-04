@@ -102,7 +102,6 @@ Businesses, a minor's or ward's money, joint ownership shares, collecting a Hana
 | Maliki: a property with no type is taken to be the home | Ask for the type |
 | Interest is recognised by a fixed word list; other wordings are missed, and a match cannot be overruled one by one | Let the user mark transactions |
 | Livestock and crops are incomplete: no grazing or one-year condition, one crop threshold for all schools, no payment record of their own | A separate module with its own years |
-| Negative rental income, unknown categories and very large metal prices are accepted | Validate them |
 | No warning when a recalculation removes a year that was due | Show a message |
 | The dashboard shows the years as last evaluated | Show the date, or refresh |
 | Rules not reviewed by a scholar | Scholar review of the rules and the assumptions above |
