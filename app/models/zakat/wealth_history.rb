@@ -8,6 +8,18 @@
 # received, and the trade-goods part, which the Maliki and Shafi'i schools
 # judge at the year end only.
 class Zakat::WealthHistory
+  # Changes when any daily record before `before` is added, edited or removed.
+  def self.fingerprint(calculator, before:)
+    ids = calculator.accounts.select { |a| a.classification.present? }.map(&:id)
+
+    Balance.where(account_id: ids, date: ...before).pick(
+      Arel.sql("COUNT(*)"),
+      Arel.sql("COALESCE(SUM(balance), 0)"),
+      Arel.sql("COALESCE(SUM(cash_balance), 0)"),
+      Arel.sql("COALESCE(SUM(balance * (date - DATE '2000-01-01')), 0)")
+    ).map { |value| value.to_d.to_s("F") }.join(":")
+  end
+
   def initialize(calculator, from:, to: Date.current)
     @calculator = calculator
     @from = from

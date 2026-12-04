@@ -24,6 +24,9 @@ class Zakat::TrackerTest < ActiveSupport::TestCase
     def exclusions = []
     def herds = []
     def harvests = []
+
+    attr_writer :accounts
+    def accounts = @accounts || []
   end
 
   # Net wealth per day, as the wealth history would report it. Cash follows
@@ -177,5 +180,46 @@ class Zakat::TrackerTest < ActiveSupport::TestCase
     assert_equal 0, tracker.due_amount
     assert_equal 75, tracker.expected_amount
     assert_equal 75, tracker.payable_amount, "early payment is within the last month"
+  end
+
+  test "editing a past day works the unpaid years out again" do
+    account = accounts(:depository)
+    row = account.balances.create!(date: @today - 8, balance: 5000, cash_balance: 5000, currency: "USD")
+    track("hanafi", (-12..0).to_h { |o| [ o, 5000 ] })
+    @calculator.accounts = [ account ]
+    tracker = Zakat::Tracker.new(@user.reload, calculator: @calculator)
+    @user.update_zakat_tracking(evaluated_on: @today, tracked_from: @today - 12,
+                                fingerprint: Zakat::WealthHistory.fingerprint(@calculator, before: @today))
+
+    # Nothing changed: the same years stay.
+    ids = @user.zakat_cycles.ids
+    tracker.refresh!
+    assert_equal ids.sort, @user.zakat_cycles.ids.sort
+
+    # The wealth turns out to have arrived only five days ago.
+    row.update!(balance: 0, cash_balance: 0)
+    wealth = (-5..0).to_h { |o| [ @today + o, 5000.to_d ] }
+    Zakat::WealthHistory.stubs(:new).returns(FakeHistory.new(wealth, 0.to_d))
+    tracker.refresh!
+
+    assert_equal [ [ @today - 5, "active" ] ], @user.zakat_cycles.map { |c| [ c.started_on, c.status ] }
+  end
+
+  test "working the past out again keeps payments and does not ask for them twice" do
+    account = accounts(:depository)
+    row = account.balances.create!(date: @today - 8, balance: 5000, cash_balance: 5000, currency: "USD")
+    track("hanafi", (-12..0).to_h { |o| [ o, 5000 ] })
+    @calculator.accounts = [ account ]
+    tracker = Zakat::Tracker.new(@user.reload, calculator: @calculator)
+    tracker.refresh!
+    paid = tracker.pay!
+    before = @user.zakat_cycles.order(:started_on, :status).map { |c| [ c.started_on, c.status ] }
+
+    row.update!(balance: 5001)
+    tracker.refresh!
+
+    assert_equal before, @user.zakat_cycles.order(:started_on, :status).map { |c| [ c.started_on, c.status ] }
+    assert_equal 1, @user.zakat_cycles.paid.where(id: paid.id).count
+    assert_equal 0, tracker.due_amount.to_d
   end
 end

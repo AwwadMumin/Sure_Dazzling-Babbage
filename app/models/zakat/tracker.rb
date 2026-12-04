@@ -41,30 +41,12 @@ class Zakat::Tracker
   end
 
   # Judges every day since the last time, from one year back the first time,
-  # and updates the cycles.
+  # and updates the cycles. When the records of days already judged have
+  # changed, every unpaid year is worked out again from the first tracked day.
   def refresh!
-    nisab = calculator.nisab
-    return unless nisab
+    return unless calculator.nisab
 
-    today = Date.current
-    from = [ @user.zakat_evaluated_on || today - calculator.hawl_days, today ].min
-    history = Zakat::WealthHistory.new(calculator, from: from, to: today)
-    exclusions = @user.zakat_cycles.paid.to_a
-
-    cycles = open_cycles
-    cycle = cycles.first
-    @previous_cash = history.cash(from)
-
-    (from..today).each do |date|
-      wealth = [ history.raw_net(date) - excluded_on(exclusions, date), 0.to_d ].max
-      if rules.separate_receipts?
-        cycles = advance_lots(cycles, date, wealth, history.cash(date), history.trade(date), nisab)
-      else
-        cycle = advance_single(cycle, date, wealth, nisab)
-      end
-    end
-
-    @user.update_zakat_evaluated_on(today)
+    @user.with_lock { evaluate }
   end
 
   # Zakat on money owed now, on completed years only: nil when no year is open.
@@ -112,6 +94,72 @@ class Zakat::Tracker
   end
 
   private
+    def evaluate
+      today = Date.current
+      last = @user.zakat_evaluated_on
+      tracked_from = @user.zakat_tracked_from ||
+        [ @user.zakat_cycles.minimum(:started_on), today - calculator.hawl_days ].compact.min
+      rebuild = last.present? && @user.zakat_history_fingerprint.present? &&
+        @user.zakat_history_fingerprint != Zakat::WealthHistory.fingerprint(calculator, before: last)
+
+      from = rebuild ? tracked_from : [ last || today - calculator.hawl_days, today ].min
+      replay(from, today, rebuild: rebuild)
+
+      @user.update_zakat_tracking(
+        evaluated_on: today, tracked_from: tracked_from,
+        fingerprint: Zakat::WealthHistory.fingerprint(calculator, before: today)
+      )
+    end
+
+    def replay(from, to, rebuild:)
+      nisab = calculator.nisab
+      history = Zakat::WealthHistory.new(calculator, from: from, to: to)
+      paid = @user.zakat_cycles.paid.to_a
+      forget_unpaid_cycles if rebuild
+
+      cycles = open_cycles
+      @previous_cash = history.cash(from)
+
+      (from..to).each do |date|
+        paid_today = rebuild ? paid.select { |c| c.paid_on == date } : []
+
+        if paid_today.any?
+          # As it happened: judge the day, close what was paid, judge it again
+          # without that money.
+          cycles = judge(cycles, history, date, paid - paid_today, nisab)
+          cycles = close_paid(cycles, paid_today)
+        end
+
+        cycles = judge(cycles, history, date, paid, nisab)
+      end
+    end
+
+    def judge(cycles, history, date, paid, nisab)
+      wealth = [ history.raw_net(date) - excluded_on(paid, date), 0.to_d ].max
+      return advance_lots(cycles, date, wealth, history.cash(date), history.trade(date), nisab) if rules.separate_receipts?
+
+      [ advance_single(cycles.first, date, wealth, nisab) ].compact.select(&:open?)
+    end
+
+    # A year keeps the calendar it began on, even when it is worked out again.
+    def forget_unpaid_cycles
+      unpaid = @user.zakat_cycles.where.not(status: "paid")
+      @began_with = unpaid.to_h { |c| [ c.started_on, [ c.calendar, c.ends_on ] ] }
+      unpaid.destroy_all
+    end
+
+    # Takes out of a replay the years that a recorded payment closed.
+    def close_paid(cycles, paid_today)
+      paid_today.each do |payment|
+        match = cycles.find { |c| c.started_on == payment.started_on } || cycles.find(&:due?) || cycles.first
+        next unless match
+
+        cycles -= [ match ]
+        match.destroy!
+      end
+      cycles
+    end
+
     def record_payment
       payable = payable_cycles
       return nil if payable.empty?
@@ -160,8 +208,10 @@ class Zakat::Tracker
     end
 
     def start_cycle(date, lot_net: nil)
+      calendar, ends_on = @began_with&.fetch(date, nil) || [ calculator.calendar, calculator.year_end(date) ]
+
       @user.zakat_cycles.create!(
-        started_on: date, ends_on: calculator.year_end(date), calendar: calculator.calendar,
+        started_on: date, ends_on: ends_on, calendar: calendar,
         madhhab: @user.zakat_madhhab, status: "active", lot_net: lot_net
       )
     end

@@ -824,6 +824,26 @@ class User < ApplicationRecord
     nil
   end
 
+  # The first day ever judged; a replay of the past starts here.
+  def zakat_tracked_from
+    Date.iso8601(preferences&.dig("zakat_tracked_from").to_s)
+  rescue Date::Error
+    nil
+  end
+
+  # What the daily records looked like when they were last judged.
+  def zakat_history_fingerprint
+    preferences&.dig("zakat_history_fingerprint")
+  end
+
+  def update_zakat_tracking(evaluated_on:, tracked_from:, fingerprint:)
+    with_locked_preferences do |prefs|
+      prefs["zakat_evaluated_on"] = evaluated_on.iso8601
+      prefs["zakat_tracked_from"] = tracked_from.iso8601
+      prefs["zakat_history_fingerprint"] = fingerprint
+    end
+  end
+
   def update_zakat_evaluated_on(date)
     with_locked_preferences { |prefs| prefs["zakat_evaluated_on"] = date.iso8601 }
   end
