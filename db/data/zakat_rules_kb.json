@@ -1,0 +1,3557 @@
+{
+ "meta": {
+  "name": "Zakat rules for individuals by the four madhhabs (build-ready)",
+  "version": "v5",
+  "research_date": "2026-12-04",
+  "source_file": "ZAKAT_INDIVIDUAL_RULES_EN_v5.md",
+  "language": "en",
+  "disclaimer": "Not a fatwa and not reviewed by a scholar. [A] default-implementable, [B] behind a setting with a verify warning, [C] needs_scholar and excluded from totals.",
+  "retrieval_policy": [
+   "Numbers, thresholds and formulas come ONLY from doc_type=rule chunks.",
+   "doc_type=fatwa chunks are explanatory evidence; never compute from them.",
+   "Always prepend chunks with always_include=true (section 0, confidence tags).",
+   "If a retrieved rule chunk has has_open_question=true, tell the user to ask a scholar and do not give a single firm number.",
+   "Do not mix madhhabs in one answer (talfiq); answer for the user's selected profile."
+  ],
+  "chunk_count": 106,
+  "excluded_sections": [
+   "11 (changelog)",
+   "14 (sources, kept in sources_text)"
+  ],
+  "sections_without_fatwa_support": [
+   "5.13",
+   "12"
+  ],
+  "fatwa_file": "islamweb_zakah_fatawa_rag_tagged_v4.json",
+  "link_key": "section_id <-> rule_sections in the fatwa file"
+ },
+ "sections": [
+  {
+   "section_id": "0",
+   "parent_section": "0",
+   "title": "Reading rules (mandatory)",
+   "chunk_ids": [
+    "zakat-rule-0#1",
+    "zakat-rule-0#2"
+   ],
+   "supporting_fatwa_ids": []
+  },
+  {
+   "section_id": "1",
+   "parent_section": "1",
+   "title": "Inputs and outputs",
+   "chunk_ids": [
+    "zakat-rule-1#1"
+   ],
+   "supporting_fatwa_ids": []
+  },
+  {
+   "section_id": "2",
+   "parent_section": "2",
+   "title": "Conditions of obligation (the gate)",
+   "chunk_ids": [
+    "zakat-rule-2#1",
+    "zakat-rule-2#2"
+   ],
+   "supporting_fatwa_ids": [
+    357214,
+    120651,
+    91769,
+    88476,
+    55080,
+    29942,
+    325903,
+    197145
+   ],
+   "supporting_fatwa_total": 16
+  },
+  {
+   "section_id": "3",
+   "parent_section": "3",
+   "title": "Nisab",
+   "chunk_ids": [
+    "zakat-rule-3#1",
+    "zakat-rule-3#2"
+   ],
+   "supporting_fatwa_ids": [
+    519046,
+    491686,
+    473494,
+    470932,
+    461257,
+    426541,
+    366511,
+    362266
+   ],
+   "supporting_fatwa_total": 60
+  },
+  {
+   "section_id": "4",
+   "parent_section": "4",
+   "title": "Hawl",
+   "chunk_ids": [
+    "zakat-rule-4#1",
+    "zakat-rule-4#2",
+    "zakat-rule-4#3"
+   ],
+   "supporting_fatwa_ids": [
+    519046,
+    426541,
+    360049,
+    350707,
+    342985,
+    329086,
+    324727,
+    310765
+   ],
+   "supporting_fatwa_total": 58
+  },
+  {
+   "section_id": "5.1",
+   "parent_section": "5",
+   "title": "Cash, paper money, bank accounts",
+   "chunk_ids": [
+    "zakat-rule-5.1#1"
+   ],
+   "supporting_fatwa_ids": [
+    470932,
+    401332,
+    354244,
+    323437,
+    263209,
+    159867,
+    139788,
+    113622
+   ],
+   "supporting_fatwa_total": 204
+  },
+  {
+   "section_id": "5.2",
+   "parent_section": "5",
+   "title": "Gold and silver that are not jewelry (bars, coins, savings)",
+   "chunk_ids": [
+    "zakat-rule-5.2#1"
+   ],
+   "supporting_fatwa_ids": [
+    120900,
+    286222,
+    86321,
+    91769,
+    418252,
+    401332,
+    334378,
+    264445
+   ],
+   "supporting_fatwa_total": 10
+  },
+  {
+   "section_id": "5.3",
+   "parent_section": "5",
+   "title": "Jewelry",
+   "chunk_ids": [
+    "zakat-rule-5.3#1",
+    "zakat-rule-5.3#2"
+   ],
+   "supporting_fatwa_ids": [
+    516292,
+    464734,
+    323437,
+    286222,
+    264445,
+    263209,
+    143267,
+    129819
+   ],
+   "supporting_fatwa_total": 38
+  },
+  {
+   "section_id": "5.4",
+   "parent_section": "5",
+   "title": "Combining gold, silver, cash and trade goods to complete the nisab",
+   "chunk_ids": [
+    "zakat-rule-5.4#1",
+    "zakat-rule-5.4#2",
+    "zakat-rule-5.4#3"
+   ],
+   "supporting_fatwa_ids": [
+    401332,
+    81848,
+    163971,
+    120628,
+    89551,
+    81355
+   ],
+   "supporting_fatwa_total": 6
+  },
+  {
+   "section_id": "5.5",
+   "parent_section": "5",
+   "title": "Trade goods",
+   "chunk_ids": [
+    "zakat-rule-5.5#1",
+    "zakat-rule-5.5#2"
+   ],
+   "supporting_fatwa_ids": [
+    49543,
+    335362,
+    98683,
+    432253,
+    340387,
+    321031,
+    218155,
+    156253,
+    142781,
+    118333
+   ],
+   "supporting_fatwa_total": 76
+  },
+  {
+   "section_id": "5.6",
+   "parent_section": "5",
+   "title": "Debts owed to you",
+   "chunk_ids": [
+    "zakat-rule-5.6#1",
+    "zakat-rule-5.6#2",
+    "zakat-rule-5.6#3",
+    "zakat-rule-5.6#4"
+   ],
+   "supporting_fatwa_ids": [
+    335362,
+    298111,
+    206692,
+    143535,
+    85021,
+    83453,
+    53408,
+    51694,
+    43511
+   ],
+   "supporting_fatwa_total": 21
+  },
+  {
+   "section_id": "5.7",
+   "parent_section": "5",
+   "title": "Debts you owe (are they deducted)",
+   "chunk_ids": [
+    "zakat-rule-5.7#1",
+    "zakat-rule-5.7#2"
+   ],
+   "supporting_fatwa_ids": [
+    135828,
+    100153,
+    527212,
+    512323,
+    474991,
+    472114,
+    469468,
+    469213,
+    401893,
+    365869
+   ],
+   "supporting_fatwa_total": 56
+  },
+  {
+   "section_id": "5.8",
+   "parent_section": "5",
+   "title": "Shares, funds and sukuk for an individual investor",
+   "chunk_ids": [
+    "zakat-rule-5.8#1"
+   ],
+   "supporting_fatwa_ids": [
+    406345,
+    340387,
+    190657,
+    165885,
+    157297,
+    155741,
+    142781,
+    134143
+   ],
+   "supporting_fatwa_total": 104
+  },
+  {
+   "section_id": "5.9",
+   "parent_section": "5",
+   "title": "Real estate",
+   "chunk_ids": [
+    "zakat-rule-5.9#1"
+   ],
+   "supporting_fatwa_ids": [
+    539241,
+    528295,
+    474991,
+    465130,
+    379973,
+    365869,
+    363487,
+    357214
+   ],
+   "supporting_fatwa_total": 115
+  },
+  {
+   "section_id": "5.10",
+   "parent_section": "5",
+   "title": "Pension, end-of-service award, provident funds",
+   "chunk_ids": [
+    "zakat-rule-5.10#1"
+   ],
+   "supporting_fatwa_ids": [
+    400825,
+    381421,
+    338818,
+    141995,
+    118905,
+    88948,
+    88934,
+    83679
+   ],
+   "supporting_fatwa_total": 13
+  },
+  {
+   "section_id": "5.11",
+   "parent_section": "5",
+   "title": "A ward's wealth",
+   "chunk_ids": [
+    "zakat-rule-5.11#1"
+   ],
+   "supporting_fatwa_ids": [
+    332464,
+    285085,
+    208921,
+    206692,
+    199645,
+    132058,
+    123237,
+    108283
+   ],
+   "supporting_fatwa_total": 23
+  },
+  {
+   "section_id": "5.12",
+   "parent_section": "5",
+   "title": "Lost, usurped or confiscated money (`mal damar`, `al-mal al-thawi`)",
+   "chunk_ids": [
+    "zakat-rule-5.12#1"
+   ],
+   "supporting_fatwa_ids": [
+    474322,
+    212989,
+    102347,
+    98725,
+    91122,
+    514642,
+    84655,
+    83670
+   ],
+   "supporting_fatwa_total": 8
+  },
+  {
+   "section_id": "5.13",
+   "parent_section": "5",
+   "title": "Items with no source in my research (unsupported)",
+   "chunk_ids": [
+    "zakat-rule-5.13#1"
+   ],
+   "supporting_fatwa_ids": []
+  },
+  {
+   "section_id": "5.14",
+   "parent_section": "5",
+   "title": "Zakat unpaid at death `[A]`",
+   "chunk_ids": [
+    "zakat-rule-5.14#1"
+   ],
+   "supporting_fatwa_ids": [
+    116610,
+    108730,
+    83900,
+    81781,
+    52625,
+    44002,
+    42049,
+    20568
+   ],
+   "supporting_fatwa_total": 15
+  },
+  {
+   "section_id": "5.15",
+   "parent_section": "5",
+   "title": "Money that perished after zakat became due `[A]`",
+   "chunk_ids": [
+    "zakat-rule-5.15#1"
+   ],
+   "supporting_fatwa_ids": [
+    514642,
+    91122
+   ],
+   "supporting_fatwa_total": 2
+  },
+  {
+   "section_id": "5.16",
+   "parent_section": "5",
+   "title": "Several years left unpaid `[B]`",
+   "chunk_ids": [
+    "zakat-rule-5.16#1"
+   ],
+   "supporting_fatwa_ids": [
+    283039,
+    159961,
+    116121,
+    72662,
+    52625,
+    51830,
+    14605,
+    493495
+   ],
+   "supporting_fatwa_total": 67
+  },
+  {
+   "section_id": "5.17",
+   "parent_section": "5",
+   "title": "Place of payment `[B]`",
+   "chunk_ids": [
+    "zakat-rule-5.17#1"
+   ],
+   "supporting_fatwa_ids": [
+    489841,
+    186011,
+    96836,
+    94112,
+    86210,
+    85314,
+    6643,
+    356032
+   ],
+   "supporting_fatwa_total": 16
+  },
+  {
+   "section_id": "5.18",
+   "parent_section": "5",
+   "title": "Foreign currency, bank balances in another currency, e-wallets (v3)",
+   "chunk_ids": [
+    "zakat-rule-5.18#1"
+   ],
+   "supporting_fatwa_ids": [
+    109806,
+    93584,
+    81656,
+    37810,
+    36082,
+    524185,
+    470932,
+    338749
+   ],
+   "supporting_fatwa_total": 19
+  },
+  {
+   "section_id": "5.19",
+   "parent_section": "5",
+   "title": "Joint property and partnerships (v3)",
+   "chunk_ids": [
+    "zakat-rule-5.19#1"
+   ],
+   "supporting_fatwa_ids": [
+    516292,
+    366511,
+    208921,
+    129155,
+    122007,
+    81677,
+    56845,
+    198671
+   ],
+   "supporting_fatwa_total": 12
+  },
+  {
+   "section_id": "5.20",
+   "parent_section": "5",
+   "title": "Livestock, poultry, horses and honey (v4)",
+   "chunk_ids": [
+    "zakat-rule-5.20#1",
+    "zakat-rule-5.20#2",
+    "zakat-rule-5.20#3",
+    "zakat-rule-5.20#4",
+    "zakat-rule-5.20#5"
+   ],
+   "supporting_fatwa_ids": [
+    350716,
+    335362,
+    49543,
+    18856,
+    37184,
+    98683,
+    117215
+   ],
+   "supporting_fatwa_total": 7
+  },
+  {
+   "section_id": "5.21",
+   "parent_section": "5",
+   "title": "Crops and fruit (`ushr`) (v4)",
+   "chunk_ids": [
+    "zakat-rule-5.21#1",
+    "zakat-rule-5.21#2",
+    "zakat-rule-5.21#3",
+    "zakat-rule-5.21#4"
+   ],
+   "supporting_fatwa_ids": [
+    336532,
+    327868,
+    165375,
+    135828,
+    100153,
+    89186,
+    116610,
+    133556,
+    13152,
+    29066,
+    33111,
+    366511,
+    392635
+   ],
+   "supporting_fatwa_total": 13
+  },
+  {
+   "section_id": "5.22",
+   "parent_section": "5",
+   "title": "Buried treasure, minerals and sea products (v4)",
+   "chunk_ids": [
+    "zakat-rule-5.22#1",
+    "zakat-rule-5.22#2",
+    "zakat-rule-5.22#3"
+   ],
+   "supporting_fatwa_ids": [
+    7604,
+    89091,
+    5364,
+    338749,
+    109365
+   ],
+   "supporting_fatwa_total": 5
+  },
+  {
+   "section_id": "6",
+   "parent_section": "6",
+   "title": "The algorithm, step by step",
+   "chunk_ids": [
+    "zakat-rule-6#1"
+   ],
+   "supporting_fatwa_ids": []
+  },
+  {
+   "section_id": "7",
+   "parent_section": "7",
+   "title": "Early payment, delay, make-up",
+   "chunk_ids": [
+    "zakat-rule-7#1"
+   ],
+   "supporting_fatwa_ids": [
+    51830,
+    37999,
+    354244,
+    261301,
+    92360,
+    85458,
+    323422,
+    255505
+   ],
+   "supporting_fatwa_total": 22
+  },
+  {
+   "section_id": "8",
+   "parent_section": "8",
+   "title": "Configuration profiles",
+   "chunk_ids": [
+    "zakat-rule-8#1"
+   ],
+   "supporting_fatwa_ids": []
+  },
+  {
+   "section_id": "9",
+   "parent_section": "9",
+   "title": "Test vectors (arithmetic verified)",
+   "chunk_ids": [
+    "zakat-rule-9.intro",
+    "zakat-rule-9.v1",
+    "zakat-rule-9.v2",
+    "zakat-rule-9.v3",
+    "zakat-rule-9.v4",
+    "zakat-rule-9.v5",
+    "zakat-rule-9.v6",
+    "zakat-rule-9.v7",
+    "zakat-rule-9.v8",
+    "zakat-rule-9.v9",
+    "zakat-rule-9.v10",
+    "zakat-rule-9.v11",
+    "zakat-rule-9.v12",
+    "zakat-rule-9.v13",
+    "zakat-rule-9.v14",
+    "zakat-rule-9.v15",
+    "zakat-rule-9.v16",
+    "zakat-rule-9.v17",
+    "zakat-rule-9.v18",
+    "zakat-rule-9.v19",
+    "zakat-rule-9.v20",
+    "zakat-rule-9.v21",
+    "zakat-rule-9.v22",
+    "zakat-rule-9.v23",
+    "zakat-rule-9.v24",
+    "zakat-rule-9.v25",
+    "zakat-rule-9.v26",
+    "zakat-rule-9.v27",
+    "zakat-rule-9.v28",
+    "zakat-rule-9.v29",
+    "zakat-rule-9.v30",
+    "zakat-rule-9.v31",
+    "zakat-rule-9.v32",
+    "zakat-rule-9.v33",
+    "zakat-rule-9.v34",
+    "zakat-rule-9.v35",
+    "zakat-rule-9.v36",
+    "zakat-rule-9.v37",
+    "zakat-rule-9.v38",
+    "zakat-rule-9.v39"
+   ],
+   "supporting_fatwa_ids": []
+  },
+  {
+   "section_id": "10",
+   "parent_section": "10",
+   "title": "Unsupported or needs a scholar (details: `ZAKAT_SCHOLAR_QUESTIONS.md`)",
+   "chunk_ids": [
+    "zakat-rule-10#1",
+    "zakat-rule-10#2"
+   ],
+   "supporting_fatwa_ids": []
+  },
+  {
+   "section_id": "12",
+   "parent_section": "12",
+   "title": "Paying the zakat: recipients and mechanics (v3)",
+   "chunk_ids": [
+    "zakat-rule-12#1"
+   ],
+   "supporting_fatwa_ids": []
+  },
+  {
+   "section_id": "12.1",
+   "parent_section": "12",
+   "title": "The eight categories `[A]`",
+   "chunk_ids": [
+    "zakat-rule-12.1#1",
+    "zakat-rule-12.1#2"
+   ],
+   "supporting_fatwa_ids": [
+    380137,
+    363487,
+    352318,
+    350986,
+    336304,
+    332464,
+    324961,
+    317776
+   ],
+   "supporting_fatwa_total": 205
+  },
+  {
+   "section_id": "12.2",
+   "parent_section": "12",
+   "title": "Relatives `[A]` for parents and children, `[B]` for the rest",
+   "chunk_ids": [
+    "zakat-rule-12.2#1"
+   ],
+   "supporting_fatwa_ids": [
+    378466,
+    357322,
+    357274,
+    350986,
+    349054,
+    336304,
+    332464,
+    324961
+   ],
+   "supporting_fatwa_total": 113
+  },
+  {
+   "section_id": "12.3",
+   "parent_section": "12",
+   "title": "Spreading across categories `[A]`",
+   "chunk_ids": [
+    "zakat-rule-12.3#1"
+   ],
+   "supporting_fatwa_ids": [
+    400762,
+    318586,
+    304123,
+    135227,
+    133556,
+    123877,
+    116610,
+    82519
+   ],
+   "supporting_fatwa_total": 25
+  },
+  {
+   "section_id": "12.4",
+   "parent_section": "12",
+   "title": "Moving zakat to another town `[B]`",
+   "chunk_ids": [
+    "zakat-rule-12.4#1"
+   ],
+   "supporting_fatwa_ids": [
+    489841,
+    186011,
+    96836,
+    86210,
+    85314,
+    6643,
+    356032,
+    318586
+   ],
+   "supporting_fatwa_total": 10
+  },
+  {
+   "section_id": "12.5",
+   "parent_section": "12",
+   "title": "Mechanics",
+   "chunk_ids": [
+    "zakat-rule-12.5#1"
+   ],
+   "supporting_fatwa_ids": [
+    90679,
+    85964,
+    72662,
+    43511,
+    479482,
+    116121,
+    37999,
+    21220,
+    465304,
+    432253
+   ],
+   "supporting_fatwa_total": 68
+  },
+  {
+   "section_id": "13",
+   "parent_section": "13",
+   "title": "Zakat al-Fitr (v3)",
+   "chunk_ids": [
+    "zakat-rule-13#1"
+   ],
+   "supporting_fatwa_ids": [
+    489841,
+    400762,
+    363859,
+    246103,
+    219343,
+    138687,
+    119367,
+    115616
+   ],
+   "supporting_fatwa_total": 42
+  },
+  {
+   "section_id": "15",
+   "parent_section": "15",
+   "title": "Voluntary charity (`sadaqah`) (v4)",
+   "chunk_ids": [
+    "zakat-rule-15#1"
+   ],
+   "supporting_fatwa_ids": [
+    84354,
+    86659,
+    78881,
+    251359,
+    90679,
+    51694
+   ],
+   "supporting_fatwa_total": 71
+  },
+  {
+   "section_id": "15.1",
+   "parent_section": "15",
+   "title": "What it is, size and timing",
+   "chunk_ids": [
+    "zakat-rule-15.1#1"
+   ],
+   "supporting_fatwa_ids": [
+    84354,
+    86659,
+    78881,
+    100610,
+    281323,
+    161979
+   ],
+   "supporting_fatwa_total": 6
+  },
+  {
+   "section_id": "15.2",
+   "parent_section": "15",
+   "title": "Pledges, intention and mixing with zakat",
+   "chunk_ids": [
+    "zakat-rule-15.2#1"
+   ],
+   "supporting_fatwa_ids": [
+    251359,
+    333799,
+    47767,
+    330439,
+    90679,
+    85964
+   ],
+   "supporting_fatwa_total": 6
+  },
+  {
+   "section_id": "15.3",
+   "parent_section": "15",
+   "title": "Who may give and receive",
+   "chunk_ids": [
+    "zakat-rule-15.3#1"
+   ],
+   "supporting_fatwa_ids": [
+    51694,
+    90749,
+    254824,
+    364171,
+    21063,
+    41720
+   ],
+   "supporting_fatwa_total": 6
+  }
+ ],
+ "chunks": [
+  {
+   "chunk_id": "zakat-rule-0#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "0",
+   "parent_section": "0",
+   "section_title": "Reading rules (mandatory)",
+   "part": 1,
+   "part_count": 2,
+   "confidence_tags": [
+    "A",
+    "B",
+    "C"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [],
+   "always_include": true,
+   "text": "Zakat rules for individuals (v3) - Section 0: Reading rules (mandatory) (part 1/2)\nConfidence tags on every rule:\n\n- `[A]` An official text read directly (ZATCA individuals guide, Dar al-Ifta Egypt fatwas with their quotations, IIFA resolutions), or two or more independent sources that agree.\n- `[B]` One reliable source, or a quotation from the classical books that reached me through a website (Dorar al-Saniyya, IslamWeb, IslamQA). Usually right, but I did not open the original book.\n- `[C]` Sources conflict, nothing found, or a scholar is needed.\n\nWhat each tag means for the code:\n\n1. `[A]` may be implemented as a default.\n2. `[B]` implement behind a setting and show a \"verify with a scholar\" warning.\n3. `[C]` do NOT implement. Mark the case `needs_scholar`, show it separately, exclude it from the total.\n\nWarnings:",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-0#2",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "0",
+   "parent_section": "0",
+   "section_title": "Reading rules (mandatory)",
+   "part": 2,
+   "part_count": 2,
+   "confidence_tags": [
+    "B"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "hanbali"
+   ],
+   "always_include": true,
+   "text": "Zakat rules for individuals (v3) - Section 0: Reading rules (mandatory) (part 2/2)\n- Do not mix madhhabs inside one calculation (talfiq). The user picks ONE profile (a madhhab or an authority) and it is applied as a whole. Any per-issue override shows a warning.\n- Important: Dar al-Ifta Egypt itself mixes schools. It chose the Hanafi rule for debts you owe and the Maliki rule for debts owed to you. The Saudi ZATCA guide does not deduct debts, which is not the main Hanbali position. So section 8 adds separate \"authority profiles\" next to the four madhhab profiles.\n- I did not research a Palestinian authority. Ask Dia which authority the team follows.\n- I did not open the original books (al-Mughni, al-Majmu', Bada'i' al-Sana'i', Mawahib al-Jalil, al-Hidaya). Everything attributed to a book is a quotation relayed by a website.\n- The fetch tool summarizes pages. Direct quotations from fetched pages should be checked before you attribute them to a book.\n- Direct fetching of dorar.net failed. Dorar items marked \"Dorar excerpt\" come from search-result excerpts that print the book citations. Nothing else was taken from Dorar.\n- A summariser already misread the Kuwaiti Encyclopedia once (see section 11, item 10). Treat any `[B]` row that rests on a summary as a pointer, not a proof.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-1#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "1",
+   "parent_section": "1",
+   "section_title": "Inputs and outputs",
+   "part": 1,
+   "part_count": 1,
+   "confidence_tags": [],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 1: Inputs and outputs\nCalculation inputs (all as of the Hijri `zakat_date`):\n\n| Input | Note |\n|---|---|\n| `profile` | `hanafi`, `maliki`, `shafii`, `hanbali`, `authority_zatca`, `authority_egypt` |\n| prices | price per gram of 24k gold and of silver on the valuation date |\n| `nisab_basis` | `silver`, `gold`, `lowest` (default `lowest`, see section 3) |\n| cash balances | bank, cash on hand, foreign currencies (converted to base currency at the due-date rate) |\n| gold and silver | weight and karat per item, and use: `savings`, `worn_jewelry`, `trade`, `rented` |\n| trade goods | market value on the due date, acquisition date, trade intention |\n| debts owed to you | amount, debtor status (`solvent_acknowledged`, `insolvent_acknowledged`, `delaying`, `denied_with_proof`, `denied_no_proof`), origin (`loan`, `trade_sale`, `non_trade_sale`, `dowry_khul_diya`, `gift_or_inheritance`), due or deferred, loan date, years elapsed |\n| debts you owe | amount, type (human claim, purely God's right), due or deferred, next-12-month installments |\n| sellable non-zakatable assets | for Maliki only (section 5.7) |\n| `owner_type` | `adult`, `minor_or_insane` |\n| date nisab was reached | plus daily balances from `Balance::ChartSeriesBuilder` for the hawl check |\n\nOutput per line item: `{rule_id, label, amount, currency, treatment, source_ids, confidence, madhhab_notes, warnings[]}`, a `zakat_due` total, and a separate `needs_scholar[]`.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-2#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "2",
+   "parent_section": "2",
+   "section_title": "Conditions of obligation (the gate)",
+   "part": 1,
+   "part_count": 2,
+   "confidence_tags": [
+    "A",
+    "B",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 2: Conditions of obligation (the gate) (part 1/2)\n| Condition | Hanafi | Maliki | Shafi'i | Hanbali | Tag |\n|---|---|---|---|---|---|\n| Islam | yes | yes | yes | yes | `[A]` ZATCA |\n| Puberty and sanity | **required**: no zakat on a child's or insane person's wealth (crop zakat and zakat al-fitr remain) | not required | not required | not required | `[A]` Dorar 2106 + IslamQA 75307 + ZATCA |\n| Paying zakat on a ward's wealth | not obligatory | guardian pays with his own intention | guardian pays with his own intention | guardian pays with his own intention | `[A]` Dorar 2417 |\n| Complete ownership | required | required | required | required | `[A]` ZATCA 2.2.3 |\n| Nisab | required | required | required | required | `[A]` |\n| Hawl | required (section 4) | required | required | required | `[A]` |\n| Growth (wealth must be growing or capable of growth) | counted as a condition | counted | counted | counted | `[B]` Kuwaiti Fiqh Encyclopedia via IslamOnline, and al-Kasani's Bada'i' via the same page |\n| \"Surplus over basic needs\" | stated explicitly | not found in my sources | not found | not found | `[B]` Dar al-Ifta Egypt 15928 and 23878 mention it; its boundary is not defined `[C]` |\n\nNo zakat (incomplete ownership or no specific owner): general waqf, funds of charitable institutions, money collected for general charity, an undivided estate that is delayed for an excuse unless it consists of shares in commercial businesses. `[A]` ZATCA 2.2.3 (an official Saudi ruling; scholars differ on undivided estates `[C]`, see Dorar 2111).\n\nRestricted funds (pension fund, end-of-service award not yet received): no zakat until received, and the hawl starts at receipt. `[A]` Fifth Contemporary Zakat Issues Symposium recommendation (via IslamQA 233088 and 252545) + Dar al-Ifta Egypt 24319.",
+   "supporting_fatwa_ids": [
+    357214,
+    120651,
+    91769,
+    88476,
+    55080,
+    29942,
+    325903,
+    197145
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-2#2",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "2",
+   "parent_section": "2",
+   "section_title": "Conditions of obligation (the gate)",
+   "part": 2,
+   "part_count": 2,
+   "confidence_tags": [
+    "B",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [
+    "hanafi"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 2: Conditions of obligation (the gate) (part 2/2)\nMoney saved for a purpose (dowry, building a house): zakat is due once nisab and hawl are met. `[B]` Ibn Baz (fatwa 5780), consistent with the general ZATCA rule.\n\nHanafi basic-needs exemption (`al-hajah al-asliyyah`) `[C]`:\n\n- Dar al-Ifta Egypt fatwa 17733 (14 March 2012): money earmarked for a family flat while the housing need persists is dedicated to it; it quotes al-Hidaya 1/96 and Ibn Abidin 2/262 `[B]`.\n- The same quotation records that al-Bahr objects: al-Mi'raj and al-Bada'i say zakat is due on cash however it is held, for growth or for spending. So the point is disputed inside the Hanafi school.\n- Definition quoted from Egypt fatwa 20662: what repels destruction actually or by estimate (food, clothing against heat and cold, household utensils not of gold or silver, gems not held for trade) `[B]`.\n- Code: setting `exempt_earmarked_basic_needs`, default **false**. If turned on, show a warning that this is a disputed Hanafi position.",
+   "supporting_fatwa_ids": [
+    357214,
+    120651,
+    91769,
+    88476,
+    55080,
+    29942,
+    325903,
+    197145
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-3#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "3",
+   "parent_section": "3",
+   "section_title": "Nisab",
+   "part": 1,
+   "part_count": 2,
+   "confidence_tags": [
+    "A",
+    "B",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 3: Nisab (part 1/2)\n| | Gold | Silver |\n|---|---|---|\n| Hanafi | 20 mithqal = **87.48 g** | 200 dirham = **612.36 g** |\n| Maliki, Shafi'i, Hanbali | **85 g** | **595 g** |\n\n- Hanafi basis: dinar 4.374 g, dirham 3.0618 g (shar'i dirham = 70 barley grains; from Shami / Radd al-Muhtar and al-Bahr al-Ra'iq via islamqa.org). `[B]` NZF + islamqa.org (Hanafi fatwas) + Islamic Relief.\n- 85 / 595 `[A]` ZATCA (\"pure\" gold and \"pure\" silver) + NZF.\n- Warning: Dar al-Ifta Egypt fatwa 23878 states 85 g **of 21k gold**, which is 85 x 21/24 = 74.375 g of pure gold. ZATCA says 85 g pure. `[C]` Do not merge the two. In `authority_egypt` use what the fatwa says; elsewhere 85 g pure.\n- Nisab for paper money and trade goods: ZATCA says \"the equivalent of the lower of the two nisabs, usually silver\" `[A]`. Dar al-Ifta Egypt measures with 21k gold `[B]`. The old file mapped \"Hanafi = silver, others = gold\" `[B]`. I could not support that mapping with an official source, so I downgraded it to `[C]`. The setting is therefore independent of the madhhab.\n\nRule:\n\n```\ngold_nisab_value   = gold_nisab_grams   * price_per_gram_gold_24k\nsilver_nisab_value = silver_nisab_grams * price_per_gram_silver\nnisab_value = silver_nisab_value                         if nisab_basis == silver\n            = gold_nisab_value                           if nisab_basis == gold\n            = min(gold_nisab_value, silver_nisab_value)  if nisab_basis == lowest\n```\n\nPaper money: each currency is its own genus; convert everything to the base currency and add it to complete the nisab `[A]` ZATCA 3.2.1. Paper money counts as a \"thaman\" with the rulings of gold and silver for zakat `[A]` IIFA Resolution 21 (9/3) and the Rabita Fiqh Council (5th session, resolution 6), as relayed by Dorar and Shamela.",
+   "supporting_fatwa_ids": [
+    519046,
+    491686,
+    473494,
+    470932,
+    461257,
+    426541,
+    366511,
+    362266
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-3#2",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "3",
+   "parent_section": "3",
+   "section_title": "Nisab",
+   "part": 2,
+   "part_count": 2,
+   "confidence_tags": [
+    "A",
+    "B",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 3: Nisab (part 2/2)\nGold nisab in grams, conflict `[C]`: Ibn Baz gives 20 mithqal = **92 g** (fatwas 10347 and 18047) while ZATCA and the main file use 85 g. Keep a setting `gold_nisab_g` (default 85; alternative 92). Silver: 140 mithqal = 595 g in the same Saudi sources.\n\nPaper money nisab, who says what:\n\n- Rabita Fiqh Council (resolution 6, p. 101), Saudi Senior Scholars Council (1/88), the Permanent Committee and Ibn Baz: paper money is zakatable when its value reaches the **lower of the two nisabs** (gold or silver) or completes a nisab with other values `[A]` (all Saudi-lineage or contemporary councils).\n- IslamQA 370380: measure by silver, 595 g, because it is better for the poor; same method as the early scholars used for trade goods (Rawd al-Murbi' p. 211) `[B]`.\n- Dar al-Ifta Egypt (fatwa collection on archive.org): values banknotes by their gold or silver equivalent; it did not choose between them in the part found `[C]`.\n- So `nisab_basis = lowest` is the supported default for the Saudi-lineage profile `[A]`; for the four madhhab profiles it stays a user setting `[C]`.",
+   "supporting_fatwa_ids": [
+    519046,
+    491686,
+    473494,
+    470932,
+    461257,
+    426541,
+    366511,
+    362266
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-4#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "4",
+   "parent_section": "4",
+   "section_title": "Hawl",
+   "part": 1,
+   "part_count": 3,
+   "confidence_tags": [
+    "A",
+    "B"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 4: Hawl (part 1/3)\nLength: one complete lunar Hijri year, 12 months `[A]` ZATCA 2.2.5. Do not use 365 days. Same rule for cash, gold, silver and trade goods.\n\n| Issue | Hanafi | Maliki | Shafi'i | Hanbali |\n|---|---|---|---|---|\n| Nisab during the year | nisab only needs to exist at the **start and end**; a dip in between does not matter. If all the wealth is destroyed the hawl breaks | hawl required; **cash**: nisab needed all year, a dip breaks the hawl; **trade goods**: only the year end counts `[B]`; profit follows the principal | nisab needed **all year** for cash; one moment short and the hawl falls. For trade goods it is enough to reach nisab at **year end** `[B]` | nisab needed all year with about half a day of tolerance; a dip breaks the hawl unless it was done to evade `[B]` |\n| Trade profit | joins the principal, zakated at the principal's hawl | follows the principal | follows the principal even if the principal is below nisab | follows the principal if the principal is a **nisab**, otherwise the hawl of everything starts when nisab is complete |\n| Acquired money (salary, gift, inheritance, sale proceeds) | **joins the existing nisab**, all zakated at year end (provided nisab was there at the start and did not drop at the end) | **its own hawl** from the day of ownership (cash) | **its own hawl** from the day of ownership | **its own hawl** from the day of ownership |\n\nSources:",
+   "supporting_fatwa_ids": [
+    519046,
+    426541,
+    360049,
+    350707,
+    342985,
+    329086,
+    324727,
+    310765
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-4#2",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "4",
+   "parent_section": "4",
+   "section_title": "Hawl",
+   "part": 2,
+   "part_count": 3,
+   "confidence_tags": [
+    "A",
+    "B",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 4: Hawl (part 2/3)\n- Acquired money `[A]`: Kuwaiti Fiqh Encyclopedia (via IslamOnline) + Shamela (al-Fiqh ala al-Madhahib al-Arba'a 9849/552) + Alukah. Hanafi joins; the others (for cash) use a separate hawl. Profits follow the principal by agreement `[A]`.\n- Dip and evasion: Hanafi, Hanbali and Shafi'i from the old file `[B]`, plus the commentary on Zad al-Mustaqni (IslamWeb 347087): \"if nisab drops during part of the year there is no zakat, provided there is no evasion\" `[B]` (Hanbali).\n- Shafi'i trade goods: nisab at year end, the sixth of the conditions for trade goods `[B]` (usul.ai; I only saw conditions 5 and 6 in the extract, not 1-4).\n- Maliki on a nisab dip `[B]`: fiqh.islamonline summary of the Kuwaiti Encyclopedia: for non-trade money Maliki, Shafi'i, Hanbali and Zufar (a Hanafi) require the nisab all year; if it falls the hawl breaks. For trade goods the hawl breaks for Hanbalis; it does not break for Maliki, the most-correct Shafi'i view, or Zufar; only the year end counts.\n- Shafi'i trade goods when the nisab dips and recovers: another source (al-Fiqh ala al-Madhahib al-Arba'a) reads differently. `[C]`.\n- Hanafi dip rule confirmed: nisab needed at both ends; only total loss breaks the hawl (al-Jaziri, Shamela 9849/537) `[B]`.\n- Hanbali hawl is counted approximately: zakat is due even if the hawl is short by half a day (al-Jaziri) `[B]`.\n- Practical effect: a gold-price rise that pushes a holding under nisab breaks the hawl in every school except Hanafi (and Maliki/Shafi'i for trade goods) `[B]`.\n\nAcquired money, extra details (v3):",
+   "supporting_fatwa_ids": [
+    519046,
+    426541,
+    360049,
+    350707,
+    342985,
+    329086,
+    324727,
+    310765
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-4#3",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "4",
+   "parent_section": "4",
+   "section_title": "Hawl",
+   "part": 3,
+   "part_count": 3,
+   "confidence_tags": [
+    "A",
+    "B"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 4: Hawl (part 3/3)\n- Growth from the principal (trade profit, offspring) follows the principal's hawl, agreed `[A]` (IslamQA 128613).\n- Non-derived money (salary, gift, inheritance): Nawawi says it is not combined into the hawl \"without dispute\" in the Shafi'i school (al-Majmu' 5/332, relayed by IslamQA 128613) `[A]`. Hanbali: its own hawl from the day of ownership (al-Jaziri, Shamela 9849/552) `[B]`.\n- If the new amount alone is below nisab, it still helps complete the nisab with the old money, but keeps its own hawl unless the owner chooses to pay both together (Ibn Uthaymeen, via IslamQA 128613) `[B]` (Hanbali lineage).\n- The hawl of a salary or rent starts the day it is RECEIVED, not the day it was due (Maliki-lineage author via Okaz, 2102068) `[B]`, single source. Code: use the received date.\n- Spending it so that the total drops under nisab breaks the hawl, same source `[B]`.\n\nPractical Saudi method (ZATCA 3.3) `[A]`: the payer may choose one day a year to zakat all the cash he holds. Whatever completed its hawl is due; whatever has not is treated as early payment. For salary and new money: either pay early together with the first money, or give it a separate hawl (ZATCA 2.2.5.1).\n\nProgramming note: `Balance::ChartSeriesBuilder` gives a daily balance. Hanafi uses only the first and last day. Shafi'i and Hanbali use the minimum balance over the whole hawl (Hanbali with a half-day tolerance). Do not rely on `balances` rows after the last transaction.",
+   "supporting_fatwa_ids": [
+    519046,
+    426541,
+    360049,
+    350707,
+    342985,
+    329086,
+    324727,
+    310765
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.1#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.1",
+   "parent_section": "5",
+   "section_title": "Cash, paper money, bank accounts",
+   "part": 1,
+   "part_count": 1,
+   "confidence_tags": [
+    "A",
+    "B",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.1: Cash, paper money, bank accounts\n- Rate 2.5% `[A]`.\n- Formula: `zakat = base * 0.025` or `base / 40` `[A]` ZATCA 3.1.\n- Included: cash on hand, current accounts, savings, deposits, foreign currency after conversion.\n- Interest on an interest-bearing account `[B]` (IslamQA 45691, 251794, 102457; Ibn Baz fatwa 1908; Muslim World League Fiqh Council 1986 as quoted by IslamQA): interest is forbidden money, not used to pay zakat and not zakatable as income; zakat is paid on the PRINCIPAL; the interest is disposed of for public benefit.\n- Dar al-Ifta Egypt, on air (relayed by a news site, original not seen): for money invested in trade or deposits, 2.5% of principal plus profit. This differs on whether interest enters the base `[C]`.\n- Code: category `interest_income`, excluded from the base by default and shown as \"to dispose of\". Setting `include_interest_in_base`, default **false**.\n- Savings for a dowry or a house: see section 2.",
+   "supporting_fatwa_ids": [
+    470932,
+    401332,
+    354244,
+    323437,
+    263209,
+    159867,
+    139788,
+    113622
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.2#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.2",
+   "parent_section": "5",
+   "section_title": "Gold and silver that are not jewelry (bars, coins, savings)",
+   "part": 1,
+   "part_count": 1,
+   "confidence_tags": [
+    "A"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.2: Gold and silver that are not jewelry (bars, coins, savings)\n- 2.5% of value on the due date `[A]` ZATCA 3.1.\n- Impure or lower-karat gold, official formula: `(weight x karat x price_per_gram_24k x 2.5%) / 24` `[A]` ZATCA 3.1.1.\n- Gold mixed with other materials: subtract the other materials first `[A]`.\n- Investment gold (savings) is zakatable in all schools `[A]`.",
+   "supporting_fatwa_ids": [
+    120900,
+    286222,
+    86321,
+    91769,
+    418252,
+    401332,
+    334378,
+    264445
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.3#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.3",
+   "parent_section": "5",
+   "section_title": "Jewelry",
+   "part": 1,
+   "part_count": 2,
+   "confidence_tags": [
+    "A",
+    "B",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.3: Jewelry (part 1/2)\n| | Hanafi | Maliki | Shafi'i | Hanbali |\n|---|---|---|---|---|\n| Women's permissible jewelry worn for use | **zakat due** | no zakat | no zakat (a view in the school says due) | no zakat (one narration from Ahmad says due) |\n\n`[A]` Alukah + Dorar 2134 + IslamQA 221758 + Arabi Post (four sources agree).\n\n- Gold or silver jewelry used in a forbidden way (for example a man's gold jewelry): zakat is due by agreement (Kuwaiti Fiqh Encyclopedia 18/113 via IslamQA) `[B]`.\n- Jewelry prepared for trade, rent or spending: zakat is due `[A]` ZATCA 3.1.2 + Alukah.\n- Jewelry bought to escape zakat: due `[B]` Alukah.\n- Jewelry that is not gold or silver (pearls, gems, diamonds): no zakat unless prepared for trade `[A]` ZATCA 3.1.3 + Alukah (general agreement).\n- Conditions when adopting \"no zakat\": the use must be permissible, and within the customary amount. From the Sixth Contemporary Zakat Issues Symposium fatwas (p. 378), via Dorar 2134 `[B]`. The definition of \"excessive\" is customary and I did not find a number `[C]`.\n\nHanafi: weight x karat/24 x 24k price, added to the base together with the other gold, silver and cash.\n\nAdded in v2:",
+   "supporting_fatwa_ids": [
+    516292,
+    464734,
+    323437,
+    286222,
+    264445,
+    263209,
+    143267,
+    129819
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.3#2",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.3",
+   "parent_section": "5",
+   "section_title": "Jewelry",
+   "part": 2,
+   "part_count": 2,
+   "confidence_tags": [
+    "A",
+    "B",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.3: Jewelry (part 2/2)\n- Citations printed with the no-zakat view: Mughni al-Muhtaj 2/95 (Shafi'i), Hashiyat al-Dasuqi 1/490 (Maliki), Kashshaf al-Qina' 2/234 (Hanbali) `[B]`.\n- All four schools agree: no zakat on gems and pearls unless held for trade `[B]`. Forbidden jewelry: zakat due by agreement (Qaradawi) `[B]`.\n- Contemporary Hanbali-lineage scholars Ibn Baz (fatwa 7088) and Ibn Jibrin hold zakat IS due once nisab and hawl are met; Ibn Jibrin says paying is the safer course. So the Hanbali school text says none while a Saudi-lineage authority says due. Keep as a profile choice: `[A]` for each side, `[C]` for which one to default to.\n- A fatwa page adds \"what exceeds the customary is zakatable\". Source and definition unclear `[C]`: do NOT implement a cut-off.\n- A Maliki text (Shamela 437/7119) starts the rule for gold or silver pieces kept as savings rather than worn, but the ruling is cut off in the excerpt. Do not rely on it.",
+   "supporting_fatwa_ids": [
+    516292,
+    464734,
+    323437,
+    286222,
+    264445,
+    263209,
+    143267,
+    129819
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.4#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.4",
+   "parent_section": "5",
+   "section_title": "Combining gold, silver, cash and trade goods to complete the nisab",
+   "part": 1,
+   "part_count": 3,
+   "confidence_tags": [
+    "A",
+    "B",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.4: Combining gold, silver, cash and trade goods to complete the nisab (part 1/3)\n| | Hanafi | Maliki | Shafi'i | Hanbali |\n|---|---|---|---|---|\n| Combine gold with silver | combine. Abu Hanifa: **by value**. Abu Yusuf and Muhammad: **by parts**. The profile follows Abu Hanifa | combine **by parts** (count against each nisab, not market value) | **do not combine** | combine, **by parts** (school position). One narration says by value |\n| Tag | `[B]` | `[B]` | `[A]` | `[B]`, with a minority view `[C]` |\n\nSources:",
+   "supporting_fatwa_ids": [
+    401332,
+    81848,
+    163971,
+    120628,
+    89551,
+    81355
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.4#2",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.4",
+   "parent_section": "5",
+   "section_title": "Combining gold, silver, cash and trade goods to complete the nisab",
+   "part": 2,
+   "part_count": 3,
+   "confidence_tags": [
+    "A",
+    "B",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.4: Combining gold, silver, cash and trade goods to complete the nisab (part 2/3)\n- Hanafi: Radd al-Muhtar via Shamela 21613/959: gold is added to silver and the reverse \"by value\"; the two companions say by parts. Example printed there: 100 dirham plus 10 dinars worth 140 dirham gives 6 due by Abu Hanifa and 5 by the two companions.\n- Maliki: al-Mudawwana (Malik via Ibn al-Qasim), Shamela 587/190: 10 dinars plus 100 dirhams, zakat due. 100 dirhams plus 9 dinars whose market value is 100 dirhams, no zakat. Malik says one looks at the count, each dinar being ten dirhams. That is the by-parts test (10 dinars = half the gold nisab, 100 dirhams = half the silver nisab). The excerpt is cut after this, so the zakat amount per genus is `[C]`.\n- Shafi'i: al-Hawi 3/268 and al-Majmu' 6/8, via Dorar excerpt 2155. `[A]`\n- Hanbali: Ibn Qudamah prefers combining by parts (al-Mughni 4/211-212, via usul.ai); Kashshaf al-Qina' 2/233 supports combining (Dorar excerpt 2155); the Zad al-Mustaqni commentary (Shamela 139/200) says combine by parts, with the example 15 mithqal gold plus 50 dirham silver = 3/4 + 1/4 = a nisab, and 10 mithqal plus 90 dirham = no.\n- Hanbali minority `[C]`: IslamQA 144734 quotes al-Kafi and a sharh by Ibn Uthaymeen saying gold is NOT added to silver except for money-changers, which conflicts with the passages above. Keep the default \"combine by parts\" and show the warning.\n- Adding trade goods to gold or silver to complete the nisab: agreed `[A]` (IslamQA 537539, ZATCA 3.5.1).\n- Adding paper money to gold or silver: Rabita Fiqh Council, Saudi Council of Senior Scholars, Permanent Committee `[A]` (contemporary, not tied to one madhhab).\n- Combining is for completing the nisab only, not for the hawl; once combined, zakat may be paid from either kind by value (Ibn Uthaymeen, al-Sharh al-Mumti' 6/103) `[B]`.\n\nCombining by parts (Hanbali, Maliki):",
+   "supporting_fatwa_ids": [
+    401332,
+    81848,
+    163971,
+    120628,
+    89551,
+    81355
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.4#3",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.4",
+   "parent_section": "5",
+   "section_title": "Combining gold, silver, cash and trade goods to complete the nisab",
+   "part": 3,
+   "part_count": 3,
+   "confidence_tags": [],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanafi"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.4: Combining gold, silver, cash and trade goods to complete the nisab (part 3/3)\n```\nratio = gold_grams / gold_nisab_grams + silver_grams / silver_nisab_grams\ndue   = ratio >= 1\n```\n\nCombining by value (Hanafi, Abu Hanifa): total value of gold, silver, cash and goods >= value of the Hanafi silver nisab (612.36 g).",
+   "supporting_fatwa_ids": [
+    401332,
+    81848,
+    163971,
+    120628,
+    89551,
+    81355
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.5#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.5",
+   "parent_section": "5",
+   "section_title": "Trade goods",
+   "part": 1,
+   "part_count": 2,
+   "confidence_tags": [
+    "A",
+    "B",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.5: Trade goods (part 1/2)\nCore conditions:\n\n- Trade intention at the moment of acquisition: agreed in all four schools, with consensus reported `[A]` Dorar 2174 + Alukah (Ibn Rushd).\n- Nisab and hawl `[A]`.\n- Acquired by a contract of exchange (bought with cash, goods or on credit, or bartered). Goods acquired by inheritance or gift are not zakated as trade goods and fall under acquired money `[B]` the symposium paper (Jordan Awqaf) + al-Shafi'i's al-Umm (someone who bought goods without trade intention and later intended trade has no zakat until he sells and the price completes a year) `[B]`.\n\nValuation:\n\n| | Hanafi and Hanbali | Shafi'i | Maliki mudir | Maliki muhtakir |\n|---|---|---|---|---|\n| Valuation at year end | in whichever of gold or silver is **better for the poor**, not at purchase price | in the currency used to buy (or the local currency if bought with goods) | revalued every year even in a slack market | no zakat until he sells for a nisab, then one year only |\n\nSource: Alukah (Ibn Rushd, Bidayat al-Mujtahid) + Shamela 9849/550-551 + old file `[B]`. The Shafi'i phrase \"the price he bought it with\" most likely means the **type of currency**, not the purchase amount, but the wording is not explicit `[C]`. With a single currency, value everything at market price.",
+   "supporting_fatwa_ids": [
+    49543,
+    335362,
+    98683,
+    432253,
+    340387,
+    321031,
+    218155,
+    156253,
+    142781,
+    118333
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.5#2",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.5",
+   "parent_section": "5",
+   "section_title": "Trade goods",
+   "part": 2,
+   "part_count": 2,
+   "confidence_tags": [
+    "A",
+    "B",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.5: Trade goods (part 2/2)\n- Hanbali: the intention must continue all year; cutting it restarts the hawl (old file) `[B]`.\n- Converting goods to cash or the reverse does not cut the hawl `[A]` ZATCA 3.5.1. Shafi'i: if ALL the trade money becomes cash of the genus used for valuation, the ruling changes (condition 5 in usul.ai) `[B]`.\n- Hanafi: goods that stayed unsold for years are zakated for all the years once sold (an unattributed passage in al-Jaziri, probably Hanafi) `[C]`.\n- Working tools (shelves, machines, a work car) have no zakat `[A]`.\n- Goods are valued at the market price on the due date, cash and customer debts are added, then 2.5% `[A]` ZATCA 3.5.2.\n- Expenses and profit already spent before the year ends, and debts repaid before it ends, are not counted `[A]` ZATCA 3.5.2.\n- Deferred price: zakated if the customer is able and not delaying; otherwise on collection after a year `[A]` ZATCA 3.5.2.\n- Paying from cash is preferred; paying from the goods is allowed if it is better for the poor `[A]` ZATCA. (Hanafis allow paying the value; Shafi'is do not for in-kind zakat. Outside the scope of calculation.)",
+   "supporting_fatwa_ids": [
+    49543,
+    335362,
+    98683,
+    432253,
+    340387,
+    321031,
+    218155,
+    156253,
+    142781,
+    118333
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.6#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.6",
+   "parent_section": "5",
+   "section_title": "Debts owed to you",
+   "part": 1,
+   "part_count": 4,
+   "confidence_tags": [],
+   "has_open_question": false,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.6: Debts owed to you (part 1/4)\nEverything that depends on the debtor's status is below. If the status is unknown, ask the user; do not guess.\n\n**A. Solvent debtor who acknowledges the debt**",
+   "supporting_fatwa_ids": [
+    335362,
+    298111,
+    206692,
+    143535,
+    85021,
+    83453,
+    53408,
+    51694,
+    43511
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.6#2",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.6",
+   "parent_section": "5",
+   "section_title": "Debts owed to you",
+   "part": 2,
+   "part_count": 4,
+   "confidence_tags": [
+    "A",
+    "B",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.6: Debts owed to you (part 2/4)\n- Hanafi `[B]` (Radd al-Muhtar 2/305 via IslamWeb and Muftionline; al-Jaziri, Shamela 9849/545; al-Mabsut 2/195 as quoted by islamqa.org). Zakat accrues each year but need not be paid before collection. Abu Hanifa has three grades:\n  - strong (a loan, or the price of trade goods): when collected, 1 dirham per full block of **40 dirhams** (= 122.472 g silver), and again for each further block of 40;\n  - medium (the price of non-trade goods such as a dwelling, clothes, service slaves): pay when **200 dirhams** are collected. The time that passed before collection counts (the \"zahir al-riwaya\", \"al-asahh\" per Radd al-Muhtar), but al-Bada'i prefers the Ibn Sama'a narration that treats medium like weak. Al-Mabsut gives 100 dirhams (5 due) for medium. All three differ `[C]`;\n  - weak (dowry, khul' compensation, blood money, kitabah): no zakat until 200 dirhams are collected AND a full hawl passes after collection.\n  - Abu Yusuf and Muhammad: all debts are the same; zakat is paid on whatever is collected, except kitabah, sa'ayah and blood money (as reported in al-Bahr).\n- Maliki `[A]` (Egypt 23878; Kuwaiti Encyclopedia via IslamOnline): the debt of a trader-`mudir` from goods sold is zakated every year; a loan, or goods sold by a `muhtakir`, is zakated for **one** year at collection even if it stayed years with the debtor; a debt never received (gift, dowry, injury compensation) has no zakat. Bidayat al-Mujtahid ties the one year to a debt whose origin was an exchange `[C]` (loan wording differs).\n- Shafi'i `[A]` (Egypt 23878; Kuwaiti Encyclopedia): on the relied-on view the debt is zakated at each hawl like cash in hand if it is due now; if deferred, after collection.\n- Hanbali `[A]` (Egypt 23878, al-Mardawi): zakated after collection for the past years. Ibn Baz (fatwa 8183): a solvent, willing debtor is zakated every year like a deposit.\n- Authorities `[A]`: ZATCA 3.4: solvent and not delaying, zakated every year like cash in hand. Dar al-Ifta Egypt: chose the Maliki one-year rule for insolvent or delaying debtors. Palestinian Higher Council of Iftaa, decision 147/2 (via the Al-Quds 2025 thesis, appendix pp. 64 and 70, OCR-degraded, no date) `[B]`: a debt expected to be repaid within the year is added to its owner's wealth and zakated; a debt not expected to be repaid is zakated at collection for one year; deferred cheques follow the ruling of debt.",
+   "supporting_fatwa_ids": [
+    335362,
+    298111,
+    206692,
+    143535,
+    85021,
+    83453,
+    53408,
+    51694,
+    43511
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.6#3",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.6",
+   "parent_section": "5",
+   "section_title": "Debts owed to you",
+   "part": 3,
+   "part_count": 4,
+   "confidence_tags": [
+    "A",
+    "B",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.6: Debts owed to you (part 3/4)\n**B. Insolvent but acknowledging, or delaying**\n\n- Hanafi `[B]`: al-Jaziri defines the strong debt as a loan or trade debt owed by someone who acknowledges it, \"even if insolvent\", so the strong/medium/weak rules in A apply at collection.\n- Maliki: one year at collection; Egypt adds that if the creditor delayed collecting in order to evade, all years are due (Ibn al-Qasim) `[A]`.\n- Shafi'i `[B]`: two views: at collection for the past years (the stronger), or no zakat for lack of complete ownership.\n- Hanbali `[C]`: one narration, at collection for the past years (Egypt 23878); another narration like Qatadah, none. Ibn Baz (fatwa 8183): none until received, then a **new** hawl. Code default: past years at collection, with a warning.\n\n**C. Debtor denies and there is no proof (`mal damar` in the Hanafi sense)**\n\n- Hanafi `[B]`: no zakat for the past or the current year; it is treated like acquired money and a new hawl starts at collection. (Kuwaiti Encyclopedia via IslamOnline: \"no zakat for lack of complete ownership\"; Qaradawi quoting Abu Ubayd, al-Amwal pp. 434-435, for Abu Hanifa and his two companions.) This reconciles with B: the Hanafi books give the strong-debt rule for an acknowledging debtor, and the \"no zakat\" rule for denial without proof. That reconciliation is mine, from two sources `[B]`.\n- Maliki `[B]`: one year at collection. Shafi'i `[B]`: as in B. Hanbali `[C]`.\n- A debt denied but provable in court: treat as B (insolvent_acknowledged) in Hanafi `[C]`; ask a scholar.\n\n**D. Deferred debt (a future due date)**",
+   "supporting_fatwa_ids": [
+    335362,
+    298111,
+    206692,
+    143535,
+    85021,
+    83453,
+    53408,
+    51694,
+    43511
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.6#4",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.6",
+   "parent_section": "5",
+   "section_title": "Debts owed to you",
+   "part": 4,
+   "part_count": 4,
+   "confidence_tags": [
+    "B",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.6: Debts owed to you (part 4/4)\n- Hanbali and the stronger Shafi'i view: treated like a debt on an insolvent person, so zakat at collection for all past years. The weaker Shafi'i view: pay at each hawl even if not collected. Hanafi and Maliki: the page found no difference between deferred and due `[B]` (Kuwaiti Encyclopedia via IslamOnline).\n\n**E. Other**\n\n- Shafi'i and Hanbali exclude a debt that is livestock (grazing is a condition for livestock zakat) `[B]`.\n- Abu Ubayd's own preference: hopeful debt zakated every year; delaying payment to collection is allowed with caution `[B]` (via Qaradawi).\n- IIFA session 2 resolution on debts: only a partly legible copy was found; it says no text of the Quran or Sunna details zakat on debts. Do not rely on it `[C]`.\n\nCode defaults:\n\n```\ndebtor in {solvent_acknowledged}:          per profile in A\ndebtor == insolvent_acknowledged:          per profile in B\ndebtor in {denied_no_proof}:               per profile in C (Hanafi: 0 until collected, then new hawl)\nHanafi grade by origin:                    loan/trade_sale -> strong; non_trade_sale -> medium; dowry_khul_diya -> weak\n```\n\nArithmetic note: for several past years, apply the rate to the full amount each year (simple model). Whether the amount reduces after each year's zakat is paid is not stated in any source found `[C]`.",
+   "supporting_fatwa_ids": [
+    335362,
+    298111,
+    206692,
+    143535,
+    85021,
+    83453,
+    53408,
+    51694,
+    43511
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.7#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.7",
+   "parent_section": "5",
+   "section_title": "Debts you owe (are they deducted)",
+   "part": 1,
+   "part_count": 2,
+   "confidence_tags": [
+    "A"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.7: Debts you owe (are they deducted) (part 1/2)\n| | Hanafi | Maliki | Shafi'i | Hanbali |\n|---|---|---|---|---|\n| Does debt block zakat? | **blocks** if it is a human claim, or God's right that has a human claimant (for example unpaid zakat of past years). A purely-God debt (vow, kaffarah) does **not** block. Blocks every type of wealth except crops and fruit | blocks **gold and silver (cash)** only, **provided** he has no goods with which to settle the debt. Does not block livestock, crops, or minerals | **does not block**, even if it covers the whole nisab (the more apparent view) | **blocks** if it exhausts or reduces the nisab, even if the debt is of a different kind, for hidden wealth (cash, trade goods, minerals) AND apparent wealth (livestock, grain, fruit). He pays the debt first, then zakats the rest if it reaches nisab |\n| Tag | `[A]` | `[A]` | `[A]` | `[A]` |\n\n`[A]` Dar al-Ifta Egypt 15928 (fatwa no. 5341, 8 Sept 1955, citing al-Hidaya 1/95, Hashiyat Tuhfat al-Muhtaj 3/337, Minah al-Jalil 2/45) + Shamela 9849/538 (al-Jaziri) agree. Al-Hidaya: wealth tied up in a basic need is \"as if non-existent\".",
+   "supporting_fatwa_ids": [
+    135828,
+    100153,
+    527212,
+    512323,
+    474991,
+    472114,
+    469468,
+    469213,
+    401893,
+    365869
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.7#2",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.7",
+   "parent_section": "5",
+   "section_title": "Debts you owe (are they deducted)",
+   "part": 2,
+   "part_count": 2,
+   "confidence_tags": [
+    "A",
+    "B",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.7: Debts you owe (are they deducted) (part 2/2)\n- Hanafi remainder after debt: \"if his wealth exceeds his debt he zakats the surplus if it reaches nisab\" (fatwa 15928). Dar al-Ifta Egypt chose the Hanafi rule in that fatwa.\n- **Surplus-first step** `[B]` (Kuwaiti Encyclopedia 23/247, quoted by IslamQA 120371): most of those who say debt blocks zakat require that he has no OTHER surplus money, beyond basic needs, from which to pay the debt. If he has, that surplus is set against the debt and the zakatable money stays whole. Apply this in Hanafi and Hanbali before deducting from the zakatable base.\n- **Maliki offset algorithm** `[B]` (a Maliki text, Shamela 437/7119; al-Jaziri; resolves the old `[C]` on partial coverage). (1) Take his non-zakatable goods (personal-use goods, animals, real estate other than the home he lives in) that he has owned for a hawl and that are of a kind sold to pay debts. (2) Subtract their value from the debt. (3) If part of the debt remains, subtract it from the cash. (4) If what is left reaches nisab, zakat is due on it. The home he lives in does not count as an asset to pay the debt. Single source.\n- ZATCA guide 3.4 `[A]`: the payer's debts are **not deducted**; all his money is zakated. That matches the Shafi'i view and not the main Hanbali one, so use it only in `authority_zatca`.\n- Contemporary Hanafi bodies (AMJA and others): deduct what falls due within the next lunar month `[B]` from the old file.\n- Instalments (mortgage, car, personal loan) `[C]`: a fatwa on fiqh.islamonline says current practice there is to deduct only the instalment due within the same year the zakat is paid, and zakat applies if what is left reaches nisab `[B]`. IslamQA states a Hanbali narration exempts DEFERRED debt from blocking. An academic paper lists \"debt blocks even when deferred\" as a Maliki, Shafi'i and Hanbali view, but its text was garbled. The Palestinian Higher Council has a ruling on the effect of deferred debt on the debtor but its text was not found.\n- Crops and fruit (v4): IslamWeb 135828 says Hanafi deducts debt from crops, which conflicts with the Hanafi row above. See 5.21 `[C]`.\n- Setting `debt_deduction_mode` in {`none`, `due_within_hawl_only`, `all`}, default `due_within_hawl_only`; mark deferred handling `needs_scholar` in the UI. Older setting `debt_scope = due_now | due_within_12_months | all` is replaced by this.",
+   "supporting_fatwa_ids": [
+    135828,
+    100153,
+    527212,
+    512323,
+    474991,
+    472114,
+    469468,
+    469213,
+    401893,
+    365869
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.8#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.8",
+   "parent_section": "5",
+   "section_title": "Shares, funds and sukuk for an individual investor",
+   "part": 1,
+   "part_count": 1,
+   "confidence_tags": [
+    "A",
+    "B",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.8: Shares, funds and sukuk for an individual investor\n- IIFA resolutions 28 (3/4) and 121 (3/13): the algorithm is in `ZAKAT_COMPANY_MADHHAB_RULES.md` section 5 `[A]`.\n- IIFA 28 for an individual, in full `[A]`: zakat is due on shares; the company pays if its statutes, general assembly, state law or the owner's delegation say so. If the shareholder can find the company's zakat base, he pays as a natural person on his share. If he cannot, and he holds the shares for annual dividends rather than trade, they are treated like income-producing assets (`mustaghallat`): no zakat on the principal of the share; 2.5% on the dividends after a hawl from the day of receipt. If he holds them for trade: trade goods, valued at the end of the hawl.\n- ZATCA 3.6 `[A]`: investment shares: look at the company's zakatable assets; ZATCA collects it from Saudi listed companies so the shareholder is covered. Speculation shares: trade goods, full value on the due date x 2.5%.\n- ZATCA 3.7 (sukuk and bonds) `[A]`: investment: by their zakatable assets. Speculation: in full with profits at the market price on the due date x 2.5% (example: 100 instruments x 20 = 2000, so 50).\n- ZATCA 3.9 (funds) `[A]`: investment: by the fund's zakatable assets. Speculation: full unit price x 2.5%. If the fund announces its base: `fund_zakat_base x your_ownership_pct x 2.5%`.\n- ZATCA 3.8.1 (real estate participations) `[A]`: for housing no zakat; for renting, zakat on its income; for profit, value the land and works at each year end x 2.5%.\n- Cryptocurrency `[C]`: no consensus. Dar al-Ifta Egypt fatwa 4205 (28 Dec 2017) forbids trading it; Saudi scholars Al-Mani' and Al-Mutlaq called it gambling; a UAE religious body permitted trading (2021); a third group has not ruled (Dr Salem al-Shaykhi, European Council) `[B]`. A calculator blog claims an IIFA \"resolution 237 (session 23)\" makes crypto zakatable; NOT verified, low-quality source, do not use. Model it as a state, not a number: `crypto.zakat_status = needs_scholar`; show the market value, add 0 to the total, and say \"unsettled, ask your mufti\".\n- Crypto, the other view (v3): IslamQA 452920 and 577073 say a coin that gains general acceptance as a medium of exchange is treated like paper money; zakat is due once its value reaches nisab (alone or with other money/gold/silver), after valuing it in cash. This is a single-site view, and it sits against the Egyptian ban on trading. Code: setting `crypto_zakat_status` in {`needs_scholar` (default), `include_at_market_value`}. `[C]`\n- Derivatives: no reliable source found. `unsupported` `[C]`.",
+   "supporting_fatwa_ids": [
+    406345,
+    340387,
+    190657,
+    165885,
+    157297,
+    155741,
+    142781,
+    134143
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.9#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.9",
+   "parent_section": "5",
+   "section_title": "Real estate",
+   "part": 1,
+   "part_count": 1,
+   "confidence_tags": [
+    "A",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.9: Real estate\n- Personal use (home, offices): no zakat `[A]` ZATCA 3.8.\n- Rented: no zakat on the property, zakat on the **income** at 2.5% after a hawl from the day of receipt `[A]` IIFA Resolution 2 (2/2) (I got its text garbled from a PDF but the meaning is consistent) + ZATCA 3.8.\n- For trade: value on the due date x 2.5% `[A]`.\n- Land and buildings under development: Twenty-Second Contemporary Zakat Issues Symposium (Kuwait Zakat House). I did not read the detail `[C]`.",
+   "supporting_fatwa_ids": [
+    539241,
+    528295,
+    474991,
+    465130,
+    379973,
+    365869,
+    363487,
+    357214
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.10#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.10",
+   "parent_section": "5",
+   "section_title": "Pension, end-of-service award, provident funds",
+   "part": 1,
+   "part_count": 1,
+   "confidence_tags": [
+    "A",
+    "B"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanafi"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.10: Pension, end-of-service award, provident funds\n- Not yet received: no zakat (incomplete ownership) `[A]`.\n- After receipt: zakated as acquired money under the user's madhhab. Hanafi and Dar al-Ifta Egypt join it to the nisab he already holds; if he has no other money, a hawl starts at receipt (fatwa 24319, published 27 July 2026).\n- Periodic pension salary: what is received is zakated as acquired money (Fifth Symposium) `[B]`.\n- End-of-service provisions held by an employer company: zakated at the company (IslamQA 641886) `[B]`. This concerns companies.",
+   "supporting_fatwa_ids": [
+    400825,
+    381421,
+    338818,
+    141995,
+    118905,
+    88948,
+    88934,
+    83679
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.11#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.11",
+   "parent_section": "5",
+   "section_title": "A ward's wealth",
+   "part": 1,
+   "part_count": 1,
+   "confidence_tags": [
+    "A",
+    "B"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanafi"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.11: A ward's wealth\nHanafi: zero. The others: calculated like any wealth and paid by the guardian from the child's money with the guardian's intention `[A]`. Hanafi does require crop zakat on a child's wealth `[B]`.",
+   "supporting_fatwa_ids": [
+    332464,
+    285085,
+    208921,
+    206692,
+    199645,
+    132058,
+    123237,
+    108283
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.12#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.12",
+   "parent_section": "5",
+   "section_title": "Lost, usurped or confiscated money (`mal damar`, `al-mal al-thawi`)",
+   "part": 1,
+   "part_count": 1,
+   "confidence_tags": [
+    "B",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.12: Lost, usurped or confiscated money (`mal damar`, `al-mal al-thawi`)\n- Dorar excerpt 2111 (citing al-Mughni 2/464, al-Inaya 2/164, Bada'i al-Sana'i 2/9) lists money whose ownership is incomplete: lost; fallen into the sea; usurped; confiscated by the ruler; buried in the desert with the location forgotten. On receipt the scholars differ on several views, \"the strongest two\". `[B]`\n- Ibn Hazm: no zakat; on return a new hawl starts; no zakat for the past `[B]`.\n- Shafi'i `[B]`: Nawawi in al-Minhaj: zakat is due on usurped, lost and denied money on the relied-on view, but need not be paid until it returns (Kanz al-Raghibin 1/436-437, via islamqa.org).\n- Maliki `[B]`: one year at recovery (Umar ibn Abd al-Aziz's reported ruling quoted in Shamela 650/390; Bidayat al-Mujtahid for debts from an exchange).\n- A modern text (Shamela 650/390) says there is no zakat on lost, usurped, buried or state-confiscated money, citing the hadith \"no zakat in mal al-dimar\"; it does not name a school `[C]`.\n- Hanbali and Hanafi rows for lost or usurped money: no clean source `[C]`.\n- A journal paper on \"zakat of hopeless money after collection\" (jfslt.journals.ekb.eg, article 448252) confirms the topic is disputed; only the abstract was read.\n- Code default: `lost_money.zakat = needs_scholar`; show the amount, add 0. For a denied debt with no proof, see 5.6 C.",
+   "supporting_fatwa_ids": [
+    474322,
+    212989,
+    102347,
+    98725,
+    91122,
+    514642,
+    84655,
+    83670
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.13#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.13",
+   "parent_section": "5",
+   "section_title": "Items with no source in my research (unsupported)",
+   "part": 1,
+   "part_count": 1,
+   "confidence_tags": [],
+   "has_open_question": false,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.13: Items with no source in my research (unsupported)\nPledged gold, joint property between spouses (shares), joint bank accounts, deferred dowry (a debt owed by the husband to the wife), housing loans (classification of deferred part), student loans, investments abroad.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-5.14#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.14",
+   "parent_section": "5",
+   "section_title": "Zakat unpaid at death `[A]`",
+   "part": 1,
+   "part_count": 1,
+   "confidence_tags": [],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.14: Zakat unpaid at death `[A]`\n- Maliki (Minah al-Jalil 2/22; Hashiyat al-Sawi 4/617), Shafi'i (Rawdat al-Talibin 6/131; Mughni al-Muhtaj 3/67), Hanbali (al-Mubdi' 6/26-27; al-Insaf 7/164-165) and the Zahiris: zakat does not lapse by death. It is paid from the estate before the will and before the estate is divided, whether or not he made a will. Dorar excerpts 2438 and 6550; Al-Azhar Global Fatwa Center prefers this view; Palestinian Higher Council decision 207/2 agrees.\n- Hanafi: zakat lapses by death (it needs intention); if the heirs pay, it is voluntary charity. Exception: zakat on crops and fruit does not lapse. Source: the Al-Azhar Global Fatwa Center answer, reported by several outlets.",
+   "supporting_fatwa_ids": [
+    116610,
+    108730,
+    83900,
+    81781,
+    52625,
+    44002,
+    42049,
+    20568
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.15#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.15",
+   "parent_section": "5",
+   "section_title": "Money that perished after zakat became due `[A]`",
+   "part": 1,
+   "part_count": 1,
+   "confidence_tags": [],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.15: Money that perished after zakat became due `[A]`\nSource: Dar al-Ifta Egypt fatwa 8773; Dorar excerpt 2434.\n\n- If he destroyed it himself, all schools: he still owes the zakat.\n- Hanafi: perishing after the hawl waives the zakat, in full or in proportion to what perished, whether or not he could have paid.\n- Shafi'i and Hanbali: he still owes the zakat, even without fault.\n- Maliki: he owes it only if he was negligent. Negligence examples: paying early or late by more than a short time, or moving it to another place.",
+   "supporting_fatwa_ids": [
+    514642,
+    91122
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.16#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.16",
+   "parent_section": "5",
+   "section_title": "Several years left unpaid `[B]`",
+   "part": 1,
+   "part_count": 1,
+   "confidence_tags": [],
+   "has_open_question": false,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.16: Several years left unpaid `[B]`\nAll four schools: pay for every past year (Dorar excerpt 2436, citing al-Mabsut 2/193 and al-Majmu' 5/337). ZATCA adds: value each year at its own due date.",
+   "supporting_fatwa_ids": [
+    283039,
+    159961,
+    116121,
+    72662,
+    52625,
+    51830,
+    14605,
+    493495
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.17#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.17",
+   "parent_section": "5",
+   "section_title": "Place of payment `[B]`",
+   "part": 1,
+   "part_count": 1,
+   "confidence_tags": [],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.17: Place of payment `[B]`\nHanafi (al-Fatawa al-Hindiyya 1/180), Shafi'i (Mughni al-Muhtaj 3/118) and Hanbali (al-Insaf 3/144) look at where the MONEY is, not where the owner is (Dorar excerpt 2196). Maliki not in the excerpt.",
+   "supporting_fatwa_ids": [
+    489841,
+    186011,
+    96836,
+    94112,
+    86210,
+    85314,
+    6643,
+    356032
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.18#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.18",
+   "parent_section": "5",
+   "section_title": "Foreign currency, bank balances in another currency, e-wallets (v3)",
+   "part": 1,
+   "part_count": 1,
+   "confidence_tags": [
+    "B",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.18: Foreign currency, bank balances in another currency, e-wallets (v3)\n- Zakat is due on the currency amount; a rise or fall in its rate does not change whether it reaches nisab by itself in that currency (IslamQA 225587) `[B]`. The nisab test is done on the local-currency value at the due date.\n- Payment: either in the same currency, or the equivalent in another currency at the rate on the day the hawl completes (IslamQA 225587; 504080) `[B]`. Rate before that day is not used. For a rate that differs between bank and parallel market, IslamQA 504080 says a person hesitant about the parallel rate may pay in the original currency `[B]`.\n- Code: setting `fx_rate_date = due_date`; setting `fx_rate_source` (user-entered). Show the original-currency amount next to the converted one.\n- Current accounts and savings: zakatable, except interest (see 5.1) `[B]` (IslamQA 577073).\n- E-wallets (PayPal, mobile wallets, prepaid cards): no source found. Treated as cash by analogy only; that is my inference, not a ruling `[C]`.",
+   "supporting_fatwa_ids": [
+    109806,
+    93584,
+    81656,
+    37810,
+    36082,
+    524185,
+    470932,
+    338749
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.19#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.19",
+   "parent_section": "5",
+   "section_title": "Joint property and partnerships (v3)",
+   "part": 1,
+   "part_count": 1,
+   "confidence_tags": [
+    "A",
+    "B",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.19: Joint property and partnerships (v3)\n- Mixing owners' money (`khulta`) has no effect on zakat for money, trade goods, gold and silver in the Hanafi, Maliki, Hanbali (sound view) and old Shafi'i positions: each partner pays on his own share if his share reaches nisab and a hawl passes. Dar al-Ifta Egypt 17278 `[A]`, Dorar 2198 and 2317 `[A]`, IslamQA 147855 (quoting Ibn Uthaymeen, al-Sharh al-Mumti' 6/62-66).\n- Shafi'i (the \"asah\" view) and one Hanbali narration: mixing DOES count; the partners' money is treated as one person's and the total is zakated if it reaches nisab. IIFA took this view for company shares (IslamQA 147855) `[A]`.\n- A Maliki variant reported by a fiqh site: zakat on the total only if each share reaches nisab; if any share is below nisab no zakat on the total (Atiyya Saqr via fiqh.islamonline). This does not conflict with the row above `[B]`.\n- Code: a joint account needs `ownership_shares` per person; never assume 50/50. Setting `partner_pool_mode` in {`own_share_only` (Hanafi, Maliki, Hanbali), `pooled` (Shafi'i asah)}. How spouses should split an undefined joint account is not in any source found `[C]`; ask the user.",
+   "supporting_fatwa_ids": [
+    516292,
+    366511,
+    208921,
+    129155,
+    122007,
+    81677,
+    56845,
+    198671
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.20#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.20",
+   "parent_section": "5",
+   "section_title": "Livestock, poultry, horses and honey (v4)",
+   "part": 1,
+   "part_count": 5,
+   "confidence_tags": [
+    "A",
+    "B"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.20: Livestock, poultry, horses and honey (v4) (part 1/5)\nSource note for 5.20 to 5.22 and section 15: most items come from IslamWeb fatwa pages read on 2026-12-04, which quote classical books; numbers are IslamWeb fatwa numbers. Added in v5 (2026-12-05): the livestock tables and conditions from ZATCA eServices Manual 258, the crop nisab from the ZATCA individuals guide, mixed watering, honey for Maliki/Shafi'i (Dar al-Ifta Egypt 4772) and `rikaz` nisab/hawl (Dorar encyclopedia). The ZATCA text was read through a summarizing fetch tool, not as raw PDF text: check every table figure against the PDF before shipping. Tag `[A]` is used only where an official body states it.\n\nGrazing condition (`saimah`):\n\n- Zakat on camels, cattle and sheep/goats needs the animals to graze on open pasture and not depend on the owner's fodder. Majority: grazing is a condition. Maliki and al-Layth ibn Sa'd: not a condition, so fodder-fed animals are zakatable too. `[B]` IslamWeb 18856 (hadith: no zakat on working camels or cows, via Abu Dawud and al-Daraqutni).\n- How much grazing: Hanafi and Hanbali (and one Shafi'i view): grazing for most of the year. Another Shafi'i view: grazing long enough that another animal could live without fodder. `[B]` IslamWeb 18856. Code: `livestock_grazing_rule` in {`most_of_year` (default for Hanafi, Hanbali, Shafi'i, with a warning for Shafi'i), `any` (Maliki)}.\n- Costs are not deducted from the zakat (shepherd's wages, fodder, medical care) `[B]` IslamWeb 18856.\n- Fodder-fed animals (majority): no livestock zakat. If they are held for trade they are trade goods (5.5) `[B]` IslamWeb 18856, 350716.\n\nLivestock held for trade, poultry, horses:",
+   "supporting_fatwa_ids": [
+    350716,
+    335362,
+    49543,
+    18856,
+    37184,
+    98683,
+    117215
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.20#2",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.20",
+   "parent_section": "5",
+   "section_title": "Livestock, poultry, horses and honey (v4)",
+   "part": 2,
+   "part_count": 5,
+   "confidence_tags": [
+    "A",
+    "B"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.20: Livestock, poultry, horses and honey (v4) (part 2/5)\n- Animals bought and sold for profit (a fattening project) are trade goods: at year end add the market value of the animals to the cash, and if the total reaches nisab pay 2.5%. The hawl follows the capital, as in 4 and 5.5 `[B]` IslamWeb 49543.\n- Free-grazing animals bought for trade, the views: (a) trade goods (Abu Hanifa, al-Thawri; Ibn Qudamah prefers it because it benefits the poor more, al-Mughni as quoted); (b) livestock zakat (Maliki and the later Shafi'i school). IslamWeb applies (a) in 49543 and 335362 `[B]`. Code: `trade_livestock_mode` in {`trade_goods` (default), `livestock_zakat`}. The second uses the tables above.\n- Farm accounting, IslamWeb 335362 `[B]`: at the hawl add the value of the old and young animals, income from sales and milk, and receivables from solvent debtors who do not deny. Leave out equipment kept for use (watering equipment, transport car, office furniture). IslamWeb then deducts payables (workers, feed, water, medicine). That deduction follows the Hanafi/Hanbali debt view and not the Shafi'i or `authority_zatca` one, so apply 5.7 by profile and do not copy this fatwa's deduction. Debts owed to the farm by an insolvent debtor: zakat on receipt, and IslamWeb says for all past years; that is one of the views in 5.6, so apply 5.6 by profile.\n- Poultry is not livestock; it is trade goods. At year end add the value of the poultry to the cash, 2.5% on capital and profit if nisab is reached `[B]` IslamWeb 98683 (single fatwa).\n- Horses kept and not for trade: no zakat (hadith of the slave and the horse, Bukhari and Muslim), and the majority say so even for grazing or breeding horses `[B]` IslamWeb 117215.\n- Working animals and tools: no zakat. See 5.5 `[A]`.\n\nCamels above 120 `[A]` (ZATCA) and `[B]` IslamWeb 350716 (hadith, Bukhari):",
+   "supporting_fatwa_ids": [
+    350716,
+    335362,
+    49543,
+    18856,
+    37184,
+    98683,
+    117215
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.20#3",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.20",
+   "parent_section": "5",
+   "section_title": "Livestock, poultry, horses and honey (v4)",
+   "part": 3,
+   "part_count": 5,
+   "confidence_tags": [
+    "A",
+    "B"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.20: Livestock, poultry, horses and honey (v4) (part 3/5)\n- From 121 on: one `bint labun` (a two-year-old she-camel in her third year) per 40, or one `hiqqah` (three-year-old in her fourth year) per 50.\n- Example: 200 camels = 5 `bint labun` or 4 `hiqqah`. The zakat collector decides; if no collector is appointed, the owner decides (Maliki, Irshad al-Salik, as quoted). This applies only to grazing camels.\n\nHoney `[B]` IslamWeb 37184:\n\n- Abu Hanifa and Ahmad: zakat is due on honey. The rate is one tenth of the honey in both schools.\n- Hanbali nisab: 10 `faraq`; a `faraq` is 16 Iraqi pounds of 470 g each, so 10 x 16 x 470 g = 75.2 kg.\n- Hanafi: due on any amount.\n- Maliki and Shafi'i: no zakat on honey itself, because the reports that require it are weak; Bukhari and Ibn al-Mundhir are quoted as saying nothing sound is reported. Zakat is due on the money from selling it (or on honey kept for trade) when it reaches nisab and a lunar year passes `[A]` Dar al-Ifta Egypt fatwa 4772 and `[B]` IslamQA 46315 (Permanent Committee 9/226: 2.5% of the value if held for sale for a year). Most scholars today follow this view.\n- Hanafi rule applies only in land that pays `ushr` (not `kharaj`) `[B]` IslamOnline fiqh, quoting al-Mughni; Hanbali applies it everywhere.\n- Code: `honey_zakat` is `none_on_item_cash_rules_apply` for `maliki`, `shafii`, `authority_egypt` and `authority_zatca` (the Saudi permanent committee view); one tenth for `hanafi` (any amount) and `hanbali` (nisab 75.2 kg).\n\nLivestock nisab tables `[A]` (ZATCA eServices Manual 258, the hadith of Anas in Bukhari; figures to be checked against the PDF). Pay the amount in the right column of the band that contains the count of grazing animals. In-between counts add nothing.\n\nCamels:",
+   "supporting_fatwa_ids": [
+    350716,
+    335362,
+    49543,
+    18856,
+    37184,
+    98683,
+    117215
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.20#4",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.20",
+   "parent_section": "5",
+   "section_title": "Livestock, poultry, horses and honey (v4)",
+   "part": 4,
+   "part_count": 5,
+   "confidence_tags": [
+    "A",
+    "B"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.20: Livestock, poultry, horses and honey (v4) (part 4/5)\n| Count | Due |\n|---|---|\n| 5-9 | 1 sheep |\n| 10-14 | 2 sheep |\n| 15-19 | 3 sheep |\n| 20-24 | 4 sheep |\n| 25-35 | 1 `bint makhad` (female camel in her 2nd year) |\n| 36-45 | 1 `bint labun` (in her 3rd year) |\n| 46-60 | 1 `hiqqah` (in her 4th year) |\n| 61-75 | 1 `jadha'ah` (in her 5th year) |\n| 76-90 | 2 `bint labun` |\n| 91-120 | 2 `hiqqah` |\n| 121 and above | per 40: 1 `bint labun`; per 50: 1 `hiqqah` (see below) |\n\nCattle (and buffalo):\n\n| Count | Due |\n|---|---|\n| 30-39 | 1 `tabi'` (calf, 1 year old) |\n| 40-59 | 1 `musinna` (2 years old) |\n| 60-69 | 2 `tabi'` |\n| 70-79 | 1 `musinna` + 1 `tabi'` |\n| 80-89 | 2 `musinna` |\n| above | per 30: 1 `tabi'`; per 40: 1 `musinna`; pick the combination that leaves no remainder (e.g. 100 = 2 `tabi'` + 1 `musinna`, 120 = 3 `musinna` or 4 `tabi'`) |\n\nSheep and goats:\n\n| Count | Due |\n|---|---|\n| 40-120 | 1 sheep |\n| 121-200 | 2 sheep |\n| 201-399 | 3 sheep |\n| 400 and above | 1 sheep per full 100 (400 = 4, 500 = 5) |\n\nRules for the animal paid `[A]` ZATCA, `[B]` the rest:",
+   "supporting_fatwa_ids": [
+    350716,
+    335362,
+    49543,
+    18856,
+    37184,
+    98683,
+    117215
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.20#5",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.20",
+   "parent_section": "5",
+   "section_title": "Livestock, poultry, horses and honey (v4)",
+   "part": 5,
+   "part_count": 5,
+   "confidence_tags": [
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [
+    "hanafi"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.20: Livestock, poultry, horses and honey (v4) (part 5/5)\n- A sheep paid is a `jadha'` (about 1 year, or 6 months in some books) of sheep or a `thani` (2 years) of goats; do not take the best animals, the sick or defective ones, or a pregnant or nursing one unless the owner agrees. The collector takes the average. A flock owned by several partners is treated as one flock only in the schools that say so `[C]`: `needs_scholar` when the animals are jointly owned.\n- Conditions: grazing for all or most of the year, a complete lunar year, the count reached at the hawl end. Working animals are exempt, fodder-fed animals are not livestock-zakatable, animals bought for trade are trade goods (above).\n- Value instead of the animal: Hanafi allows the value; the majority require the animal itself. Setting `livestock_pay_by_value`, default false.\n- Code: the tables apply when `trade_livestock_mode = livestock_zakat` or the herd is grazing and not for trade. Input must give species, count, grazing status and months of grazing; if grazing status is unknown, `needs_scholar`.\n\nRemaining `[C]` in livestock: a herd that is grazing and also bought for trade (which mode), the combined count when species mix (they are never combined: camels, cattle and sheep are separate nisabs, each pays on its own count), and the joint-ownership point above.",
+   "supporting_fatwa_ids": [
+    350716,
+    335362,
+    49543,
+    18856,
+    37184,
+    98683,
+    117215
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.21#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.21",
+   "parent_section": "5",
+   "section_title": "Crops and fruit (`ushr`) (v4)",
+   "part": 1,
+   "part_count": 4,
+   "confidence_tags": [
+    "B",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [
+    "maliki",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.21: Crops and fruit (`ushr`) (v4) (part 1/4)\nRate `[B]` (IslamWeb 13152, 165375, 336532, 392635; hadith of Ibn Umar, Bukhari):\n\n- 10% of the harvest if it is watered by rain, a river or springs at no cost; 5% if irrigating costs money (machine, waterwheel).\n- A field watered half the time by each: three quarters of a tenth = 7.5%; if one way clearly dominates, the majority apply the rate of the dominant one (Hanbali) `[B]` IslamQA 172973 (Ibn Uthaymeen, al-Sharh al-Mumti'); Maliki text on Shamela: equal or near-equal periods give 7.5%, about a third on one side is disputed (take the larger, or split the harvest by time); if the shares are unknown, 10% to be safe. Bin Baz: modern fuel, machines and fertiliser costs do not turn a rain-fed crop into a 5% crop `[B]` binbaz 13995, 5740.\n\nWhat is zakatable:\n\n- Abu Hanifa: everything that grows from the earth (grains, fruit, vegetables, legumes, flowers), any amount, no nisab `[B]` IslamWeb 29066, 89186.\n- The other three schools: edible crops that are measured by capacity and can be stored (wheat, rice, dates, raisins). IslamWeb gives as the predominant view that fresh fruit and vegetables are not zakatable, so bananas are not `[B]` IslamWeb 29066.\n- Legumes are listed with the non-zakatable group in 29066, but 165375 names peanuts as zakatable. Conflict inside IslamWeb `[C]`.\n- Olives: zakatable on the preponderant view, despite a known disagreement `[B]` IslamWeb 116610. Rice, maize, wheat and peanuts are named as zakatable `[B]` IslamWeb 327868, 392635, 165375.\n- Proceeds of a harvest that was not zakatable (below nisab, or a non-zakatable crop) join the cash: if they reach nisab alone or with other money, gold, silver or trade goods and a lunar year passes, 2.5% is due `[B]` IslamWeb 29066, 327868.\n\nNisab:",
+   "supporting_fatwa_ids": [
+    336532,
+    327868,
+    165375,
+    135828,
+    100153,
+    89186,
+    116610,
+    133556,
+    13152,
+    29066,
+    33111,
+    366511,
+    392635
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.21#2",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.21",
+   "parent_section": "5",
+   "section_title": "Crops and fruit (`ushr`) (v4)",
+   "part": 2,
+   "part_count": 4,
+   "confidence_tags": [
+    "A",
+    "B",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.21: Crops and fruit (`ushr`) (v4) (part 2/4)\n- Majority: 5 `awsuq` (a `wasq` is 60 `saa'`), so 300 `saa'`; this is the official nisab at ZATCA `[A]`. Abu Hanifa: none `[B]` IslamWeb 29066, 89186. The nisab is by volume of the grain, not by weight.\n- The weight is in conflict `[C]`, now five values for wheat: about 612 kg (ZATCA individuals guide `[A]`; Bin Baz via IslamQA 149115, 480 mithqal per `saa'`); about 645 kg (IslamOnline fiqh, 50 Egyptian `kayla`, the figure used in Egypt); 653 kg (Dorar, Emirates Zakat Fund, IslamWeb 165375, 336532); about 672 kg (IslamWeb 392635); and 744 kg if the `saa'` is 2,480 g as in 89186 (300 x 2.48). For other grains the weight differs because the measure is by volume.\n- Code: setting `crop_nisab_kg`, default **612** (the lowest and the ZATCA value; below it nothing is due under any view, and a harvest between 612 and 744 kg returns a warning that the result depends on the view). Alternatives 645, 653, 672, 744. Dia can override per profile.\n\nTime and hawl `[B]`:\n\n- No hawl. Zakat falls due at harvest (Quran 6:141) and once only, even if the grain is stored for ten years, unless it was bought for trade, in which case it is a trade good IslamWeb 89186.\n- Fruit becomes due when visibly ripe, grain when hard (Shafi'i and Hanbali, al-Nawawi in Sharh al-Muhadhdhab as quoted) IslamWeb 116610.\n- The owner may eat or sell before paying once the whole crop has been estimated (Maliki, al-Muwatta' as quoted) IslamWeb 33111.\n\nCosts and debt:",
+   "supporting_fatwa_ids": [
+    336532,
+    327868,
+    165375,
+    135828,
+    100153,
+    89186,
+    116610,
+    133556,
+    13152,
+    29066,
+    33111,
+    366511,
+    392635
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.21#3",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.21",
+   "parent_section": "5",
+   "section_title": "Crops and fruit (`ushr`) (v4)",
+   "part": 3,
+   "part_count": 4,
+   "confidence_tags": [
+    "A",
+    "B",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.21: Crops and fruit (`ushr`) (v4) (part 3/4)\n- Farming costs (labour, seed, fertiliser, irrigation, harvest) are NOT deducted: the four schools, al-Majmu' and al-Mughni as quoted `[B]` IslamWeb 336532, 165375, 327868. IslamWeb 13152 (2012) presents a view that loan-financed farm expenses may be deducted, and 336532 (2016) says the view adopted at IslamWeb is no deduction. Setting `crop_expense_deduction` in {`none` (default), `loan_financed_only`}; the second is `[C]`.\n- Debt of the owner: Shafi'i: does not block crops, fruit or cattle (al-Suyuti, Ashbah, as quoted). Maliki: does not waive harvests, minerals or cattle (al-Hattab) `[B]` IslamWeb 100153. Both agree with 5.7.\n- Hanafi: IslamWeb 135828 says Hanafi (and one Hanbali narration) deduct the debt from in-kind wealth and then test nisab. This contradicts the Hanafi row of 5.7 (debt blocks every type of wealth except crops and fruit, Dar al-Ifta Egypt 15928 `[A]`). Conflict `[C]`. IslamWeb itself prefers no deduction. Code: `crop_debt_deduction` is `none` for `maliki` and `shafii`; `needs_scholar` for `hanafi` and `hanbali`.\n\nPaying:\n\n- Pay from the crop itself, not its price (the majority); Hanafi allows value; Ibn Taymiyyah allows value when better for the poor `[B]` IslamWeb 336532, 327868. IslamWeb 33111 allows money when it benefits the poor. Setting `crop_pay_by_value`, default false.\n- If the crop was sold before zakat was paid, the majority say the price is not paid; the owner buys the same kind of crop in the due quantity and gives it `[B]` IslamWeb 133556.\n- The zakat is computed on the harvested quantity, so a sale at harvest does not change it.\n\nLand, partners and inheritance:",
+   "supporting_fatwa_ids": [
+    336532,
+    327868,
+    165375,
+    135828,
+    100153,
+    89186,
+    116610,
+    133556,
+    13152,
+    29066,
+    33111,
+    366511,
+    392635
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.21#4",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.21",
+   "parent_section": "5",
+   "section_title": "Crops and fruit (`ushr`) (v4)",
+   "part": 4,
+   "part_count": 4,
+   "confidence_tags": [
+    "B"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.21: Crops and fruit (`ushr`) (v4) (part 4/4)\n- Land bought for use and not for sale: no zakat on its value; zakat is on the produce `[B]` IslamWeb 165375. Rented land cultivated for trade: zakat on the crop as above `[B]` IslamWeb 336532.\n- Partners (capital and work): each pays on his own share. A share below nisab owes nothing. A non-Muslim partner is not asked to pay `[B]` IslamWeb 133556, 366511.\n- A crop inherited: if the fruit was visibly ripe before the death, zakat is due from the estate before the division; if ripeness came after, each heir pays on his own share if it reaches nisab `[B]` IslamWeb 116610.",
+   "supporting_fatwa_ids": [
+    336532,
+    327868,
+    165375,
+    135828,
+    100153,
+    89186,
+    116610,
+    133556,
+    13152,
+    29066,
+    33111,
+    366511,
+    392635
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.22#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.22",
+   "parent_section": "5",
+   "section_title": "Buried treasure, minerals and sea products (v4)",
+   "part": 1,
+   "part_count": 3,
+   "confidence_tags": [
+    "B"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.22: Buried treasure, minerals and sea products (v4) (part 1/3)\nBuried treasure `[B]` (IslamWeb 7604, 89091, 109365):",
+   "supporting_fatwa_ids": [
+    7604,
+    89091,
+    5364,
+    338749,
+    109365
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.22#2",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.22",
+   "parent_section": "5",
+   "section_title": "Buried treasure, minerals and sea products (v4)",
+   "part": 2,
+   "part_count": 3,
+   "confidence_tags": [
+    "B",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.22: Buried treasure, minerals and sea products (v4) (part 2/3)\n- Terms: `kanz` is anything buried by Muslims or by earlier peoples; `rikaz` is what was buried by pre-Islamic peoples (including Jews and Christians before the Prophet's mission). Signs of pre-Islamic burial: graves, names of kings, personal images, crosses or statues. Signs of Islamic burial: the Prophet's name, a caliph's name, a Quran verse (IslamWeb 7604).\n- Rate on `rikaz`: one fifth, with no hawl (hadith of Abu Hurayrah, agreed upon). The reason for the high rate is its large benefit and easy access (IslamWeb 109365). The fifth is spent like war booty (Quran 8:41, IslamWeb 7604).\n- Nisab: Hanafi, Maliki, Hanbali and the old Shafi'i view (most scholars): no nisab, the fifth is due on any amount; the new Shafi'i view (al-Nawawi's Minhaj): nisab of 85 g of gold and found in deserted land or the finder's own property `[B]` Dorar encyclopedia 2382 (majority list), IslamWeb 89091. No hawl by consensus (Dorar 2384: al-Mawardi, al-Nawawi, Ibn Hajar and others). Any metal or stone counts for the majority (gold, silver, lead, copper, iron, jewels); the Shafi'i school limits it to gold and silver (Dorar 2380). Code: `rikaz_nisab` = `none` for hanafi, maliki, hanbali; `85g_gold` for shafii; the fifth does not depend on it.\n- Who keeps the other four fifths: the finder if found in deserted land (Shafi'i and the majority; the fifth is paid and four fifths stay with the finder, Ibn Uthaymeen as quoted `[B]`); if found in someone's property it goes to that owner if he claims it (IslamWeb 89091, Abu Hanifa's tradition via Shamela: the owner of the land); if found on the owner's own land, to the owner `[B]`. Hanafi: Shamela says a find in a non-owned desert goes to the finder, with the fifth paid, and in owned land the owner gets the remainder after the fifth. The ownership dispute where the finder is a tenant or a worker stays `[C]` and returns `needs_scholar`. The fifth is not disputed. Where the fifth is spent: like war booty (Quran 8:41); a minority of Hanbali scholars (Ibn Uthaymeen) say the treasury.\n- Treasure with Islamic signs, or of unknown date: lost property (`luqata`). Announce it for a year; if no one claims it the finder may use it, as a trust, and must return it if the owner appears later. No zakat and no fifth `[B]` IslamWeb 7604, 89091.",
+   "supporting_fatwa_ids": [
+    7604,
+    89091,
+    5364,
+    338749,
+    109365
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-5.22#3",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "5.22",
+   "parent_section": "5",
+   "section_title": "Buried treasure, minerals and sea products (v4)",
+   "part": 3,
+   "part_count": 3,
+   "confidence_tags": [
+    "B",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 5.22: Buried treasure, minerals and sea products (v4) (part 3/3)\nMinerals, oil and gas `[C]` (IslamWeb 5364):\n\n- Publicly owned: no zakat. Privately owned: the majority say nothing is due at extraction. Others say 2.5% at extraction, like gold and silver; IslamWeb calls this \"the closest and most correct\".\n- Agreed: once the output is invested in trade and yields revenue and profit above its costs, it is trade goods and joins the zakat base `[B]`.\n- Code: `minerals_zakat_at_extraction` = `needs_scholar` (default, excluded from the total); revenue held for a hawl is counted like cash.\n\nSea products (pearls, coral, ambergris) `[B]` (IslamWeb 338749):\n\n- Hanafi, Maliki, Shafi'i and one Hanbali narration: no zakat and no fifth on the item itself. Zakat applies to the proceeds if they reach nisab and a lunar year passes on the money.\n- Minority (one Hanbali narration, Abu Yusuf; Umar ibn Abd al-Aziz took a fifth on ambergris): one fifth `[C]`. Setting `sea_products_fifth`, default false.\n- Gems and pearls held as ordinary assets: no zakat unless for trade, as in 5.3 `[B]`.",
+   "supporting_fatwa_ids": [
+    7604,
+    89091,
+    5364,
+    338749,
+    109365
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-6#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "6",
+   "parent_section": "6",
+   "section_title": "The algorithm, step by step",
+   "part": 1,
+   "part_count": 1,
+   "confidence_tags": [
+    "C"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 6: The algorithm, step by step\n```\n1. resolve profile -> flags (section 8)\n2. gate:\n   if owner_type == minor_or_insane and profile == hanafi: return 0 (reason: minor)\n   exclude restricted funds (pension not received), waqf, charity pools\n3. build components at zakat_date:\n   cash, gold_silver_bullion, jewelry (per profile), trade_goods, receivables (per 5.6)\n4. subtract debts per profile (5.7): surplus-first step, then Maliki offset against goods, then `debt_deduction_mode`\n5. nisab test with combining rules (5.4) and nisab_basis (3)\n6. hawl test per profile using balance history (4)\n7. zakat_due = 0.025 * base_after_debts   (if nisab and hawl pass)\n8. build output with warnings:\n   - any [C] input -> status needs_scholar, excluded from total\n   - talfiq warning if user overrides one setting\n```\n\nExplicit formulas:\n\n```\nbase_cash         = sum(cash_converted_to_base_currency)\nbase_gold_value   = sum(weight_g * (karat/24) * price_gold_24k)\nbase_silver_value = sum(weight_g * price_silver)\nbase_trade        = market_value_of_trade_goods\nbase_receivables  = per 5.6 (solvent: include; hopeless: at collection only)\ngross_zakatable   = base_cash + base_gold_value + base_silver_value + base_trade + base_receivables\n                    (+ jewelry value only if profile == hanafi or jewelry is for trade/rent/forbidden)\nnet_base          = gross_zakatable - debt_deduction(profile)\nzakat_due         = round_down_to_currency_unit(net_base * 0.025) if gates pass else 0\n```",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-7#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "7",
+   "parent_section": "7",
+   "section_title": "Early payment, delay, make-up",
+   "part": 1,
+   "part_count": 1,
+   "confidence_tags": [
+    "A",
+    "B"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 7: Early payment, delay, make-up\n| | Hanafi | Maliki | Shafi'i | Hanbali |\n|---|---|---|---|---|\n| Paying before the hawl | allowed once nisab is owned | **not allowed** except a short time (relied-on view: about a month; disliked within the month) | allowed once nisab is owned | allowed once nisab is owned |\n| How far ahead | for years | | one year on the sounder view | **two years only** |\n\n`[A]` Dar al-Ifta Egypt 13922 + Dorar 2432 + Kuwaiti Fiqh Encyclopedia (12/226) via IslamQA 527619.\n\n- Early payment before owning nisab is not allowed by agreement (Ibn Qudamah, al-Nawawi, al-Baghawi and al-Qarafi reported consensus) `[A]` Dorar 2432.\n- ZATCA section 5: allowed on condition of owning nisab, and for two years or less `[A]`.\n- If he paid early and then the money grew through profit before the hawl: the profit is zakated at the hawl `[B]` (IslamQA 527619).\n- Delay: it must be paid at once and delay is not allowed without an excuse (ZATCA 4.2) `[A]`. Someone who left zakat for years pays for each year by its value on the day it fell due. Someone who forgot the count pays what is certain, and extra is good practice `[A]` ZATCA.\n- If the person died without paying: Maliki, Shafi'i and Hanbali pay it from his estate; Hanafi lapses it (section 5.14). ZATCA follows the first group `[A]`.\n- Zakat that perished before payment: section 5.15. Several years left unpaid: section 5.16.\n- Hanafi: immediate payment is not strictly required according to some contemporary fatwas `[B]` old file.",
+   "supporting_fatwa_ids": [
+    51830,
+    37999,
+    354244,
+    261301,
+    92360,
+    85458,
+    323422,
+    255505
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-8#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "8",
+   "parent_section": "8",
+   "section_title": "Configuration profiles",
+   "part": 1,
+   "part_count": 1,
+   "confidence_tags": [
+    "B",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 8: Configuration profiles\n```yaml\nprofiles:\n  hanafi:\n    min_age_rule: exclude_minors\n    nisab: {gold_g: 87.48, silver_g: 612.36}\n    hawl_check: both_ends\n    mustafad: join_existing_nisab\n    debt_effect: blocks_human_claim_all_types_except_crops\n    jewelry: zakatable\n    gold_silver_combine: by_value\n    receivables: strong_medium_weak_grades_at_collection   # 5.6 A; denied_no_proof -> none, new hawl at collection\n    early_payment: allowed_multi_year\n  maliki:\n    min_age_rule: include_guardian_pays\n    nisab: {gold_g: 85, silver_g: 595}\n    hawl_check: whole_year_cash_end_only_trade\n    mustafad: separate_hawl_cash\n    debt_effect: blocks_cash_only_if_no_offsetting_goods\n    jewelry: exempt\n    gold_silver_combine: by_parts\n    receivables: one_year_on_receipt\n    early_payment: about_one_month_max\n  shafii:\n    min_age_rule: include_guardian_pays\n    nisab: {gold_g: 85, silver_g: 595}\n    hawl_check: whole_year_cash_end_only_trade\n    mustafad: separate_hawl\n    debt_effect: none\n    jewelry: exempt\n    gold_silver_combine: no_combine\n    receivables: due_now_if_hal_else_on_receipt\n    early_payment: one_year\n  hanbali:\n    min_age_rule: include_guardian_pays\n    nisab: {gold_g: 85, silver_g: 595}\n    hawl_check: whole_year_half_day_tolerance\n    mustafad: separate_hawl\n    debt_effect: blocks_all_types\n    jewelry: exempt\n    gold_silver_combine: by_parts\n    receivables: on_receipt\n    early_payment: two_years\nsettings_added_in_v2:\n  gold_nisab_g: 85                         # alt 92 (Ibn Baz) [C]\n  debt_deduction_mode: due_within_hawl_only   # none | due_within_hawl_only | all\n  exempt_earmarked_basic_needs: false      # disputed Hanafi position [C]\n  include_interest_in_base: false          # interest is disposed of, not zakated [B]\n  crypto_zakat_status: needs_scholar\n  lost_money_zakat: needs_scholar\n  death_unpaid_zakat:                      # 5.14\n    hanafi: lapses_except_crops\n    maliki: paid_from_estate\n    shafii: paid_from_estate\n    hanbali: paid_from_estate\n  perished_after_due:                      # 5.15\n    hanafi: waived\n    maliki: owed_only_if_negligent\n    shafii: owed\n    hanbali: owed\n  gold_silver_combine_hanafi_variant: by_value   # companions: by_parts\nsettings_added_in_v4:\n  crop_nisab_kg: 612                    # alt 645, 653, 672, 744 [C]\n  crop_expense_deduction: none          # none | loan_financed_only [C]\n  crop_pay_by_value: false              # majority: in kind; Hanafi allows value\n  crop_debt_deduction:\n    maliki: none\n    shafii: none\n    hanafi: needs_scholar               # conflict, see 5.21\n    hanbali: needs_scholar\n  livestock_grazing_rule: most_of_year  # maliki: any\n  trade_livestock_mode: trade_goods     # livestock_zakat -> tables in 5.20\n  livestock_pay_by_value: false         # hanafi allows value\n  minerals_zakat_at_extraction: needs_scholar\n  sea_products_fifth: false             # minority view [C]\n  honey_zakat:\n    hanafi: any_amount_one_tenth\n    hanbali: nisab_75_2_kg_one_tenth\n    maliki: none_cash_rules_apply\n    shafii: none_cash_rules_apply\n  rikaz_nisab: {hanafi: none, maliki: none, hanbali: none, shafii: 85g_gold}\nauthority_profiles:\n  authority_zatca:                  # official individuals guide, March 2023\n    min_age_rule: include_guardian_pays\n    nisab: {gold_g: 85, silver_g: 595}\n    nisab_basis: lowest\n    debt_effect: none\n    jewelry: exempt_unless_trade_rent_saved_for_sale\n    receivables: solvent_yearly_else_one_year_on_receipt\n    mustafad: user_choice_early_or_separate_hawl\n    early_payment: two_years\n    note: \"not necessarily Hanbali on debts\"\n  authority_egypt:                  # mixture: Hanafi on debts, Maliki on money owed to you\n    debt_effect: hanafi\n    receivables: maliki_one_year\n    nisab: {gold_g_of_21k: 85}\n    flag: talfiq_by_authority\n```",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.intro",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 1,
+   "part_count": 40,
+   "confidence_tags": [],
+   "has_open_question": false,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 9: Test vectors (arithmetic verified)\nDefault test nisab: `N = 20,000` unless stated otherwise.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 2,
+   "part_count": 40,
+   "confidence_tags": [],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 1\n1. **Debt as large as the cash.** Cash 60,000, due debt 50,000, no other assets.\n   - Hanafi: net 10,000 < N, so 0. Hanbali: 0. Shafi'i: 60,000 x 2.5% = **1,500**. Maliki: no non-zakatable goods, so 0 (if he has non-zakatable goods that cover the debt: 1,500). ZATCA: 1,500. Egypt: 0.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v2",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 3,
+   "part_count": 40,
+   "confidence_tags": [],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 2\n2. **Smaller debt.** Cash 60,000, debt 30,000.\n   - Hanafi and Hanbali: net 30,000 >= N, so 30,000 x 2.5% = **750**. Shafi'i: 1,500.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v3",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 4,
+   "part_count": 40,
+   "confidence_tags": [
+    "B"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 3\n3. **Dip during the hawl.** Cash 30,000 at the start, 5,000 mid-year, 30,000 at the end.\n   - Hanafi: 30,000 x 2.5% = **750**. Shafi'i and Hanbali: 0 (a nisab dip breaks the hawl). Maliki: 0 (a cash dip breaks the hawl) `[B]`; for trade goods the dip would not matter.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v4",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 5,
+   "part_count": 40,
+   "confidence_tags": [],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 4\n4. **Salary during the hawl.** 30,000 at the start and 10,000 in month 6.\n   - Hanafi: 40,000 x 2.5% = **1,000** at year end.\n   - Shafi'i, Hanbali, Maliki (cash): 30,000 x 2.5% = **750** at year end, and 10,000 x 2.5% = **250** when its own hawl completes (provided nisab remains).\n   - ZATCA: either 1,000 in one payment (early payment with the first money), or 750 + 250 with a separate hawl.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v5",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 6,
+   "part_count": 40,
+   "confidence_tags": [],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanafi"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 5\n5. **21k gold savings.** 100 g of 21k, 24k price per gram = 100. Pure gold = 100 x 21/24 = 87.5 g >= 85. Zakat = 100 x 21 x 100 x 2.5% / 24 = **218.75** (ZATCA formula). For Hanafi: 87.5 >= 87.48 passes by a hair, so test it.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v6",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 7,
+   "part_count": 40,
+   "confidence_tags": [],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanafi"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 6\n6. **Worn jewelry.** 120 g pure gold worn, price 100.\n   - Hanafi: 120 x 100 x 2.5% = **300**. All other madhhabs: **0**.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v7",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 8,
+   "part_count": 40,
+   "confidence_tags": [],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanafi"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 7\n7. **A ward's money.** 30,000 >= N. Hanafi: 0. The others: **750**, paid by the guardian.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v8",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 9,
+   "part_count": 40,
+   "confidence_tags": [
+    "B",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 8\n8. **Combining gold and silver** (illustrative prices gold 100/g, silver 2/g): 50 g gold and 300 g silver, neither reaching its own nisab.\n   - Hanafi (by value): 5,000 + 600 = 5,600 >= Hanafi silver nisab 612.36 x 2 = 1,224.72, so 5,600 x 2.5% = **140**.\n   - Hanbali (by parts): 50/85 + 300/595 = 0.588 + 0.504 = 1.092 >= 1, so zakat is 1.25 g gold + 7.5 g silver = 125 + 15 = **140**.\n   - Shafi'i: no combining, so **0**. Maliki: by parts like Hanbali, ratio 1.092 so due `[B]`; the amount per genus (125 + 15 = 140) is `[C]` for Maliki.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v9",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 10,
+   "part_count": 40,
+   "confidence_tags": [
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 9\n9. **Debt owed to you (loan to your brother) 10,000, solvent and acknowledged, 3 years elapsed.** Nisab is met each year from his other wealth.\n   - Shafi'i (due now): pay immediately, 250 per year. Maliki: **250** once at collection. ZATCA: 250 each year (solvent debtor not delaying).\n   - Hanafi (strong debt, a loan) and Hanbali: paid at collection for the past years, default simple model 3 x 250 = **750** (the reducing-balance variant is `[C]`). Hanafi grade matters if the origin is not a loan (see vector 15).",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v10",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 11,
+   "part_count": 40,
+   "confidence_tags": [],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 10\n10. **Debtor insolvent but acknowledging, 10,000, a loan, 3 years, collected.** Hanafi (strong debt), Shafi'i (stronger view), Hanbali (default, with a warning): 3 x 250 = **750**. Maliki, Dar al-Ifta Egypt and ZATCA: **250**. If the debtor DENIED it and there is no proof: Hanafi **0** and a new hawl starts at collection; Maliki 250.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v11",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 12,
+   "part_count": 40,
+   "confidence_tags": [],
+   "has_open_question": false,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 11\n11. **Trade goods plus cash completing the nisab (test nisab 200).** Goods 150 + cash 70 = 220 >= 200, so **5.5** (ZATCA).",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v12",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 13,
+   "part_count": 40,
+   "confidence_tags": [],
+   "has_open_question": false,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 12\n12. **Speculation investment fund.** 100 units x 20 = 2,000, so **50** (ZATCA 3.9).",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v13",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 14,
+   "part_count": 40,
+   "confidence_tags": [],
+   "has_open_question": false,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 13\n13. **Pension fund.** 80,000 that cannot be withdrawn: **0**. Received as a lump sum and held a year: 80,000 x 2.5% = **2,000** (hawl starts at receipt).",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v14",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 15,
+   "part_count": 40,
+   "confidence_tags": [],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 14\n14. **Early payment.** Owns nisab and prepays two years: Hanbali and ZATCA allow it. Shafi'i: one year. Maliki: no. Without nisab: not allowed in any school.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v15",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 16,
+   "part_count": 40,
+   "confidence_tags": [
+    "B"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanafi"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 15\n15. **Hanafi strong debt collected in parts.** Silver price 2 per gram; threshold = 612.36 / 5 = 122.472 g x 2 = 244.944. Collected 500: floor(500 / 244.944) = 2 full blocks = 489.888, zakat 489.888 x 2.5% = 12.2472, so **12.24** (round down); the remaining 10.112 waits for the next block `[B]`. Collected 200 only: below one block, so **0** for now.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v16",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 17,
+   "part_count": 40,
+   "confidence_tags": [
+    "B"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "maliki"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 16\n16. **Maliki combining by parts.** Gold 42.5 g (0.5 of 85) and silver 297.5 g (0.5 of 595): ratio 1.0, due, even if the market value of the gold is far above the silver. Gold 38.25 g (0.45) plus silver 297.5 g: ratio 0.95, **0**, even if the market value would otherwise reach a nisab `[B]`.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v17",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 18,
+   "part_count": 40,
+   "confidence_tags": [
+    "B"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "maliki"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 17\n17. **Maliki offset against goods.** Cash 60,000, debt 50,000, owns a plot of land (not zakatable, held a year) worth 30,000. Remaining debt 20,000 is subtracted from cash: 40,000 >= N, so 40,000 x 2.5% = **1,000**. If the plot is worth 50,000 or more: the debt is fully covered, cash stays 60,000, zakat **1,500** `[B]`.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v18",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 19,
+   "part_count": 40,
+   "confidence_tags": [],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 18\n18. **Died without paying.** Zakat due 1,500 left unpaid. Maliki, Shafi'i, Hanbali: **1,500** from the estate before it is divided. Hanafi: **0** from the estate (heirs may give it as voluntary charity).",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v19",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 20,
+   "part_count": 40,
+   "confidence_tags": [
+    "A"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 19\n19. **Money lost after the hawl.** Cash 60,000 stolen after the hawl without negligence, zakat 1,500. Hanafi: **0**. Maliki: **0** (no negligence). Shafi'i and Hanbali: **1,500** still owed `[A]`.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v20",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 21,
+   "part_count": 40,
+   "confidence_tags": [
+    "B"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 20\n20. **Interest.** Account principal 100,000 plus 5,000 interest. Default: 100,000 x 2.5% = **2,500**; the 5,000 is shown as \"to dispose of\". With `include_interest_in_base = true`: 105,000 x 2.5% = 2,625 `[B]`.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v21",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 22,
+   "part_count": 40,
+   "confidence_tags": [
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 21\n21. **Mortgage instalments.** Cash 60,000; the instalments due inside the hawl 15,000; the long-term remainder 400,000. Hanafi, Hanbali, `due_within_hawl_only`: 60,000 - 15,000 = 45,000 >= N, so **1,125**. Shafi'i and `authority_zatca`: **1,500**. The 400,000 is never deducted by default `[C]`.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v22",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 23,
+   "part_count": 40,
+   "confidence_tags": [
+    "A",
+    "B"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 22\n22. **Acquired money (nisab N = 20,000).** Cash 100,000 from the start of the hawl, then a salary of 30,000 received 6 months in. Hanafi: both joined at year end, total 130,000 x 2.5% = **3,250**. Shafi'i, Hanbali, Maliki: 100,000 x 2.5% = **2,500** at the first hawl; the 30,000 has its own hawl and is zakated six months later, 30,000 x 2.5% = **750** `[A]`/`[B]`.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v23",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 24,
+   "part_count": 40,
+   "confidence_tags": [
+    "B"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 23\n23. **Foreign currency.** 500 EUR held a full year; rate on due date 4.0 local per EUR. Nisab test: 500 x 4.0 = 2,000 local, compare with the local nisab. If nisab is met, zakat 12.5 EUR, or 50 local at the due-date rate `[B]`.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v24",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 25,
+   "part_count": 40,
+   "confidence_tags": [
+    "A"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "shafii"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 24\n24. **Joint account.** 80,000 shared by two owners, shares 50/50, N = 20,000. Own-share mode: 40,000 each, each pays 1,000. Pooled mode (Shafi'i asah): 80,000 x 2.5% = 2,000 total, split by share. Same total here; the difference shows only if a share is below nisab `[A]`.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v25",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 26,
+   "part_count": 40,
+   "confidence_tags": [
+    "A",
+    "B"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanafi"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 25\n25. **Fitr, family of 4, Saudi-lineage setting.** 4 x 3.0 kg = **12 kg** of the local staple. If paying value (Hanafi only): 12 x user price per kg. Hanafi wheat: 4 x 1.625 kg = **6.5 kg**; Hanafi dates or barley: 4 x 3.25 kg = **13 kg** `[A]`/`[B]`.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v26",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 27,
+   "part_count": 40,
+   "confidence_tags": [
+    "A",
+    "B"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 26\n26. **Recipient check.** Paying a poor brother: allowed. Paying one's own mother, father, adult son or daughter: not allowed, all four schools `[A]`. Paying a poor non-Muslim: not allowed `[B]`. Paying one's own wife: not allowed in the Saudi sources `[B]`.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v27",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 28,
+   "part_count": 40,
+   "confidence_tags": [
+    "B"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 27\n27. **Livestock for trade.** A cattle-fattening project: cash 30,000 and cattle worth 100,000 at the hawl end, N = 20,000. Default `trade_goods`: (30,000 + 100,000) x 2.5% = **3,250** `[B]` (IslamWeb 49543). With `trade_livestock_mode = livestock_zakat`: the tables in 5.20 apply to the count of animals instead (needs species, count and grazing months).",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v28",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 29,
+   "part_count": 40,
+   "confidence_tags": [
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 28\n28. **Wheat.** 1,000 kg harvested, rain-fed: 1,000 x 10% = **100 kg**. Same harvest watered by machine: 1,000 x 5% = **50 kg**. 600 kg: below the default nisab 612 kg, so **0** on the crop (the price then joins cash rules). 700 kg with `crop_nisab_kg` 612, 645, 653 or 672: due, 700 x 10% = **70 kg**; with 744: **0** `[C]`. 630 kg: **63 kg** with 612, but **0** with 645, 653, 672 or 744, so the app must show the warning `[C]`.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v29",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 30,
+   "part_count": 40,
+   "confidence_tags": [
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 29\n29. **Debt on a crop.** 1,000 kg rain-fed, the owner owes 400 kg. `maliki` and `shafii`: no deduction, **100 kg**. `hanafi` and `hanbali`: `needs_scholar`. If a scholar confirms the deduction: 600 kg < 612 kg, so **0** `[C]`.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v30",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 31,
+   "part_count": 40,
+   "confidence_tags": [
+    "A"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 30\n30. **Honey.** 100 kg collected. `hanbali`: 100 >= 75.2 kg, so 100 x 10% = **10 kg**. 60 kg: **0**. `hanafi`: 60 x 10% = **6 kg** (any amount). `maliki` and `shafii`: **0** on the honey itself; if it is sold for 5,000 and the cash reaches nisab, 2.5% after a lunar year `[A]`.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v31",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 32,
+   "part_count": 40,
+   "confidence_tags": [
+    "B",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 31\n31. **Buried treasure.** Pre-Islamic treasure worth 200,000: one fifth = **40,000** is paid and spent like booty; the other 160,000 stays with the finder if the find was in deserted land or his own property, and goes to the landowner if it was in someone else's land and he claims it; tenant or worker finders: `needs_scholar` `[B]`/`[C]`. A find with Islamic signs: **0**, announce it for a year.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v32",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 33,
+   "part_count": 40,
+   "confidence_tags": [
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 32\n32. **Ambergris.** Found and sold for 100,000, N = 20,000. Majority: no zakat or fifth on the item; the cash is zakated when a lunar year passes: 100,000 x 2.5% = **2,500** (if it stays and nothing else changes). With `sea_products_fifth = true`: 100,000 x 20% = **20,000** `[C]`.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v33",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 34,
+   "part_count": 40,
+   "confidence_tags": [
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 33\n33. **Pledge.** Promised 10,000 to a mosque fund and has not paid: not a debt, so the zakat base is unchanged `[C]` (inference, 15.1).",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v34",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 35,
+   "part_count": 40,
+   "confidence_tags": [
+    "B"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 34\n34. **Charity without zakat intention.** 5,000 given as charity with no zakat intention, zakat due 1,500: the 5,000 does not count as zakat; **1,500** is still due `[B]` (IslamWeb 85964).",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v35",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 36,
+   "part_count": 40,
+   "confidence_tags": [
+    "A"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 35\n35. **Camels.** 25 camels grazing all year: **1 `bint makhad`** `[A]`. 24: **4 sheep**. 130: 1 `hiqqah` + 2 `bint labun` (50 + 40 + 40). 200: 4 `hiqqah` or 5 `bint labun`.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v36",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 37,
+   "part_count": 40,
+   "confidence_tags": [
+    "A"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 36\n36. **Cattle.** 35 cattle: **1 `tabi'`**. 29: **0**. 100 cattle: **2 `tabi'` + 1 `musinna`** `[A]`.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v37",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 38,
+   "part_count": 40,
+   "confidence_tags": [
+    "A"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 37\n37. **Sheep.** 39: **0**. 40: **1**. 121: **2**. 400: **4**. 450: **4** `[A]`.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v38",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 39,
+   "part_count": 40,
+   "confidence_tags": [
+    "B"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 38\n38. **Mixed watering.** 1,000 kg, half the season rain and half machine: 1,000 x 7.5% = **75 kg** `[B]`.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-9.v39",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "9",
+   "parent_section": "9",
+   "section_title": "Test vectors (arithmetic verified)",
+   "part": 40,
+   "part_count": 40,
+   "confidence_tags": [
+    "B",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Test vector 39\n39. **Rikaz.** 20 g of ancient gold found in the desert: `hanafi`, `maliki`, `hanbali`: a fifth = **4 g**; `shafii`: **0** (below 85 g) `[B]`.\n\nAny case whose input is `[C]` returns `status = needs_scholar` and no number.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-10#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "10",
+   "parent_section": "10",
+   "section_title": "Unsupported or needs a scholar (details: `ZAKAT_SCHOLAR_QUESTIONS.md`)",
+   "part": 1,
+   "part_count": 2,
+   "confidence_tags": [],
+   "has_open_question": false,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 10: Unsupported or needs a scholar (details: `ZAKAT_SCHOLAR_QUESTIONS.md`) (part 1/2)\nStill open after the third research round:",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-10#2",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "10",
+   "parent_section": "10",
+   "section_title": "Unsupported or needs a scholar (details: `ZAKAT_SCHOLAR_QUESTIONS.md`)",
+   "part": 2,
+   "part_count": 2,
+   "confidence_tags": [
+    "B",
+    "C"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 10: Unsupported or needs a scholar (details: `ZAKAT_SCHOLAR_QUESTIONS.md`) (part 2/2)\n- Nisab basis for paper money for the four madhhab profiles (the Saudi-lineage councils support `lowest`); the gold nisab in grams, 85 vs 92.\n- Definition of \"basic needs\" for Hanafi and its effect on savings (disputed inside the school).\n- Deferred debt (mortgage, instalments): whether any part beyond the next 12 months is deducted. The Palestinian council's ruling on it was not found.\n- Hanafi medium debt: threshold (100 vs 200 dirhams) and whether pre-collection time counts.\n- Hanafi denied-with-proof debt: treated as acknowledged or not.\n- Hanbali insolvent debtor: past years at collection, or none and a new hawl.\n- Hanbali combining gold with silver (minority no-combine view) and the zakat amount per genus for Maliki.\n- Shafi'i trade goods when the nisab dips and recovers (two sources disagree).\n- Lost, usurped, buried and confiscated money: no clean Hanafi or Hanbali row.\n- The boundary of \"excessive\" jewelry. Hanbali profile default: school text (exempt) or Saudi-lineage (due).\n- Whether interest enters the base (Egypt on-air view).\n- Cryptocurrency: no consensus.\n- Shares in joint accounts and deferred dowry.\n- Whether the reducing balance applies when several past years of a debt are zakated at once.\n- How to convert Hijri dates (Umm al-Qura or moon sighting) and its effect on the due day.\n- Zakat on a solar year: the matching rate 2.5% x 365.25 / 354.37 is about 2.577%. My arithmetic, not a fatwa.\n- No Palestinian authority profile: only decisions 147/2 and 207/2 are known, both through a thesis. Chapter 4 of the Al-Quds thesis (dspace.alquds.edu/handle/20.500.12213/10566) has the deferred-debt topic and needs a human to read it.\n- AAOIFI Standard 35 text: paywalled, not read.\n- Recipients (v3): who a wife may pay (husband), the Banu al-Muttalib ruling, whether the dead person's debt may be paid from zakat (Hanafi no, Maliki yes), and whether zakat may be paid by waiving a debt owed to the zakat payer: `[B]`/`[C]` as listed in section 12.\n- Fitr (v3): the price per sa' for Palestine (no official announcement found); the gram value of a sa' for Maliki, Shafi'i and Hanbali (only the Saudi ~3 kg and the Hanafi Egypt figures were found).\n- E-wallets, and how to split an undefined joint account between spouses.\n- Livestock (v5): tables are sourced from ZATCA through a summarizing tool and must be checked against the PDF; joint ownership of a herd; a grazing herd that is also held for trade.\n- Crops (v5): the kg value of 5 `wasq` (612, 645, 653, 672 or 744); the debt rule for Hanafi and Hanbali (IslamWeb 135828 against Dar al-Ifta Egypt 15928); legumes; whether loan-financed farm costs are deductible.\n- Treasure and minerals (v4): who keeps the four fifths of a `rikaz`; the ownership split when the finder is a tenant or worker; zakat on privately owned oil and gas at extraction; the fifth on sea products.\n- Charity (v4): whether the poor have a right in wealth beyond zakat (15.1).",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-12#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "12",
+   "parent_section": "12",
+   "section_title": "Paying the zakat: recipients and mechanics (v3)",
+   "part": 1,
+   "part_count": 1,
+   "confidence_tags": [],
+   "has_open_question": false,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 12: Paying the zakat: recipients and mechanics (v3)\nAll items come from search-result excerpts and fetched pages. No classical book was opened directly.",
+   "supporting_fatwa_ids": []
+  },
+  {
+   "chunk_id": "zakat-rule-12.1#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "12.1",
+   "parent_section": "12",
+   "section_title": "The eight categories `[A]`",
+   "part": 1,
+   "part_count": 2,
+   "confidence_tags": [
+    "A"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 12.1: The eight categories `[A]` (part 1/2)\nQuran 9:60: the poor (`fuqara'`), the needy (`masakin`), collectors, those whose hearts are reconciled, freeing slaves, debtors, in the way of God, the traveller. Zakat may be paid only to these `[A]` (Ibn Jibrin; Ibn Uthaymeen; al-Qahtani).",
+   "supporting_fatwa_ids": [
+    380137,
+    363487,
+    352318,
+    350986,
+    336304,
+    332464,
+    324961,
+    317776
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-12.1#2",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "12.1",
+   "parent_section": "12",
+   "section_title": "The eight categories `[A]`",
+   "part": 2,
+   "part_count": 2,
+   "confidence_tags": [
+    "B",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 12.1: The eight categories `[A]` (part 2/2)\n- Poor vs needy, definitions differ `[B]` (Alukah): Shafi'i and Hanbali: the poor is worse off. Maliki and the well-known Hanafi view: the needy is worse off. Hanafi: the poor owns something below nisab; the needy owns nothing. Majority: the needy has part but not the whole of his sufficiency.\n- Poor and needy get their sufficiency and that of their dependants `[B]` (Ibn Uthaymeen lectures on IslamWeb).\n- Debtor (`gharim`) `[B]`: two kinds, debt for reconciling others, or debt for himself in a permitted matter (Ibn Qudamah, al-Mughni 2/699, via IslamOnline). Conditions: not borrowed for a forbidden purpose or foolishness (unless he repented); cannot pay; Dar al-Ifta Egypt adds: the debt is already due, it is the kind one could be jailed for, and he did not borrow in order to take zakat. Rule of amount: his need = the debt. Zakat may be given to him or paid to the creditor directly (IslamQA 32468).\n- Ibn Uthaymeen: a debtor does not need to be handed ownership first (the same grammatical group as freeing slaves); a debt owed to the zakat payer himself cannot simply be waived and counted as zakat, \"without dispute\" as relayed from Ibn Taymiyyah `[B]` (Shamela 7679/448).\n- Paying a dead person's debts from zakat: Hanafi no; Maliki and others yes (al-Qurtubi, via IslamOnline). Ibn Uthaymeen: no (Shamela 7679/448). `[C]` which to follow.\n- Not eligible: the rich; the strong earner able to work (Ibn Uthaymeen lecture); a non-Muslim (IslamWeb lecture `[B]`); the Banu Hashim and their freed slaves. On the Banu al-Muttalib: the lecturer rules that they MAY take zakat, by the hadith \"Banu Hashim and Banu al-Muttalib are one\" `[C]` (single source; other scholars differ).",
+   "supporting_fatwa_ids": [
+    380137,
+    363487,
+    352318,
+    350986,
+    336304,
+    332464,
+    324961,
+    317776
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-12.2#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "12.2",
+   "parent_section": "12",
+   "section_title": "Relatives `[A]` for parents and children, `[B]` for the rest",
+   "part": 1,
+   "part_count": 1,
+   "confidence_tags": [
+    "A",
+    "B",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [
+    "maliki"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 12.2: Relatives `[A]` for parents and children, `[B]` for the rest\n- Parents and children: not allowed. The consensus is reported by Ibn al-Mundhir; Ibn Baz (fatwas 16544, 1022) and IslamOnline both repeat it. Grandparents and grandchildren are included in the same group (Ibn Baz 1022).\n- Reason: it would relieve the payer of an obligation to maintain them `[B]` (IslamOnline). Nawawi (al-Majmu' 6/229): if a parent or child is poor and in some situation maintenance is NOT due, the payer may give them as a stranger.\n- Wife: Ibn Baz and Ibn Jibrin: a man may not pay his wife; maintenance comes from his money `[B]`. Whether a wife may pay her husband: the excerpt I found is garbled `[C]`.\n- Siblings, uncles, aunts, maternal relatives and their children, if poor: allowed, and rewarded twice (charity and kinship) (Ibn Baz 16544, 1022) `[A]` for the ruling in the Saudi lineage. Other opinions restrict this where maintenance is obligatory or where the relative lives in the household (IslamOnline `[B]`). Maliki: allowed for everyone except parents and children (Fath al-Ali al-Malik, via IslamOnline) `[B]`.\n- Code: relationship type -> `allowed` | `not_allowed` | `depends_on_maintenance_duty` with a warning.",
+   "supporting_fatwa_ids": [
+    378466,
+    357322,
+    357274,
+    350986,
+    349054,
+    336304,
+    332464,
+    324961
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-12.3#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "12.3",
+   "parent_section": "12",
+   "section_title": "Spreading across categories `[A]`",
+   "part": 1,
+   "part_count": 1,
+   "confidence_tags": [
+    "A"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 12.3: Spreading across categories `[A]`\n- Hanafi, Maliki, Hanbali: it is valid to give everything to one category, even to one person (Dorar 2558, Dar al-Ifta Egypt 16880); an agreement of the Companions is reported there.\n- Shafi'i, original school position: all eight categories (or the seven if there is no collector) must receive, equally between categories. Later Shafi'i scholars follow the majority; Ibn Ajil already gave this as a fatwa against the school (Egypt 16880).\n- Code: `distribution_mode` in {`single_category_ok`, `all_categories_required`}; default single category. No per-person quota is needed `[A]`.\n- Better but not required: spread across the categories that exist and favour need and relatives (IslamOnline).",
+   "supporting_fatwa_ids": [
+    400762,
+    318586,
+    304123,
+    135227,
+    133556,
+    123877,
+    116610,
+    82519
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-12.4#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "12.4",
+   "parent_section": "12",
+   "section_title": "Moving zakat to another town `[B]`",
+   "part": 1,
+   "part_count": 1,
+   "confidence_tags": [],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 12.4: Moving zakat to another town `[B]`\n- Hanbali school text (Kashshaf al-Qina' 2/263): not permitted beyond the shortening-of-prayer distance, even for kin, but the payment still counts. Hanafi, Shafi'i (via al-Majmu' and Nihayat al-Muhtaj as relayed) and Hanbali: it is valid even where the move was not justified. Shafi'i: two views, and the sounder view in al-Majmu' 6/212 is that it is not valid. A justification (a poor relative, greater need) is acceptable (IslamQA 145096, IslamOnline).\n- Code: warning field `transfer_to_other_town`, no hard block.",
+   "supporting_fatwa_ids": [
+    489841,
+    186011,
+    96836,
+    86210,
+    85314,
+    6643,
+    356032,
+    318586
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-12.5#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "12.5",
+   "parent_section": "12",
+   "section_title": "Mechanics",
+   "part": 1,
+   "part_count": 1,
+   "confidence_tags": [
+    "B"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 12.5: Mechanics\n- Delegation: the payer may pay himself (better) or appoint an agent (IslamWeb lecture; ZATCA 4.1 lists delegation) `[B]`.\n- Zakat is paid at once; delay only with a valid excuse (summary in a Shamela commentary; ZATCA 4.3 lists excuses) `[B]`. Early payment up to two years is in section 7.\n- Intention (`niyyah`) at payment: required for zakat (Ibn Muflih, Hanbali); charity given without zakat intention cannot later be counted as zakat `[B]` (IslamWeb 90679, 85964; see 15.2). Keep it as a required UI field.\n- Gold and silver paid as the other metal, or cash for gold: permitted (IslamQA 504080 states this) `[B]`.",
+   "supporting_fatwa_ids": [
+    90679,
+    85964,
+    72662,
+    43511,
+    479482,
+    116121,
+    37999,
+    21220,
+    465304,
+    432253
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-13#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "13",
+   "parent_section": "13",
+   "section_title": "Zakat al-Fitr (v3)",
+   "part": 1,
+   "part_count": 1,
+   "confidence_tags": [
+    "A",
+    "B",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [
+    "hanafi",
+    "maliki",
+    "shafii",
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 13: Zakat al-Fitr (v3)\n- Ruling: obligatory in all four schools (Maliki: the well-known view; Ashhab said emphasised sunna), the Zahiris, and by reported consensus `[A]` (Dorar 2566, Saudi Haramain guide).\n- On whom: every Muslim, young or old, male or female, free or slave; the guardian pays from the child's money `[A]`. Condition: ability to pay, NOT ownership of nisab, in the majority view; the Hanafis require owning the zakat nisab surplus to basic needs `[A]` (IslamOnline).\n- The payer gives for those he must maintain `[B]` (low-quality source, almaal.org; confirm).\n- Time of obligation `[B]`: Hanafi: from dawn of the day of Eid, extended until the end of life as a broad obligation. Shafi'i: new view, sunset of the last day of Ramadan; old view, dawn of Eid (al-Majmu' 6/125). Maliki: two narrations. Paying before the Eid prayer is the sunna per the hadith.\n- Amount: one sa' of dates, barley, or the main local staple `[A]`.\n  - Hanafi (Dar al-Ifta Egypt 394): half a sa' of wheat, flour, groats or raisins = 1.625 kg; one sa' of dates or barley = 3.25 kg `[A]`.\n  - Saudi Permanent Committee: about 3 kg of rice or other staple; Ibn Baz: about 3 kg `[A]` (Dorar 2595).\n  - Maliki, Shafi'i, Hanbali exact gram figure per grain: not found `[C]`.\n  - Code: `fitr_profile` {hanafi, saudi}; setting `fitr_sa_kg` default 3.0.\n- Value instead of food: Maliki, Shafi'i, Hanbali: must give food. Hanafi: value is permitted `[B]` (Affana via IslamOnline, who prefers value). Code: `fitr_pay_by_value` allowed only in the Hanafi profile, with the price per kg entered by the user. An official yearly price for Palestine: not found `[C]`.\n- Recipients: the same as for zakat on money (al-Majmu' as relayed on Al Jazeera) `[B]`.\n- A poor person at the time of obligation who gets rich later is not required (Shafi'i, via the same page) `[B]`.",
+   "supporting_fatwa_ids": [
+    489841,
+    400762,
+    363859,
+    246103,
+    219343,
+    138687,
+    119367,
+    115616
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-15#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "15",
+   "parent_section": "15",
+   "section_title": "Voluntary charity (`sadaqah`) (v4)",
+   "part": 1,
+   "part_count": 1,
+   "confidence_tags": [
+    "B"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 15: Voluntary charity (`sadaqah`) (v4)\nThis section is information and guard rails, not a calculation. Voluntary charity has no rate and no base. Section number 15 is kept so that the numbers 12, 13 and 14 used elsewhere do not change. All items are `[B]` single-site (IslamWeb).",
+   "supporting_fatwa_ids": [
+    84354,
+    86659,
+    78881,
+    251359,
+    90679,
+    51694
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-15.1#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "15.1",
+   "parent_section": "15",
+   "section_title": "What it is, size and timing",
+   "part": 1,
+   "part_count": 1,
+   "confidence_tags": [
+    "B",
+    "C"
+   ],
+   "has_open_question": true,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 15.1: What it is, size and timing\n- `Sadaqah` without context means voluntary giving with the intention of pleasing God; zakat is the obligatory kind. The word is also used for zakat itself (Quran 9:60, 9:103), for `waqf`, and for any good deed `[B]` IslamWeb 84354.\n- It is not obligatory, and there is no minimum amount `[B]` IslamWeb 86659. It is not a substitute for zakat: the only fixed minimum is the zakat (IslamWeb 78881).\n- No maximum while the giver is alive: he may give all his wealth, but only with strong patience and contentment. The Prophet told Ka'b to keep part of it. A will (`wasiyyah`) is limited to one third unless the heirs agree `[B]` IslamWeb 78881.\n- Best times: Ramadan, the first ten days of Dhu al-Hijjah, and times of need `[B]` IslamWeb 100610.\n- Secret giving is better than public giving, unless a larger benefit comes from giving publicly. The majority read Quran 2:271 as being about voluntary charity `[B]` IslamWeb 281323.\n- A fact that follows from other sections and is not stated in these fatwas: a pledge or intention to give is not a debt (see 15.2) and so does not reduce the zakat base in 5.7 `[C]`.\n- Whether the poor have a right in the wealth of the rich beyond zakat is disputed. The majority say no (the verse 70:24-25 means zakat); others say yes, and treat feeding the hungry as a collective duty `[C]` IslamWeb 161979. Do not show this as an obligation in the app.",
+   "supporting_fatwa_ids": [
+    84354,
+    86659,
+    78881,
+    100610,
+    281323,
+    161979
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-15.2#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "15.2",
+   "parent_section": "15",
+   "section_title": "Pledges, intention and mixing with zakat",
+   "part": 1,
+   "part_count": 1,
+   "confidence_tags": [
+    "B"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [
+    "hanbali"
+   ],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 15.2: Pledges, intention and mixing with zakat\n- Intending or promising to give charity does not make it obligatory. The recipient owns it only on taking possession, so the giver may give less, give it to someone else, or not give it. It remains recommended to carry it out (Ibn Qudamah, al-Mughni: agreed that a person who starts giving a stated amount need not finish it; Kashshaf al-Qina' and Sharh al-Muntaha, Hanbali books, as quoted) `[B]` IslamWeb 251359, 333799.\n- Charity is not complete without possession: money collected for a recipient who did not accept it stays the contributors' property `[B]` IslamWeb 47767.\n- An agent who gives out only part of the charity: the giver gets the reward for the part actually received `[B]` IslamWeb 330439.\n- Zakat and voluntary charity may be paid together, but the intention for the zakat part must be set when paying. Intention is a condition for zakat (Ibn Muflih, Hanbali) `[B]` IslamWeb 90679. Charity already given without zakat intention cannot later be counted as zakat `[B]` IslamWeb 85964. This also supports the required intention field in 12.5.",
+   "supporting_fatwa_ids": [
+    251359,
+    333799,
+    47767,
+    330439,
+    90679,
+    85964
+   ]
+  },
+  {
+   "chunk_id": "zakat-rule-15.3#1",
+   "doc_type": "rule",
+   "use": "calculation",
+   "section_id": "15.3",
+   "parent_section": "15",
+   "section_title": "Who may give and receive",
+   "part": 1,
+   "part_count": 1,
+   "confidence_tags": [
+    "B"
+   ],
+   "has_open_question": false,
+   "madhhabs_mentioned": [],
+   "always_include": false,
+   "text": "Zakat rules for individuals (v3) - Section 15.3: Who may give and receive\n- Voluntary charity may go to the rich as well as the poor; only zakat is restricted to the eight categories (Fiqh Encyclopedia as quoted) `[B]` IslamWeb 51694.\n- It may go to non-Muslims on the preponderant view (Quran 76:8), and to sinners. This is different from zakat, which may not go to a non-Muslim (12.1) `[B]` IslamWeb 90749, 254824.\n- A wife may give from her own wealth without her husband's permission (she has her own financial personality) `[B]` IslamWeb 364171. From the husband's provisions she may give a small amount without his leave (Ibn Qudamah); some scholars say it is never allowed `[B]` IslamWeb 21063.\n- Money paid to a government as tax on forbidden trade (for example alcohol companies) that cannot be returned to the payer is to be spent on the poor and needy Muslims (Ibn al-Qayyim as quoted) `[B]` IslamWeb 41720. This is consistent with the treatment of interest in 5.1: it is disposed of, not counted as zakat.",
+   "supporting_fatwa_ids": [
+    51694,
+    90749,
+    254824,
+    364171,
+    21063,
+    41720
+   ]
+  }
+ ],
+ "sources_text": "Page fetched in full, but the fetch tool summarizes text (I did not see the original verbatim, so check direct quotations before attributing them to a book):\n\n- P1 Zakat, Tax and Customs Authority (ZATCA), Guide to the Fiqh Rulings of Zakat for Individuals (March 2023): https://www.zatca.gov.sa/ar/HelpCenter/guidelines/Documents/Zakat_Individual.pdf\n- P2 Dar al-Ifta Egypt 15928, deducting debt from the zakat base in the four schools: https://www.dar-alifta.org/ar/fatwa/details/15928\n- P3 Dar al-Ifta Egypt 23878, zakat on a debt owed to the payer: https://www.dar-alifta.org/ar/fatwa/details/23878\n\nSearch-result extracts only (not the full page):\n\n- P4 Dar al-Ifta Egypt 13922 (early payment): https://www.dar-alifta.org/ar/fatwa/details/13922\n- P5 Dar al-Ifta Egypt 24319 (end-of-service award): https://dar-alifta.org/ar/fatwa/details/24319\n- P6 Dorar al-Saniyya Fiqh Encyclopedia: 2106 (minors), 2111 (complete ownership and lost money), 2134 (jewelry), 2155 (combining the two currencies), 2174 (trade intention), 2417 (the guardian's intention), 2432 (early payment): https://dorar.net/feqhia/2155 and the other numbers in the same pattern.\n- P7 Shamela, al-Fiqh ala al-Madhahib al-Arba'a: 9849/538 (debt), 9849/550 (trade, Maliki), 9849/552 (acquired money).\n- P8 IslamOnline, Kuwaiti Fiqh Encyclopedia on acquired money.\n- P9 IslamQA: 75307 (minors), 221758 (jewelry), 537539 and 220039 (combining money), 527619 (early payment), 252545 and 233088 (pension), 641886 (company provisions).\n- P10 NZF, nisab in grams: https://nzf.org.uk/?p=7530 ; islamqa.org/?p=45676 (Shami: dirham 3.0618 g).\n- P11 usul.ai (al-Mughni 4/211-212 and al-Sharh al-Mumti' 6/109): https://usul.ai/t/zakat-al-athman/21\n- P12 Alukah: https://www.alukah.net/sharia/0/77711 (goods), https://www.alukah.net/sharia/0/58117 (acquired money), https://www.alukah.net/hosnihamama/8/96417 (jewelry).\n- P13 Ibn Rushd, Bidayat al-Mujtahid (Wikisource): Book of Zakat.\n- P14 al-Shafi'i, Kitab al-Umm, chapter on zakat of trade (Wikisource).\n- P15 Fiqh Academy resolutions: 21 (9/3) paper currency, 2 (2/2) rented real estate, 28 and 121 for shares (links in the company file).\n- P16 Ibn Baz, ruling on zakat on money saved for needs: https://binbaz.org.sa/fatwas/5780\n\nAdded in v3: P26 IslamQA 128613, 225587, 504080, 452920, 577073, 147855, 32468, 145096; P27 Dorar 2198, 2315, 2317, 2558, 2566, 2593, 2595; P28 Dar al-Ifta Egypt 394 (Hanafi fitr), 16880 (one category), 17278 (joint trade); P29 binbaz.org.sa fatwas 16544, 1022, 6562; P30 IslamWeb lectures 317142, 346524, 346527; P31 fiqh.islamonline pages on relatives, debtors and the eight categories; P32 Okaz 2102068 (hawl of a salary); P33 Shamela 7679/448, 832/430.\n\nAdded in v2 (search-result excerpts and fetched pages, none of them a classical book opened directly):\n\n- P17 fiqh.islamonline.net: zakat in debts (Qaradawi quoting Abu Ubayd's al-Amwal); Kuwaiti Encyclopedia summary on debts; the page on a nisab dip during the hawl; how to deduct long-term debts; IIFA 28 on shares.\n- P18 Dar al-Ifta Egypt: fatwa 5341 (page 15928, debts), 17733 (savings for a home), 20662 (basic needs), 8773 (money perished after due), 4205 (page 14139, Bitcoin).\n- P19 Dorar excerpts: 2111, 2155, 2162, 2196, 2208, 2434, 2436, 2438, 6550.\n- P20 islamweb.net library 27/1460 (Radd al-Muhtar 2/305, the three grades of debt); islamqa.org Hanafi 175573 and 46427 and 127663 (same text).\n- P21 Shamela: 9849 (al-Fiqh ala al-Madhahib al-Arba'a: pages 537, 538, 545, 552), 139/200 (Hanbali manual), 437/7119 (Maliki text), 587/190 (al-Mudawwana), 21613/959 (Radd al-Muhtar), 650/390 (modern text on lost money).\n- P22 Al-Quds University 2025 master's thesis, \"Decisions of the Palestinian Higher Council of Iftaa on zakat and hajj\" (decisions 147/2 and 207/2, appendix).\n- P23 binbaz.org.sa fatwas 1908, 5774, 5780, 7088, 8183, 10347, 18047; islamqa.info 45691, 102457, 120371, 144734, 201807, 251794, 370380, 442349, 537539.\n- P24 Al-Azhar Global Fatwa Center, zakat unpaid at death (reported by akhbarelyom, masrawy and elbalad).\n- P25 Wikisource, Bidayat al-Mujtahid (debts); usul.ai Zakat al-Athman (combining, Mughni 4/211-212).\n\nAdded in v4 (IslamWeb fatwa pages read 2026-12-04; each is a relay of classical books): P39 official, read 2026-12-05 through a summarizing tool: ZATCA eServices Manual 258 (zatca.gov.sa/ar/eServices/Documents/eServices_Manual_258.pdf) and the ZATCA individuals guide (Zakat_Individual.pdf); Dar al-Ifta Egypt 4772 (honey); Dorar encyclopedia 2373-2384 (rikaz); IslamQA 172973, 46315, 149115; Bin Baz 13995, 5740, 8129; IslamOnline fiqh (nisab weights). P35 livestock 18856, 37184, 49543, 98683, 117215, 335362, 350716; P36 crops 13152, 29066, 33111, 89186, 100153, 116610, 133556, 135828, 165375, 327868, 336532, 366511, 392635; P37 treasure, minerals, sea 5364, 7604, 89091, 109365, 338749; P38 charity 21063, 41720, 47767, 51694, 78881, 84354, 85964, 86659, 90679, 90749, 100610, 161979, 251359, 254824, 281323, 330439, 333799, 364171. URL pattern: https://islamweb.net/en/fatwa/<number>."
+}

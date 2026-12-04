@@ -1,0 +1,16 @@
+<%# The step panel for zakat-tour; the steps themselves are the data-tour-step elements on the page. %>
+<div class="hidden fixed bottom-4 right-4 z-50 w-80 lg:w-96 max-w-full" data-zakat-tour-target="panel" role="region" aria-live="polite" aria-label="<%= t("zakat.tour.label") %>">
+  <%= render DS::Card.new(class: "gap-3") do %>
+    <div class="flex items-center justify-between gap-2">
+      <p class="text-xs text-secondary" data-zakat-tour-target="counter"></p>
+      <%= render DS::Button.new(variant: "icon", size: "sm", icon: "x", type: :button, aria_label: t("zakat.tour.close"), title: t("zakat.tour.close"), data: { action: "zakat-tour#stop" }) %>
+    </div>
+    <h2 class="text-base font-medium text-primary" data-zakat-tour-target="title"></h2>
+    <p class="text-sm text-secondary" data-zakat-tour-target="body"></p>
+    <div class="flex justify-end gap-2">
+      <%= render DS::Button.new(text: t("zakat.tour.back"), variant: :secondary, type: :button, class: "hidden", data: { zakat_tour_target: "back", action: "zakat-tour#back" }) %>
+      <%= render DS::Button.new(text: t("zakat.tour.next"), type: :button, data: { zakat_tour_target: "next", action: "zakat-tour#next" }) %>
+      <%= render DS::Button.new(text: t("zakat.tour.done"), type: :button, class: "hidden", data: { zakat_tour_target: "done", action: "zakat-tour#stop" }) %>
+    </div>
+  <% end %>
+</div>

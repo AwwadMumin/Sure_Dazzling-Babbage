@@ -1,0 +1,319 @@
+---
+en:
+  breadcrumbs:
+    zakat: Zakat
+  layouts:
+    application:
+      nav:
+        zakat: Zakat
+  settings:
+    preferences:
+      show:
+        zakat_title: Zakat
+        zakat_subtitle: Track what you owe in Zakat across your accounts
+        zakat_enable: Enable Zakat management
+        zakat_enable_hint: Adds Zakat fields to stocks, vehicles, properties and other assets, and a Zakat page.
+        zakat_madhhab: Madhhab
+        zakat_madhhab_prompt: Choose a madhhab
+        zakat_recalculates: Changing these settings recalculates your Zakat history.
+        zakat_madhhab_hint: The rules of this school are applied when your Zakat is worked out.
+  trades:
+    form:
+      zakat_purpose: Stock purpose - Zakat
+      zakat_purpose_hint: Long-term stocks count only the income they earn. Trading stocks count their full value.
+  zakat:
+    tour:
+      label: "Zakat page tour"
+      start: "Show me around"
+      close: "Close the tour"
+      back: "Back"
+      next: "Next"
+      done: "Done"
+      counter: "Step %{current} of %{total}"
+      welcome:
+        title: "Welcome to your Zakat page"
+        body: "This page keeps track of your Zakat. The Overview tab shows where you stand now, and the Logs tab keeps every payment you have marked as paid. Let's go through each part."
+      days:
+        title: "Days left"
+        body: "The Hawl is the year your wealth must stay at or above the nisab before Zakat is due. The ring shows how much of the year has passed, with the days left, and the dates it started and ends. Your school decides what happens if you dip below the nisab, and whether each amount you receive has its own year."
+      amount:
+        title: "Zakat to pay"
+        body: "The Zakat on your money now, with any animals or crops owed in kind. Mark as paid records it in the Logs tab and leaves that money out of the next calculation until its year would have ended. How early you may pay depends on your school."
+      settings:
+        title: "Nisab and year settings"
+        body: "Choose what the nisab is measured by, set your own metal prices, pick the Hijri or Gregorian year, and decide how debts, interest and cryptocurrency are handled. Changes save as soon as you make them."
+      nisab:
+        title: "Nisab"
+        body: "The ring shows your net wealth as a share of the nisab, the least wealth on which Zakat is due. Full green means you have reached it."
+      trend:
+        title: "Wealth over the year"
+        body: "Your net wealth through the last year against the nisab. While the green line stays above the orange one, your wealth is above the nisab."
+      mix:
+        title: "What counts"
+        body: "What your counted wealth is made of. Hover a slice to see its amount and share."
+      wealth:
+        title: "Zakatable wealth"
+        body: "How your wealth becomes the figure Zakat is worked out on: what you own, less your debts as your school allows, less money you already paid Zakat on."
+      due:
+        title: "Payment due"
+        body: "The Zakat owed, split into money, animals and crops. Animals and crops come from the other assets you added."
+    dashboard:
+      title: Zakat to pay
+      expected_title: Expected Zakat
+      due_now: Due now
+      due_on: Due by %{date}
+    pay:
+      paid: Zakat marked as paid.
+      nothing_due: There is no Zakat to pay yet.
+    update:
+      invalid_price: "The price was not saved. Enter a positive number, using a dot for decimals."
+    madhhabs:
+      hanafi: Hanafi
+      maliki: Maliki
+      shafii: Shafi'i
+      hanbali: Hanbali
+    nisab_bases:
+      lowest: The lower of the gold and silver nisab
+      gold: Gold
+      silver: Silver
+    gold_nisab_options:
+      g85: 85 g of 24k gold (most scholars)
+      g92: 92 g of 24k gold (Ibn Baz)
+    debt_modes:
+      due_within_hawl_only: Only what falls due within the year
+      all: All debts, in full
+      none: No debts
+    interest_options:
+      leave_out: Leave it out and give it away
+      include: Count it with my wealth
+    crypto_options:
+      needs_scholar: Leave it out until a scholar rules
+      include_at_market_value: Count it at market value
+    notices:
+      crypto: Scholars have not settled it, so it is not counted
+      receivable: Scholars differ on this, so it is not counted
+      interest: Forbidden money, not counted; give it away
+      worn_jewelry: Worn jewelry is not zakatable in your school
+      below_nisab: Does not reach the nisab under your school's way of combining
+    receivable_modes:
+      at_collection: "Zakat when collected, for %{years} year(s)"
+      none: No Zakat until collected, then a new year starts
+      needs_scholar: Scholars differ on this, so it is not counted
+    metal_names:
+      gold: Gold
+      silver: Silver
+    insights:
+      net_wealth: Net wealth
+      nisab: Nisab
+      paid_total: Paid in total
+      nothing_yet: Nothing counted yet.
+    metals:
+      gold: gold
+      silver: silver
+    stock_purposes:
+      long_term: Long-term investment
+      trading: Buy and sell for profit
+    purposes:
+      personal: Personal use
+      rental: Rented out
+      for_sale: For sale
+    purpose_label: Purpose - Zakat
+    investment_purpose_label: Stock purpose - Zakat
+    investment_purpose_hint: Applies to the balance you enter and to any holding without its own purpose. Long-term counts only the income earned; trading counts the full value.
+    rental_income_label: Rental income
+    rental_income_hint: Income received from renting it out. Only this income counts, not the value.
+    category_label: Zakat type
+    category_none: Not a Zakat asset
+    metal_value_hint: With a weight, gold and silver are priced at today's metal price. With no weight, the balance is taken as the market value. Worn jewellery is always counted at its balance.
+    categories:
+      camels: Camels
+      sheep: Sheep and goats
+      cows: Cows
+      gold: Gold savings (bars, coins)
+      silver: Silver savings
+      jewellery: Worn gold or silver jewellery
+      money_owed: Money people owe you
+      crops: Crops
+    metal_weight_label: Weight (grams)
+    metal_weight_hint: The weight of the item, not of the pure metal.
+    karat_label: Karat
+    metal_use_label: How it is used
+    metal_uses:
+      savings: Savings (bars, coins)
+      worn_jewelry: Jewelry worn
+      trade: Held for trade
+      rented: Rented out
+    debtor_status_label: The debtor
+    debtor_statuses:
+      solvent_acknowledged: Able to pay and admits the debt
+      insolvent_acknowledged: Admits the debt but cannot pay
+      delaying: Able to pay but delaying
+      denied_with_proof: Denies the debt, and you can prove it
+      denied_no_proof: Denies the debt, and you cannot prove it
+    debt_origin_label: How the debt arose
+    debt_origins:
+      loan: A loan
+      trade_sale: Price of goods sold in trade
+      non_trade_sale: Price of goods not sold in trade
+      dowry_khul_diya: Dowry or similar
+      gift_or_inheritance: A gift or inheritance not yet received
+    yes_option: "Yes"
+    no_option: "No"
+    debt_deferred_label: Not due yet
+    debt_since_label: Owed since
+    animals_count_label: Number of animals
+    animals_count_hint: Zakat applies from 5 camels, 30 cows or 40 sheep and goats.
+    crop_kg_label: Harvest (kg)
+    crop_kg_hint: Zakat applies from 650 kg.
+    irrigation_label: How the crop was watered
+    irrigations:
+      rain: Rain water only (10%)
+      mixed: Half rain, half paid water (7.5%)
+      paid: Fully paid water (5%)
+    irrigation_options:
+      rain: Rain water only (10%)
+      mixed: Half rain, half paid water (7.5%)
+      paid: Fully paid water (5%)
+    animals:
+      sheep:
+        one: "%{count} sheep or goat"
+        other: "%{count} sheep or goats"
+      bint_makhad:
+        one: "%{count} bint makhad (1-year-old she-camel)"
+        other: "%{count} bint makhad (1-year-old she-camels)"
+      bint_labun:
+        one: "%{count} bint labun (2-year-old she-camel)"
+        other: "%{count} bint labun (2-year-old she-camels)"
+      hiqqa:
+        one: "%{count} hiqqa (3-year-old she-camel)"
+        other: "%{count} hiqqa (3-year-old she-camels)"
+      jadha:
+        one: "%{count} jadha (4-year-old she-camel)"
+        other: "%{count} jadha (4-year-old she-camels)"
+      tabi:
+        one: "%{count} tabi (1-year-old calf)"
+        other: "%{count} tabi (1-year-old calves)"
+      musinna:
+        one: "%{count} musinna (2-year-old cow)"
+        other: "%{count} musinna (2-year-old cows)"
+    calendars:
+      hijri: Hijri, twelve lunar months (%{rate})
+      gregorian: Gregorian, 365 days, not a ruling (%{rate})
+    calendars_short:
+      hijri: Hijri
+      gregorian: Gregorian
+    logs:
+      paid_so_far: Paid so far
+      payments_count:
+        one: "%{count} payment"
+        other: "%{count} payments"
+      paid_on_title: What it was paid on
+      details: Details
+      lot: "Received %{started}, year ends %{ends}"
+      empty_title: No payments yet
+      empty_hint: Zakat you mark as paid is kept here with everything that contributed to it.
+      paid_on: Paid on %{date}
+      year: "Year %{started} to %{ends} (%{calendar}), %{madhhab} rules"
+      no_madhhab: no madhhab
+      paid_flag: Paid
+      contributors: What contributed
+      excluded: Left out, already paid on %{date}
+      amount_paid: Zakat paid (%{rate})
+    wealth:
+      cash: Cash in accounts
+      trading_stocks: Trading stocks (full value)
+      for_sale: Vehicles and property for sale (full value)
+      rental_income: Rental income
+      money_owed: Money people owe you
+      gold_silver: Gold and silver
+      crypto: Cryptocurrency
+      interest: Interest earned
+    show:
+      years_removed:
+        one: "Your records or settings changed and Zakat was recalculated. The year ending %{dates} is no longer due as before."
+        other: "Your records or settings changed and Zakat was recalculated. The years ending %{dates} are no longer due as before."
+      title: Zakat
+      ask_assistant: Ask the assistant
+      ask_assistant_prompt: Explain my Zakat. Do I owe it now, how much, when does my year end, and is anything left out of the count?
+      days_unit:
+        one: day left
+        other: days left
+      nisab_progress: Net wealth as a share of the nisab
+      of_nisab: "of %{amount} nisab"
+      animals_due:
+        one: "%{count} animal"
+        other: "%{count} animals"
+      crop_kg: "%{kg} kg"
+      trend_title: Wealth over the year
+      mix_title: What counts
+      mix_total: Total
+      steps:
+        total_wealth: Wealth
+        debts: Debts taken off
+        already_paid: Already paid on
+        net_wealth: Net wealth
+      prices_title: Metal prices
+      in_use: Sets the nisab
+      per_gram: "%{price} / g"
+      nisab_for: "Nisab (%{grams} g)"
+      settings_title: Settings
+      group_nisab: Nisab
+      group_year: Year
+      group_rules: Rules
+      recalculates_note: Changing these settings recalculates your Zakat history.
+      live_price: Live price
+      tabs:
+        overview: Overview
+        logs: Logs
+      days_title: Days left
+      status_due: Due now
+      status_running: Year running
+      status_not_started: Not started
+      zakat_is_due: Zakat is due
+      year_ended: The year ended on %{date}.
+      year_progress: Progress through the year
+      started: Nisab reached on
+      ends: Year ends on
+      no_timer: No timer yet
+      timer_starts_at_nisab: The timer starts the day your wealth reaches the nisab.
+      receipts_title: Money received, each with its own year
+      received: Received on
+      receipts_more: and %{count} more, soonest first
+      amount_title: Zakat to pay
+      expected: "Not due yet: %{amount} if nothing changes until the year ends."
+      pay: Mark as paid
+      pay_confirm_title: Mark Zakat as paid?
+      pay_confirm_body: "%{amount} will be recorded as paid. The money it was paid on stays out of the next calculation until %{date}."
+      pay_confirm_due: "%{amount} will be recorded as paid for the completed years."
+      year_ending: "Year ending %{date}"
+      interest_matched: Transactions taken to be interest
+      interest_more: "and %{count} more"
+      pay_too_early: "Your school does not allow paying earlier than %{days} days before the year ends."
+      calendar: Year calendar
+      subtitle: Worked out with %{madhhab} rules.
+      subtitle_no_madhhab: Worked out from your accounts.
+      choose_madhhab: Choose your madhhab in Settings > Preferences so its rules are applied.
+      nisab_title: Nisab
+      nisab_basis: Measure nisab by
+      gold_nisab_grams: Gold nisab weight
+      debt_mode: Debts to take off
+      include_interest: Interest in your accounts
+      crypto_status: Cryptocurrency
+      price_override: "Your own %{metal} price per gram (%{currency})"
+      live_price_note: Follows the live market price, refreshed every minute. Last updated %{time}.
+      price_is_override: Using the price you entered instead of the live price.
+      price_unavailable: The live price could not be fetched. Enter a price per gram above.
+      wealth_title: Zakatable wealth
+      missing_rate: "No exchange rate for %{currencies}. Those amounts are missing from the figures below."
+      nisab_reached: Nisab reached
+      nisab_not_reached: Below nisab
+      item: Item
+      amount: Amount
+      left_out_title: Left out of the total
+      needs_scholar_note: Some items are left out because the sources disagree. Ask a scholar before relying on the total.
+      due_title: Payment due
+      money_due: Money (%{rate})
+      herd_label: "%{name}: %{count} %{category}"
+      harvest_label: "%{name}: %{kg} kg, %{irrigation}"
+      nothing_due: Nothing due
+      kilos: "%{kg} kg of the crop"

@@ -35,6 +35,13 @@ module Assistant
     Function::RecordBillPayment
   ].freeze
 
+  # Zakat tools: read-only, listed only for users who turned Zakat on.
+  ZAKAT_FUNCTION_CLASSES = [
+    Function::GetZakatSummary,
+    Function::SearchZakatRules,
+    Function::SearchZakatWeb
+  ].freeze
+
   # Guests may view family configuration (tags, categories, rules) but not
   # change it, so these tools are left out of a guest's registry (chat and MCP
   # alike). PreviewRule writes nothing, but it issues the token ApplyRule needs,
@@ -109,6 +116,7 @@ module Assistant
       ]
 
       classes += PREVIEW_FUNCTION_CLASSES if user&.preview_features_enabled?
+      classes += ZAKAT_FUNCTION_CLASSES if user&.zakat_enabled?
       classes -= FAMILY_CONFIG_FUNCTION_CLASSES if user&.guest?
       classes.select { |fn_class| ai_feature_available?(fn_class, user) }
     end

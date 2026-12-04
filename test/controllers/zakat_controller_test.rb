@@ -1,0 +1,160 @@
+require "test_helper"
+
+class ZakatControllerTest < ActionDispatch::IntegrationTest
+  setup do
+    sign_in @user = users(:family_admin)
+    @family = @user.family
+    @family.accounts.destroy_all
+    @user.zakat_cycles.destroy_all
+    @user.update_zakat_preferences(enabled: true, madhhab: "shafii", nisab_basis: "silver", silver_price_override: "1")
+  end
+
+  test "redirects to preferences when Zakat is off" do
+    @user.update_zakat_preferences(enabled: false)
+    get zakat_path
+    assert_redirected_to settings_preferences_path
+  end
+
+  test "no year starts below the nisab" do
+    get zakat_path
+    assert_response :success
+    assert_empty @user.zakat_cycles
+  end
+
+  test "reaching the nisab starts a year" do
+    cash(10_000)
+    get zakat_path
+    assert_response :success
+    assert_equal %w[active], @user.zakat_cycles.pluck(:status)
+  end
+
+  test "paying closes the year and records the amount" do
+    cash(10_000)
+    get zakat_path
+    post pay_zakat_path
+    assert_redirected_to zakat_path(tab: "logs")
+    paid = @user.zakat_cycles.paid.sole
+    assert_equal 10_000, paid.paid_net
+    assert_equal 250, paid.paid_amount
+  end
+
+  test "there is nothing to pay below the nisab" do
+    post pay_zakat_path
+    assert_redirected_to zakat_path
+    assert_empty @user.zakat_cycles
+  end
+
+  test "saves the nisab basis and calendar" do
+    patch zakat_path, params: { zakat: { nisab_basis: "gold", calendar: "gregorian" } }
+    assert_redirected_to zakat_path
+    assert_equal "gold", @user.reload.zakat_nisab_basis
+    assert_equal "gregorian", @user.zakat_calendar
+  end
+
+  test "warns when a currency has no exchange rate" do
+    @family.accounts.create!(name: "Abroad", balance: 500, currency: "KWD", accountable: Depository.new, owner: @user)
+    get zakat_path
+    assert_response :success
+    assert_match "No exchange rate for KWD", response.body
+  end
+
+  test "cannot mark as paid when nothing is owed" do
+    @user.update_zakat_preferences(madhhab: "hanafi")
+    account = cash(10_000)
+    get zakat_path
+    account.update!(balance: 100)
+
+    get zakat_path
+    assert_select "form[action=?]", pay_zakat_path, count: 0
+
+    post pay_zakat_path
+    assert_redirected_to zakat_path
+    assert_empty @user.zakat_cycles.paid
+  end
+
+  test "rejects a price that is not a plain positive number" do
+    [ "1,5", "abc", "-3", "0" ].each do |value|
+      patch zakat_path, params: { zakat: { silver_price_override: value } }
+      assert_equal "The price was not saved. Enter a positive number, using a dot for decimals.", flash[:alert], value
+      assert_equal 1, @user.reload.zakat_metal_price_override("silver"), value
+    end
+  end
+
+  test "an empty price goes back to the live price" do
+    patch zakat_path, params: { zakat: { silver_price_override: "" } }
+    assert_nil @user.reload.zakat_metal_price_override("silver")
+  end
+
+  test "ignores a malformed request" do
+    patch zakat_path, params: { zakat: "x" }
+    assert_redirected_to zakat_path
+  end
+
+  test "a second click does not pay the same money again" do
+    cash(10_000)
+    %w[hanafi shafii].each do |madhhab|
+      @user.update_zakat_preferences(madhhab: madhhab)
+      @user.zakat_cycles.destroy_all
+      @user.zakat_cycles.create!(started_on: Date.current - 354, ends_on: Date.current, calendar: "hijri",
+                                 status: "due", matured_on: Date.current, matured_net: 10_000)
+
+      post pay_zakat_path
+      post pay_zakat_path
+
+      assert_equal "There is no Zakat to pay yet.", flash[:alert], madhhab
+      assert_equal 1, @user.zakat_cycles.paid.count, madhhab
+
+      get zakat_path
+      assert_select "form[action=?]", pay_zakat_path, { count: 0 }, madhhab
+    end
+  end
+
+  test "a year keeps the rate of the calendar it began on" do
+    cash(10_000)
+    @user.zakat_cycles.create!(started_on: Date.current - 354, ends_on: Date.current, calendar: "hijri",
+                               status: "due", matured_on: Date.current, matured_net: 10_000)
+    @user.update_zakat_preferences(calendar: "gregorian")
+    post pay_zakat_path
+    assert_equal 250, @user.zakat_cycles.paid.sole.paid_amount
+  end
+
+  test "a metal price too large to be real is rejected" do
+    @user.update_zakat_preferences(enabled: true)
+    patch zakat_path, params: { zakat: { gold_price_override: "1" + "0" * 40 } }
+
+    assert_redirected_to zakat_path
+    assert flash[:alert].present?
+    assert_nil @user.reload.zakat_metal_price_override("gold")
+  end
+
+  test "says so once when a recalculation removes a year that was due" do
+    account = cash(10_000)
+    (0..400).each do |i|
+      account.balances.create!(date: Date.current - i, balance: 10_000, cash_balance: 10_000, currency: account.currency,
+                               start_cash_balance: 10_000, start_non_cash_balance: 0)
+    end
+    @user.update_zakat_tracking(evaluated_on: Date.current - 380, tracked_from: Date.current - 380, fingerprint: nil)
+    get zakat_path
+    year = @user.zakat_cycles.where(status: "due").sole
+    assert_nil flash[:alert]
+
+    account.balances.update_all(balance: 0, cash_balance: 0)
+    account.update!(balance: 0, cash_balance: 0)
+
+    get zakat_path, headers: { "Turbo-Frame" => "zakat_figures" }
+    assert_nil flash[:alert], "kept for a full page"
+
+    get zakat_path
+    assert_includes flash[:alert], "no longer due"
+    assert_includes flash[:alert], ApplicationController.helpers.format_date(year.ends_on, :default, format_code: @family.date_format)
+    assert_empty @user.zakat_cycles.where(status: "due")
+
+    get zakat_path
+    assert_nil flash[:alert]
+  end
+
+  private
+    def cash(amount)
+      @family.accounts.create!(name: "Cash", balance: amount, currency: @family.currency, accountable: Depository.new, owner: @user)
+    end
+end

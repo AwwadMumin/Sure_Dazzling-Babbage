@@ -506,6 +506,11 @@ Rails.application.routes.draw do
     patch :update_preferences
   end
 
+  # Zakat management, available once switched on in Settings > Preferences.
+  resource :zakat, only: %i[show update], controller: "zakat" do
+    post :pay
+  end
+
   resources :budgets, only: %i[index show edit update], param: :month_year do
     post :copy_previous, on: :member
     get :picker, on: :collection
@@ -742,6 +747,7 @@ Rails.application.routes.draw do
       post :sync
       get :logo_options
       get :sparkline
+      get :activity_filters
       patch :toggle_active
       patch :toggle_exclude_from_reports
       patch :reconcile_all

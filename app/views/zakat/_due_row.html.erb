@@ -1,0 +1,8 @@
+<%# locals: (icon:, label:, value:) %>
+<div class="flex items-start gap-3">
+  <%= render DS::FilledIcon.new(variant: :container, icon: icon, size: "sm") %>
+  <div class="min-w-0">
+    <p class="text-xs text-secondary"><%= label %></p>
+    <p class="text-sm font-medium text-primary privacy-sensitive"><%= value %></p>
+  </div>
+</div>

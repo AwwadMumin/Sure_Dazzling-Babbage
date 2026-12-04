@@ -1,0 +1,48 @@
+require "test_helper"
+
+class Zakat::OtherAssetFieldsTest < ActiveSupport::TestCase
+  test "rejects negative and fractional herds and negative harvests" do
+    assert_not asset("camels", -5).valid?
+    assert_not asset("sheep", 39.9).valid?
+    assert_not asset("crops", -10, "rain").valid?
+  end
+
+  test "crops need a known irrigation method" do
+    assert_not asset("crops", 1000).valid?
+    assert asset("crops", 1000.5, "mixed").valid?
+  end
+
+  test "accepts whole herds and assets with no Zakat type" do
+    assert asset("cows", 30).valid?
+    assert OtherAsset.new.valid?
+  end
+
+  test "an invalid herd stops the account from saving" do
+    user = users(:family_admin)
+    account = user.family.accounts.new(name: "Herd", balance: 0, currency: "USD", owner: user, accountable: asset("camels", -5))
+    assert_not account.save
+  end
+
+  test "an unknown Zakat category is rejected" do
+    assert_not OtherAsset.new(zakat_category: "banana").valid?
+    assert OtherAsset.new(zakat_category: "gold").valid?
+    assert OtherAsset.new(zakat_category: "").valid?
+  end
+
+  test "a negative rental income is rejected" do
+    [ Vehicle, Property ].each do |type|
+      record = type.new(zakat_purpose: "rental", zakat_rental_income: -1)
+      assert_not record.valid?, type.name
+      assert record.errors[:zakat_rental_income].any?, type.name
+
+      record.zakat_rental_income = 0
+      record.valid?
+      assert_empty record.errors[:zakat_rental_income], type.name
+    end
+  end
+
+  private
+    def asset(category, quantity, irrigation = nil)
+      OtherAsset.new(zakat_category: category, zakat_quantity: quantity, zakat_irrigation: irrigation)
+    end
+end

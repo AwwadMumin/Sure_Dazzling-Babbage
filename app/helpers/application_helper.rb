@@ -176,6 +176,33 @@ module ApplicationHelper
     )
   end
 
+  # Only shown to users who switched Zakat on in Settings > Preferences.
+  def zakat_nav_item
+    return nil unless Current.user&.zakat_enabled?
+
+    {
+      name: t("layouts.application.nav.zakat"),
+      path: zakat_path,
+      icon: "scale",
+      icon_custom: false,
+      active: page_active?(zakat_path),
+      desktop_only: true
+    }
+  end
+
+  # The Zakat owed now, or else what the year ending first would come to, as
+  # [Money, cycle]; nil when there is neither or Zakat is off. Shown with the totals on the dashboard.
+  def zakat_due_summary
+    return nil unless Current.user&.zakat_enabled?
+
+    tracker = Zakat::Tracker.new(Current.user)
+    cycle = tracker.open_cycle
+    amount = cycle && (cycle.due? ? tracker.due_amount : tracker.expected_on(cycle))
+    return nil unless amount&.positive?
+
+    [ Money.new(amount, tracker.calculator.currency), cycle ]
+  end
+
   # Wrapper around I18n.l to support custom date formats
   def format_date(object, format = :default, options = {})
     date = object.to_date

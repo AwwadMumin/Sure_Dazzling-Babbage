@@ -19,6 +19,33 @@ class AssistantTest < ActiveSupport::TestCase
     assert_includes preview_classes, Assistant::Function::GetValuations
   end
 
+  test "Zakat tools are listed only for a user who turned Zakat on" do
+    user = users(:family_admin)
+    user.update_zakat_preferences(enabled: false)
+
+    Assistant::ZAKAT_FUNCTION_CLASSES.each { |fn_class| assert_not_includes Assistant.function_classes(user), fn_class }
+    assert_not_includes Assistant.function_classes, Assistant::Function::GetZakatSummary
+    assert_not_includes Assistant.function_classes, Assistant::Function::SearchZakatRules
+
+    user.update_zakat_preferences(enabled: true)
+
+    Assistant::ZAKAT_FUNCTION_CLASSES.each { |fn_class| assert_includes Assistant.function_classes(user), fn_class }
+  end
+
+  test "the chat instructions carry the Zakat guard only when Zakat is on" do
+    user = users(:family_admin)
+    currency = Money::Currency.new("USD")
+
+    user.update_zakat_preferences(enabled: false)
+    assert_no_match(/## Zakat/, Assistant::Builtin.send(:default_instructions, currency, "%m/%d/%Y", user: user))
+
+    user.update_zakat_preferences(enabled: true, madhhab: "hanafi")
+    text = Assistant::Builtin.send(:default_instructions, currency, "%m/%d/%Y", user: user)
+    assert_match(/## Zakat/, text)
+    assert_match(/hanafi school/, text)
+    assert_match(/not a mufti/, text)
+  end
+
   test "guest registry leaves out the tools that change categories and tags" do
     guest_classes = Assistant.function_classes(family_guest)
 
