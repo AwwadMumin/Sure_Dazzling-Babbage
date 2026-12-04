@@ -25,7 +25,15 @@
         <%= calc.rules.madhhab ? t(".subtitle", madhhab: t("zakat.madhhabs.#{calc.rules.madhhab}")) : t(".subtitle_no_madhhab") %>
       </p>
     </div>
-    <%= render DS::Button.new(variant: "icon", icon: "circle-help", type: :button, aria_label: t("zakat.tour.start"), title: t("zakat.tour.start"), data: { action: "zakat-tour#start" }) %>
+    <div class="flex items-center gap-2">
+      <% if Current.user.ai_enabled? %>
+        <%= button_to chats_path, params: { chat: { content: t(".ask_assistant_prompt") } }, class: "inline-flex items-center gap-1.5 rounded-lg border border-primary bg-container px-3 py-1.5 text-sm font-medium text-primary hover:bg-container-hover", data: { testid: "zakat-ask-assistant" } do %>
+          <%= icon "sparkles", size: "sm" %>
+          <%= t(".ask_assistant") %>
+        <% end %>
+      <% end %>
+      <%= render DS::Button.new(variant: "icon", icon: "circle-help", type: :button, aria_label: t("zakat.tour.start"), title: t("zakat.tour.start"), data: { action: "zakat-tour#start" }) %>
+    </div>
   </header>
 
   <%= render "zakat/tour" %>
@@ -289,6 +297,17 @@
                 <% left_out.each do |item| %>
                   <%= render "zakat/due_row", icon: item.reason == "crypto" ? "bitcoin" : item.reason == "interest" ? "percent" : "gem",
                       label: "#{item.name}: #{t("zakat.notices.#{item.reason}")}", value: money.(item.amount) %>
+                <% end %>
+                <% if left_out.any? { |item| item.reason == "interest" } %>
+                  <div class="space-y-1">
+                    <p class="text-xs text-secondary"><%= t(".interest_matched") %></p>
+                    <% calc.interest_entries.first(10).each do |entry| %>
+                      <%= render DS::DetailRow.new(label: "#{format_date(entry.date)}: #{entry.name}", value: money.(entry.amount, precision: 2), value_class: "privacy-sensitive") %>
+                    <% end %>
+                    <% if calc.interest_entries.size > 10 %>
+                      <p class="text-xs text-secondary"><%= t(".interest_more", count: calc.interest_entries.size - 10) %></p>
+                    <% end %>
+                  </div>
                 <% end %>
                 <% pending_owed.each do |owed| %>
                   <%= render "zakat/due_row", icon: "handshake",

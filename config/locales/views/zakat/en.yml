@@ -246,7 +246,12 @@ en:
       crypto: Cryptocurrency
       interest: Interest earned
     show:
+      years_removed:
+        one: "Your records or settings changed and Zakat was recalculated. The year ending %{dates} is no longer due as before."
+        other: "Your records or settings changed and Zakat was recalculated. The years ending %{dates} are no longer due as before."
       title: Zakat
+      ask_assistant: Ask the assistant
+      ask_assistant_prompt: Explain my Zakat. Do I owe it now, how much, when does my year end, and is anything left out of the count?
       days_unit:
         one: day left
         other: days left
@@ -299,6 +304,8 @@ en:
       pay_confirm_body: "%{amount} will be recorded as paid. The money it was paid on stays out of the next calculation until %{date}."
       pay_confirm_due: "%{amount} will be recorded as paid for the completed years."
       year_ending: "Year ending %{date}"
+      interest_matched: Transactions taken to be interest
+      interest_more: "and %{count} more"
       pay_too_early: "Your school does not allow paying earlier than %{days} days before the year ends."
       calendar: Year calendar
       subtitle: Worked out with %{madhhab} rules.

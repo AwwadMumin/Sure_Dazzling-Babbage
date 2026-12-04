@@ -5,6 +5,7 @@ class ZakatController < ApplicationController
     @calculator = Zakat::Calculator.new(Current.user)
     @tracker = Zakat::Tracker.new(Current.user, calculator: @calculator)
     @tracker.refresh!
+    warn_of_removed_years
     @insights = Zakat::Insights.new(@calculator)
     @cycles = @tracker.open_cycles
     @cycle = @tracker.open_cycle
@@ -55,10 +56,21 @@ class ZakatController < ApplicationController
   end
 
   private
+    # The background refresh of the figures replaces only its own frame, so a
+    # message sent with it would be lost: it waits for a full page.
+    def warn_of_removed_years
+      return if turbo_frame_request?
+
+      dates = Current.user.take_zakat_removed_years
+      return if dates.empty?
+
+      flash.now[:alert] = t(".years_removed", count: dates.size, dates: dates.map { |date| helpers.format_date(date) }.to_sentence)
+    end
+
     # Empty goes back to the live price. Anything else must be a plain positive
     # number: "1,5" would otherwise be saved as 1.
     def valid_price?(value)
-      value.blank? || (value.to_s.match?(/\A\s*\d+(\.\d+)?\s*\z/) && value.to_d.positive?)
+      value.blank? || (value.to_s.match?(/\A\s*\d+(\.\d+)?\s*\z/) && value.to_d.positive? && value.to_d <= Zakat::MAX_METAL_PRICE)
     end
 
     def require_zakat_enabled!

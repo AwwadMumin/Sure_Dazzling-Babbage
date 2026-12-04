@@ -211,19 +211,29 @@ class Zakat::Calculator
   end
 
   def interest_total
-    @interest_total ||= begin
+    @interest_total ||= interest_entries.sum { |e| e.amount }
+  end
+
+  InterestEntry = Data.define(:date, :name, :amount)
+
+  # The transactions of the last year taken to be interest, in the family currency.
+  def interest_entries
+    @interest_entries ||= begin
       since = Date.current - hawl_days
+      words = Zakat::INTEREST_WORDS.map { |w| "%#{w}%" }
       deposit_rows = Entry.where(account_id: of_type("Depository").map(&:id), entryable_type: "Transaction", excluded: false, date: since..Date.current)
                           .where("entries.amount < 0")
                           .joins("INNER JOIN transactions ON transactions.id = entries.entryable_id")
                           .joins("LEFT JOIN categories ON categories.id = transactions.category_id")
-                          .where("categories.name ILIKE :q OR entries.name ILIKE :q", q: "%interest%")
-                          .pluck("entries.amount", "entries.currency")
+                          .where("categories.name ILIKE ANY (ARRAY[:words]) OR entries.name ILIKE ANY (ARRAY[:words])", words: words)
+                          .pluck("entries.date", "entries.name", "entries.amount", "entries.currency", "categories.name")
+                          .select { |_, name, _, _, category| [ name, category ].any? { |text| text.to_s.match?(Zakat::INTEREST_PATTERN) } }
       trade_rows = Entry.where(account_id: of_type("Investment").map(&:id), entryable_type: "Trade", excluded: false, date: since..Date.current)
                         .joins("INNER JOIN trades ON trades.id = entries.entryable_id")
                         .where(trades: { investment_activity_label: "Interest" })
-                        .pluck("entries.amount", "entries.currency")
-      (deposit_rows + trade_rows).sum { |amount, cur| convert(amount.abs, cur) }
+                        .pluck("entries.date", "entries.name", "entries.amount", "entries.currency")
+      (deposit_rows + trade_rows).map { |date, name, amount, cur| InterestEntry.new(date: date, name: name, amount: convert(amount.abs, cur)) }
+                                 .sort_by(&:date).reverse
     end
   end
 
@@ -381,8 +391,8 @@ class Zakat::Calculator
     end
 
     # What the family owns and could sell to pay its debts, and that no Zakat
-    # is due on: the home does not count, and the Maliki school only counts
-    # what has been owned for a year.
+    # is due on: the home does not count. The Maliki school only counts what
+    # has been owned for a year, land and other spare property included.
     def debt_offset
       @debt_offset ||= begin
         sellable = offset_assets
@@ -396,13 +406,22 @@ class Zakat::Calculator
         next false unless a.classification == "asset"
 
         case a.accountable_type
-        when "Vehicle", "Property" then a.accountable.zakat_purpose != "for_sale" && !(a.accountable_type == "Property" && a.accountable.zakat_purpose != "rental")
+        when "Vehicle" then a.accountable.zakat_purpose != "for_sale"
+        when "Property" then a.accountable.zakat_purpose == "rental" || spare_property?(a)
         when "OtherAsset" then a.accountable.zakat_category.blank?
         when "Crypto" then !include_crypto?
         when "Investment" then true
         else false
         end
       end
+    end
+
+    # Personal property the Maliki school can set against a debt. Only the
+    # kinds that are clearly not the family's home; one with no kind given is
+    # taken to be the home.
+    def spare_property?(account)
+      rules.madhhab == "maliki" && account.accountable.zakat_purpose != "for_sale" &&
+        Zakat::SPARE_PROPERTY_SUBTYPES.include?(account.accountable.subtype)
     end
 
     # Investments offer only long-term stock: trading stock is already zakatable.

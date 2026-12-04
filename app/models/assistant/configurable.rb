@@ -119,8 +119,25 @@ module Assistant::Configurable
           - Today's date: #{Date.current}. For functions that require dates, use it as your reference point.
           - Date format: #{preferred_date_format}
           - Preferred currency: #{preferred_currency.iso_code} (symbol #{preferred_currency.symbol}, precision #{preferred_currency.default_precision}, format #{preferred_currency.default_format}, separator "#{preferred_currency.separator}", delimiter "#{preferred_currency.delimiter}")
-          #{accounts_context(user)}#{categories_context(user)}
+          #{accounts_context(user)}#{categories_context(user)}#{zakat_context(user)}
         PROMPT
+      end
+
+      # Only for users who turned Zakat on. The numbers come from the Zakat tools,
+      # never from the model's memory.
+      def zakat_context(user)
+        return "" unless user&.zakat_enabled?
+
+        madhhab = user.zakat_madhhab || "not chosen yet"
+        <<~ZAKAT
+
+          ## Zakat
+
+          - The user follows the #{madhhab} school. Answer Zakat questions with get_zakat_summary (their figures) and search_zakat_rules (the rulings, from the rulebook).
+          - Never state a Zakat amount, nisab or ruling from memory. If a tool has no answer, or marks it needs_scholar or confidence C, say a qualified scholar must decide.
+          - If search_zakat_rules has no answer, try search_zakat_web. Anything from it must be labelled as from the web, not the rulebook, with its sources, and the user told to verify it with a scholar or an official source before acting.
+          - You are a calculation aid, not a mufti. Never issue a fatwa or tell the user how much to pay beyond what the tools return.
+        ZAKAT
       end
 
       # One line per account, from columns already loaded. Collapses to counts

@@ -141,6 +141,7 @@ class Zakat::Tracker
       # Back far enough to see whether money paid on early has been held since.
       reach = paid.select { |c| c.ends_on > from }.map(&:paid_on)
       history = Zakat::WealthHistory.new(calculator, from: [ from, *reach ].min, to: to)
+      were_due = rebuild ? @user.zakat_cycles.where(status: "due").pluck(:started_on, :ends_on) : []
       forget_unpaid_cycles if rebuild
 
       cycles = open_cycles
@@ -158,6 +159,18 @@ class Zakat::Tracker
 
         cycles = judge(cycles, history, date, paid, nisab)
       end
+
+      note_removed_years(were_due)
+    end
+
+    # Remembers years that were due before the recalculation and are not now,
+    # so the user can be told.
+    def note_removed_years(were_due)
+      return if were_due.empty?
+
+      kept = @user.zakat_cycles.where(status: %w[due paid]).pluck(:started_on)
+      removed = were_due.reject { |started_on, _| kept.include?(started_on) }.map { |_, ends_on| ends_on }
+      @user.add_zakat_removed_years(removed) if removed.any?
     end
 
     def judge(cycles, history, date, paid, nisab)

@@ -1,6 +1,8 @@
 class Property < ApplicationRecord
   include Accountable
 
+  validates :zakat_rental_income, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true, if: :zakat_rental_income_changed?
+
   SUBTYPES = {
     "single_family_home" => { short: "Single Family Home", long: "Single Family Home" },
     "multi_family_home" => { short: "Multi-Family Home", long: "Multi-Family Home" },

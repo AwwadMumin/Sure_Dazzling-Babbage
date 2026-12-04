@@ -23,7 +23,7 @@ Only accounts the user **owns** are counted, not accounts shared with them. Amou
 | Worn jewellery | Counted at its balance in the Hanafi school only; otherwise listed as exempt |
 | Money owed to you | By debtor status, origin and school (below) |
 | Crypto | Listed but not counted, unless the user chooses to include it at market value |
-| Interest earned in the last year | Left out unless the user includes it. Found by the word "interest" in a transaction name or category, or the "Interest" trade label |
+| Interest earned in the last year | Left out unless the user includes it. Found by the whole words "interest", فائدة, فوائد or ربا (with or without ال) in a transaction name or category, or the "Interest" trade label. The page lists what was matched |
 | Camels, sheep, cows | Counted by head, all accounts of one kind together, owed in animals. Marked as paid per herd; a different head count is owed again |
 | Crops | Owed in kind per harvest entry: 650 kg threshold; 10% rain-fed, 7.5% mixed, 5% irrigated at a cost. Marked as paid per harvest; a changed harvest is owed again |
 | Liabilities | Deducted by school and debt setting (below) |
@@ -61,7 +61,7 @@ Only accounts the user **owns** are counted, not accounts shared with them. Amou
 - Gold value = weight × karat / 24 × price of one gram of 24k gold.
 - By parts: gold value / gold nisab value + silver value / silver nisab value + other money / nisab ≥ 1. When it holds, the net wealth is judged against the metals held plus what is still missing of one nisab, so the Zakat is due even if the total is under the nisab in use (for example the gold nisab).
 - Short-term stock: Zakat = market value × 2.5%. Long-term stock: Zakat = dividends paid to the owner × 2.5%, or nothing if the company pays Zakat. Dividends of 1,000 on a stock worth 100,000 owe 25 (once the wealth reaches the nisab).
-- Debts, default setting: a loan counts its next 12 instalments; cards and other debts count in full. Other settings: all debts, or none. Sellable assets that carry no Zakat are set against debts first (Maliki: only if owned a year).
+- Debts, default setting: a loan counts its next 12 instalments; cards and other debts count in full. Other settings: all debts, or none. Sellable assets that carry no Zakat are set against debts first (Maliki: only if owned a year; personal property counts only when marked as land, agricultural land, commercial, investment property or second home).
 
 ## Money owed to you
 
@@ -101,11 +101,10 @@ Businesses, a minor's or ward's money, joint ownership shares, collecting a Hana
 | Edits made before the first visit after an update are not detected | Covered by the background job |
 | Zakat owed for years before tracking began is not counted | Let the user enter earlier unpaid years |
 | Money paid on early that is spent and replaced on the same day is still treated as held | Follow transactions rather than daily balances |
-| Maliki: personal land is not set against debts (worked example 17) | Treat personal property as a sellable asset |
-| Interest is recognised by the English word only | Add Arabic keywords and list what matched |
+| Maliki: a property with no type is taken to be the home | Ask for the type |
+| Interest is recognised by a fixed word list; other wordings are missed, and a match cannot be overruled one by one | Let the user mark transactions |
 | Livestock and crops are incomplete: no grazing or one-year condition, one crop threshold for all schools; their payment record covers one year and does not follow the herd through the year | A separate module with its own years |
-| Negative rental income, unknown categories and very large metal prices are accepted | Validate them |
-| No warning when a recalculation removes a year that was due | Show a message |
+| A recalculation that lowers a due amount without removing the year is not announced | Show what changed |
 | The dashboard shows the years as last evaluated | Show the date, or refresh |
 | Rules not reviewed by a scholar | Scholar review of the rules and the assumptions above |
 
@@ -119,4 +118,4 @@ bin/rails tailwindcss:build
 bin/rails test test/models/zakat test/controllers/zakat_controller_test.rb test/controllers/pages_controller_test.rb
 ```
 
-`test/models/zakat/rules_vectors_test.rb` holds one test per worked example in the rules file. Skipped examples are the out-of-scope ones and example 17.
+`test/models/zakat/rules_vectors_test.rb` holds one test per worked example in the rules file. Skipped examples are the out-of-scope ones.
