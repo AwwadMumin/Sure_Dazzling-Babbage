@@ -127,7 +127,17 @@ class Zakat::RulesVectorsTest < ActiveSupport::TestCase
   end
 
   test "vector 17: Maliki offset against goods" do
-    skip "Maliki land offset, P1.4"
+    { 30_000 => 1000, 50_000 => 1500 }.each do |worth, due|
+      reset
+      prefs(madhhab: "maliki")
+      cash(60_000)
+      debt(50_000)
+      land = account(worth, Property.new(subtype: "plot", zakat_purpose: "personal"))
+      land.entries.create!(name: "Bought", date: Date.current - 400, amount: worth, currency: land.currency,
+                           entryable: Valuation.new(kind: "opening_anchor"))
+
+      assert_equal due, calculator.money_due, "land worth #{worth}"
+    end
   end
 
   test "vector 18: died without paying" do
@@ -185,6 +195,19 @@ class Zakat::RulesVectorsTest < ActiveSupport::TestCase
 
   test "vector 26: recipient check" do
     skip "out of scope"
+  end
+
+  test "the home and newly bought land are not set against a Maliki debt" do
+    prefs(madhhab: "maliki")
+    cash(60_000)
+    debt(50_000)
+    [ [ "single_family_home", 400 ], [ nil, 400 ], [ "plot", 30 ] ].each do |subtype, days|
+      owned = account(50_000, Property.new(subtype: subtype, zakat_purpose: "personal"))
+      owned.entries.create!(name: "Bought", date: Date.current - days, amount: 50_000, currency: owned.currency,
+                            entryable: Valuation.new(kind: "opening_anchor"))
+    end
+
+    assert_equal 0, calculator.money_due
   end
 
   private

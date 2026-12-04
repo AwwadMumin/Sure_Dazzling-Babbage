@@ -9,6 +9,9 @@ module Zakat
   METAL_USES = %w[savings worn_jewelry trade rented].freeze
   KARATS = [ 24, 22, 21, 18, 14 ].freeze
 
+  # Property subtypes that are not where the family lives.
+  SPARE_PROPERTY_SUBTYPES = %w[plot agri_land commercial investment_property second_home].freeze
+
   # `lowest` tests against whichever of the two thresholds is smaller.
   NISAB_BASES = %w[lowest gold silver].freeze
   MADHHABS = %w[hanafi maliki shafii hanbali].freeze

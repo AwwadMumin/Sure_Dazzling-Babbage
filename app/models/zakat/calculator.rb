@@ -338,8 +338,8 @@ class Zakat::Calculator
     end
 
     # What the family owns and could sell to pay its debts, and that no Zakat
-    # is due on: the home does not count, and the Maliki school only counts
-    # what has been owned for a year.
+    # is due on: the home does not count. The Maliki school only counts what
+    # has been owned for a year, land and other spare property included.
     def debt_offset
       @debt_offset ||= begin
         sellable = offset_assets
@@ -353,13 +353,22 @@ class Zakat::Calculator
         next false unless a.classification == "asset"
 
         case a.accountable_type
-        when "Vehicle", "Property" then a.accountable.zakat_purpose != "for_sale" && !(a.accountable_type == "Property" && a.accountable.zakat_purpose != "rental")
+        when "Vehicle" then a.accountable.zakat_purpose != "for_sale"
+        when "Property" then a.accountable.zakat_purpose == "rental" || spare_property?(a)
         when "OtherAsset" then a.accountable.zakat_category.blank?
         when "Crypto" then !include_crypto?
         when "Investment" then true
         else false
         end
       end
+    end
+
+    # Personal property the Maliki school can set against a debt. Only the
+    # kinds that are clearly not the family's home; one with no kind given is
+    # taken to be the home.
+    def spare_property?(account)
+      rules.madhhab == "maliki" && account.accountable.zakat_purpose != "for_sale" &&
+        Zakat::SPARE_PROPERTY_SUBTYPES.include?(account.accountable.subtype)
     end
 
     # Investments offer only their long-term part: trading stock is already zakatable.

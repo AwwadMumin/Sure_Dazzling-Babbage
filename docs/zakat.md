@@ -59,7 +59,7 @@ Only accounts the user **owns** are counted, not accounts shared with them. Amou
 - Money Zakat = net wealth × 2.5% (Hijri year) or × 2.577% (Gregorian year), when due.
 - Gold value = weight × karat / 24 × price of one gram of 24k gold.
 - By parts: gold value / gold nisab value + silver value / silver nisab value + other money / nisab ≥ 1.
-- Debts, default setting: a loan counts its next 12 instalments; cards and other debts count in full. Other settings: all debts, or none. Sellable assets that carry no Zakat are set against debts first (Maliki: only if owned a year).
+- Debts, default setting: a loan counts its next 12 instalments; cards and other debts count in full. Other settings: all debts, or none. Sellable assets that carry no Zakat are set against debts first (Maliki: only if owned a year; personal property counts only when marked as land, agricultural land, commercial, investment property or second home).
 
 ## Money owed to you
 
@@ -99,7 +99,7 @@ Businesses, a minor's or ward's money, joint ownership shares, collecting a Hana
 | Edits made before the first visit after an update are not detected | Covered by the background job |
 | Zakat owed for years before tracking began is not counted | Let the user enter earlier unpaid years |
 | Money paid on early that is spent and replaced on the same day is still treated as held | Follow transactions rather than daily balances |
-| Maliki: personal land is not set against debts (worked example 17) | Treat personal property as a sellable asset |
+| Maliki: a property with no type is taken to be the home | Ask for the type |
 | Interest is recognised by the English word only | Add Arabic keywords and list what matched |
 | Livestock and crops are incomplete: no grazing or one-year condition, one crop threshold for all schools, no payment record of their own | A separate module with its own years |
 | Negative rental income, unknown categories and very large metal prices are accepted | Validate them |
@@ -117,4 +117,4 @@ bin/rails tailwindcss:build
 bin/rails test test/models/zakat test/controllers/zakat_controller_test.rb test/controllers/pages_controller_test.rb
 ```
 
-`test/models/zakat/rules_vectors_test.rb` holds one test per worked example in the rules file. Skipped examples are the out-of-scope ones and example 17.
+`test/models/zakat/rules_vectors_test.rb` holds one test per worked example in the rules file. Skipped examples are the out-of-scope ones.
