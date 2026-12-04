@@ -118,11 +118,6 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     assert_equal 250, @user.zakat_cycles.paid.sole.paid_amount
   end
 
-  private
-    def cash(amount)
-      @family.accounts.create!(name: "Cash", balance: amount, currency: @family.currency, accountable: Depository.new, owner: @user)
-    end
-
   test "a metal price too large to be real is rejected" do
     @user.update_zakat_preferences(enabled: true)
     patch zakat_path, params: { zakat: { gold_price_override: "1" + "0" * 40 } }
@@ -131,4 +126,35 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     assert flash[:alert].present?
     assert_nil @user.reload.zakat_metal_price_override("gold")
   end
+
+  test "says so once when a recalculation removes a year that was due" do
+    account = cash(10_000)
+    (0..400).each do |i|
+      account.balances.create!(date: Date.current - i, balance: 10_000, cash_balance: 10_000, currency: account.currency,
+                               start_cash_balance: 10_000, start_non_cash_balance: 0)
+    end
+    @user.update_zakat_tracking(evaluated_on: Date.current - 380, tracked_from: Date.current - 380, fingerprint: nil)
+    get zakat_path
+    year = @user.zakat_cycles.where(status: "due").sole
+    assert_nil flash[:alert]
+
+    account.balances.update_all(balance: 0, cash_balance: 0)
+    account.update!(balance: 0, cash_balance: 0)
+
+    get zakat_path, headers: { "Turbo-Frame" => "zakat_figures" }
+    assert_nil flash[:alert], "kept for a full page"
+
+    get zakat_path
+    assert_includes flash[:alert], "no longer due"
+    assert_includes flash[:alert], ApplicationController.helpers.format_date(year.ends_on, :default, format_code: @family.date_format)
+    assert_empty @user.zakat_cycles.where(status: "due")
+
+    get zakat_path
+    assert_nil flash[:alert]
+  end
+
+  private
+    def cash(amount)
+      @family.accounts.create!(name: "Cash", balance: amount, currency: @family.currency, accountable: Depository.new, owner: @user)
+    end
 end

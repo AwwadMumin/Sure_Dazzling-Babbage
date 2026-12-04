@@ -844,6 +844,23 @@ class User < ApplicationRecord
     end
   end
 
+  # End dates of years a recalculation removed that the user has not been
+  # told about yet.
+  def add_zakat_removed_years(dates)
+    with_locked_preferences do |prefs|
+      prefs["zakat_removed_years"] = (Array(prefs["zakat_removed_years"]) + dates.map(&:iso8601)).uniq.sort
+    end
+  end
+
+  # Returns those dates and forgets them.
+  def take_zakat_removed_years
+    return [] if preferences&.dig("zakat_removed_years").blank?
+
+    dates = nil
+    with_locked_preferences { |prefs| dates = Array(prefs.delete("zakat_removed_years")) }
+    dates.map { |date| Date.iso8601(date) }
+  end
+
   def update_zakat_evaluated_on(date)
     with_locked_preferences { |prefs| prefs["zakat_evaluated_on"] = date.iso8601 }
   end

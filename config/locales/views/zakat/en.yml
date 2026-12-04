@@ -229,6 +229,9 @@ en:
       crypto: Cryptocurrency
       interest: Interest earned
     show:
+      years_removed:
+        one: "Your records or settings changed and Zakat was recalculated. The year ending %{dates} is no longer due as before."
+        other: "Your records or settings changed and Zakat was recalculated. The years ending %{dates} are no longer due as before."
       title: Zakat
       ask_assistant: Ask the assistant
       ask_assistant_prompt: Explain my Zakat. Do I owe it now, how much, when does my year end, and is anything left out of the count?
