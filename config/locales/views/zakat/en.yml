@@ -28,6 +28,8 @@ en:
     pay:
       paid: Zakat marked as paid.
       nothing_due: There is no Zakat to pay yet.
+    update:
+      invalid_price: "The price was not saved. Enter a positive number, using a dot for decimals."
     madhhabs:
       hanafi: Hanafi
       maliki: Maliki

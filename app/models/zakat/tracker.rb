@@ -48,12 +48,16 @@ class Zakat::Tracker
     cycle.due? ? cycle.matured_net.to_d * calculator.money_rate : calculator.money_due
   end
 
-  # Closes the open cycle as paid, recording what contributed to it.
+  # Closes the open cycle as paid, recording what contributed to it. Does
+  # nothing when no Zakat is owed on it.
   def pay!
     cycle = open_cycle
     return nil unless cycle
 
     net = cycle.due? ? cycle.matured_net.to_d : calculator.net_wealth
+    # A running year owes nothing while the wealth is below the nisab.
+    return nil unless net.positive? && (cycle.due? || net >= calculator.nisab.to_d)
+
     amount = net * calculator.money_rate
     cycle.update!(
       status: "paid", paid_on: Date.current, paid_amount: amount, paid_net: net, currency: calculator.currency,

@@ -58,6 +58,38 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     assert_match "No exchange rate for KWD", response.body
   end
 
+  test "cannot mark as paid when nothing is owed" do
+    @user.update_zakat_preferences(madhhab: "hanafi")
+    account = cash(10_000)
+    get zakat_path
+    account.update!(balance: 100)
+
+    get zakat_path
+    assert_select "form[action=?]", pay_zakat_path, count: 0
+
+    post pay_zakat_path
+    assert_redirected_to zakat_path
+    assert_empty @user.zakat_cycles.paid
+  end
+
+  test "rejects a price that is not a plain positive number" do
+    [ "1,5", "abc", "-3", "0" ].each do |value|
+      patch zakat_path, params: { zakat: { silver_price_override: value } }
+      assert_equal "The price was not saved. Enter a positive number, using a dot for decimals.", flash[:alert], value
+      assert_equal 1, @user.reload.zakat_metal_price_override("silver"), value
+    end
+  end
+
+  test "an empty price goes back to the live price" do
+    patch zakat_path, params: { zakat: { silver_price_override: "" } }
+    assert_nil @user.reload.zakat_metal_price_override("silver")
+  end
+
+  test "ignores a malformed request" do
+    patch zakat_path, params: { zakat: "x" }
+    assert_redirected_to zakat_path
+  end
+
   private
     def cash(amount)
       @family.accounts.create!(name: "Cash", balance: amount, currency: @family.currency, accountable: Depository.new, owner: @user)

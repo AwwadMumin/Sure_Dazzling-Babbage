@@ -15,9 +15,12 @@ class ZakatController < ApplicationController
   # The nisab basis (gold or silver), the year calendar, and an optional price
   # typed in for the metal.
   def update
-    permitted = params.fetch(:zakat, {}).permit(:nisab_basis, :calendar, :gold_price_override, :silver_price_override)
-    Current.user.update_zakat_preferences(permitted.to_h.symbolize_keys)
-    redirect_to zakat_path
+    submitted = params[:zakat]
+    submitted = ActionController::Parameters.new unless submitted.is_a?(ActionController::Parameters)
+    permitted = submitted.permit(:nisab_basis, :calendar, :gold_price_override, :silver_price_override).to_h.symbolize_keys
+    invalid = permitted.slice(:gold_price_override, :silver_price_override).reject { |_, value| valid_price?(value) }
+    Current.user.update_zakat_preferences(permitted.except(*invalid.keys))
+    redirect_to zakat_path, alert: (t(".invalid_price") if invalid.any?)
   end
 
   # Marks the Zakat on the open cycle as paid.
@@ -32,6 +35,12 @@ class ZakatController < ApplicationController
   end
 
   private
+    # Empty goes back to the live price. Anything else must be a plain positive
+    # number: "1,5" would otherwise be saved as 1.
+    def valid_price?(value)
+      value.blank? || (value.to_s.match?(/\A\s*\d+(\.\d+)?\s*\z/) && value.to_d.positive?)
+    end
+
     def require_zakat_enabled!
       redirect_to settings_preferences_path unless Current.user.zakat_enabled?
     end

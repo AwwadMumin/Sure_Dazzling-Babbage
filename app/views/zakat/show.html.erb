@@ -70,7 +70,7 @@
               <h2 class="text-lg font-medium text-primary"><%= t(".amount_title") %></h2>
               <p class="text-3xl font-semibold text-primary privacy-sensitive"><%= format_money(Money.new(@due_amount || 0, currency)) %></p>
               <p class="text-sm text-secondary"><%= t(".amount_hint", rate: rate_label) %></p>
-              <% if cycle %>
+              <% if cycle && @due_amount.positive? %>
                 <%= render DS::Button.new(
                       text: t(".pay"),
                       href: pay_zakat_path,
