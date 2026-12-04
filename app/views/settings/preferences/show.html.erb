@@ -337,6 +337,7 @@
           Zakat::MADHHABS.map { |madhhab| [ t("zakat.madhhabs.#{madhhab}"), madhhab ] },
           { label: t(".zakat_madhhab"), hint: t(".zakat_madhhab_hint"), selected: @user.zakat_madhhab, include_blank: t(".zakat_madhhab_prompt") },
           { data: { auto_submit_form_target: "auto" } } %>
+      <p class="text-sm text-secondary"><%= t(".zakat_recalculates") %></p>
     <% end %>
   <% end %>
 <% end %>

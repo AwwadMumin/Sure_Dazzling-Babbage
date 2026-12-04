@@ -304,6 +304,8 @@
             </div>
           <% end %>
 
+          <p class="mb-4 text-sm text-secondary"><%= t(".recalculates_note") %></p>
+
           <%= styled_form_with scope: :zakat, url: zakat_path, method: :patch, class: "grid grid-cols-1 @2xl:grid-cols-3 gap-6", data: { controller: "auto-submit-form" } do |form| %>
             <div class="space-y-4">
               <h3 class="flex items-center gap-2 text-sm font-medium text-primary"><%= icon "scale", size: "sm" %><%= t(".group_nisab") %></h3>

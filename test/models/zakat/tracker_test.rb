@@ -188,8 +188,9 @@ class Zakat::TrackerTest < ActiveSupport::TestCase
     track("hanafi", (-12..0).to_h { |o| [ o, 5000 ] })
     @calculator.accounts = [ account ]
     tracker = Zakat::Tracker.new(@user.reload, calculator: @calculator)
-    @user.update_zakat_tracking(evaluated_on: @today, tracked_from: @today - 12,
-                                fingerprint: Zakat::WealthHistory.fingerprint(@calculator, before: @today))
+    @user.update_zakat_tracking(evaluated_on: @today - 20, tracked_from: @today - 12, fingerprint: nil)
+    @user.zakat_cycles.destroy_all
+    tracker.refresh!
 
     # Nothing changed: the same years stay.
     ids = @user.zakat_cycles.ids
@@ -221,5 +222,23 @@ class Zakat::TrackerTest < ActiveSupport::TestCase
     assert_equal before, @user.zakat_cycles.order(:started_on, :status).map { |c| [ c.started_on, c.status ] }
     assert_equal 1, @user.zakat_cycles.paid.where(id: paid.id).count
     assert_equal 0, tracker.due_amount.to_d
+  end
+
+  test "changing a choice works the unpaid years out again, changing the calendar does not" do
+    wealth = (-12..0).to_h { |o| [ o, o < -5 ? 100 : 5000 ] }.merge((-12..-9).to_h { |o| [ o, 5000 ] })
+    track("hanafi", wealth)
+    @user.update_zakat_tracking(evaluated_on: @today - 20, tracked_from: @today - 12, fingerprint: nil)
+    @user.zakat_cycles.destroy_all
+    Zakat::Tracker.new(@user, calculator: @calculator).refresh!
+    assert_equal [ @today - 12 ], @user.zakat_cycles.map(&:started_on), "a dip does not break a Hanafi year"
+
+    @user.update_zakat_preferences(calendar: "gregorian")
+    ids = @user.zakat_cycles.ids
+    Zakat::Tracker.new(@user, calculator: @calculator).refresh!
+    assert_equal ids, @user.zakat_cycles.ids
+
+    @user.update_zakat_preferences(madhhab: "hanbali")
+    Zakat::Tracker.new(@user, calculator: FakeCalculator.new("hanbali")).refresh!
+    assert_equal [ @today - 5 ], @user.zakat_cycles.open.map(&:started_on), "the dip breaks it for the others"
   end
 end

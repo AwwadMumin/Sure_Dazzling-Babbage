@@ -15,6 +15,7 @@ en:
         zakat_enable_hint: Adds Zakat fields to stocks, vehicles, properties and other assets, and a Zakat page.
         zakat_madhhab: Madhhab
         zakat_madhhab_prompt: Choose a madhhab
+        zakat_recalculates: Changing these settings recalculates your Zakat history.
         zakat_madhhab_hint: The rules of this school are applied when your Zakat is worked out.
   trades:
     form:
@@ -254,6 +255,7 @@ en:
       group_nisab: Nisab
       group_year: Year
       group_rules: Rules
+      recalculates_note: Changing these settings recalculates your Zakat history.
       live_price: Live price
       tabs:
         overview: Overview

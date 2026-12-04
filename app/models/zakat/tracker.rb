@@ -41,8 +41,9 @@ class Zakat::Tracker
   end
 
   # Judges every day since the last time, from one year back the first time,
-  # and updates the cycles. When the records of days already judged have
-  # changed, every unpaid year is worked out again from the first tracked day.
+  # and updates the cycles. When the records of days already judged, or the
+  # choices they are judged by, have changed, every unpaid year is worked out
+  # again from the first tracked day.
   def refresh!
     return unless calculator.nisab
 
@@ -100,15 +101,27 @@ class Zakat::Tracker
       tracked_from = @user.zakat_tracked_from ||
         [ @user.zakat_cycles.minimum(:started_on), today - calculator.hawl_days ].compact.min
       rebuild = last.present? && @user.zakat_history_fingerprint.present? &&
-        @user.zakat_history_fingerprint != Zakat::WealthHistory.fingerprint(calculator, before: last)
+        @user.zakat_history_fingerprint != fingerprint(before: last)
 
       from = rebuild ? tracked_from : [ last || today - calculator.hawl_days, today ].min
       replay(from, today, rebuild: rebuild)
 
       @user.update_zakat_tracking(
         evaluated_on: today, tracked_from: tracked_from,
-        fingerprint: Zakat::WealthHistory.fingerprint(calculator, before: today)
+        fingerprint: fingerprint(before: today)
       )
+    end
+
+    # What the past was judged on: the choices that decide what counts, and the
+    # daily records. The calendar is left out (a running year keeps its own) and
+    # so are typed prices, which say what a metal is worth now.
+    def fingerprint(before:)
+      choices = [
+        @user.zakat_madhhab, @user.zakat_nisab_basis, @user.zakat_gold_nisab_grams,
+        @user.zakat_debt_mode, @user.zakat_include_interest?, @user.zakat_crypto_status
+      ]
+
+      "#{choices.join(",")}|#{Zakat::WealthHistory.fingerprint(calculator, before: before)}"
     end
 
     def replay(from, to, rebuild:)
