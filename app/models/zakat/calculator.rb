@@ -197,19 +197,29 @@ class Zakat::Calculator
   end
 
   def interest_total
-    @interest_total ||= begin
+    @interest_total ||= interest_entries.sum { |e| e.amount }
+  end
+
+  InterestEntry = Data.define(:date, :name, :amount)
+
+  # The transactions of the last year taken to be interest, in the family currency.
+  def interest_entries
+    @interest_entries ||= begin
       since = Date.current - hawl_days
+      words = Zakat::INTEREST_WORDS.map { |w| "%#{w}%" }
       deposit_rows = Entry.where(account_id: of_type("Depository").map(&:id), entryable_type: "Transaction", excluded: false, date: since..Date.current)
                           .where("entries.amount < 0")
                           .joins("INNER JOIN transactions ON transactions.id = entries.entryable_id")
                           .joins("LEFT JOIN categories ON categories.id = transactions.category_id")
-                          .where("categories.name ILIKE :q OR entries.name ILIKE :q", q: "%interest%")
-                          .pluck("entries.amount", "entries.currency")
+                          .where("categories.name ILIKE ANY (ARRAY[:words]) OR entries.name ILIKE ANY (ARRAY[:words])", words: words)
+                          .pluck("entries.date", "entries.name", "entries.amount", "entries.currency", "categories.name")
+                          .select { |_, name, _, _, category| [ name, category ].any? { |text| text.to_s.match?(Zakat::INTEREST_PATTERN) } }
       trade_rows = Entry.where(account_id: of_type("Investment").map(&:id), entryable_type: "Trade", excluded: false, date: since..Date.current)
                         .joins("INNER JOIN trades ON trades.id = entries.entryable_id")
                         .where(trades: { investment_activity_label: "Interest" })
-                        .pluck("entries.amount", "entries.currency")
-      (deposit_rows + trade_rows).sum { |amount, cur| convert(amount.abs, cur) }
+                        .pluck("entries.date", "entries.name", "entries.amount", "entries.currency")
+      (deposit_rows + trade_rows).map { |date, name, amount, cur| InterestEntry.new(date: date, name: name, amount: convert(amount.abs, cur)) }
+                                 .sort_by(&:date).reverse
     end
   end
 

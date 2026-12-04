@@ -23,7 +23,7 @@ Only accounts the user **owns** are counted, not accounts shared with them. Amou
 | Worn jewellery | Counted at its balance in the Hanafi school only; otherwise listed as exempt |
 | Money owed to you | By debtor status, origin and school (below) |
 | Crypto | Listed but not counted, unless the user chooses to include it at market value |
-| Interest earned in the last year | Left out unless the user includes it. Found by the word "interest" in a transaction name or category, or the "Interest" trade label |
+| Interest earned in the last year | Left out unless the user includes it. Found by the whole words "interest", فائدة, فوائد or ربا (with or without ال) in a transaction name or category, or the "Interest" trade label. The page lists what was matched |
 | Camels, sheep, cows | Counted by head, all accounts of one kind together, owed in animals |
 | Crops | Owed in kind per harvest entry: 650 kg threshold; 10% rain-fed, 7.5% mixed, 5% irrigated at a cost |
 | Liabilities | Deducted by school and debt setting (below) |
@@ -100,7 +100,7 @@ Businesses, a minor's or ward's money, joint ownership shares, collecting a Hana
 | Zakat owed for years before tracking began is not counted | Let the user enter earlier unpaid years |
 | Money paid on early that is spent and replaced on the same day is still treated as held | Follow transactions rather than daily balances |
 | Maliki: a property with no type is taken to be the home | Ask for the type |
-| Interest is recognised by the English word only | Add Arabic keywords and list what matched |
+| Interest is recognised by a fixed word list; other wordings are missed, and a match cannot be overruled one by one | Let the user mark transactions |
 | Livestock and crops are incomplete: no grazing or one-year condition, one crop threshold for all schools, no payment record of their own | A separate module with its own years |
 | Negative rental income, unknown categories and very large metal prices are accepted | Validate them |
 | No warning when a recalculation removes a year that was due | Show a message |

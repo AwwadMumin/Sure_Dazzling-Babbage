@@ -210,6 +210,18 @@ class Zakat::RulesVectorsTest < ActiveSupport::TestCase
     assert_equal 0, calculator.money_due
   end
 
+  test "interest is recognised in Arabic and as a whole word only" do
+    prefs(madhhab: "hanbali")
+    savings = cash(100_000)
+    [ "فوائد بنكية", "Interest payment", "ربا", "مرابحة", "Disinterested Ltd", "رباط" ].each do |name|
+      savings.entries.create!(name: name, date: Date.current - 10, amount: -100,
+                              currency: savings.currency, entryable: Transaction.new)
+    end
+
+    assert_equal [ "Interest payment", "ربا", "فوائد بنكية" ].sort, calculator.interest_entries.map(&:name).sort
+    assert_equal 300, calculator.interest_total
+  end
+
   private
     # The vectors' nisab of 20,000: silver at 33 a gram, gold far above it.
     def reset

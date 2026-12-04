@@ -12,6 +12,10 @@ module Zakat
   # Property subtypes that are not where the family lives.
   SPARE_PROPERTY_SUBTYPES = %w[plot agri_land commercial investment_property second_home].freeze
 
+  # Words that mark a transaction as interest, matched whole.
+  INTEREST_WORDS = [ "interest", "فائدة", "الفائدة", "فوائد", "الفوائد", "ربا", "الربا" ].freeze
+  INTEREST_PATTERN = /(?<![[:alpha:]])(?:#{INTEREST_WORDS.join("|")})(?![[:alpha:]])/i
+
   # `lowest` tests against whichever of the two thresholds is smaller.
   NISAB_BASES = %w[lowest gold silver].freeze
   MADHHABS = %w[hanafi maliki shafii hanbali].freeze

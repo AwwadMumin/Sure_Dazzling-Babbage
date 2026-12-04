@@ -281,6 +281,8 @@ en:
       pay_confirm_body: "%{amount} will be recorded as paid. The money it was paid on stays out of the next calculation until %{date}."
       pay_confirm_due: "%{amount} will be recorded as paid for the completed years."
       year_ending: "Year ending %{date}"
+      interest_matched: Transactions taken to be interest
+      interest_more: "and %{count} more"
       pay_too_early: "Your school does not allow paying earlier than %{days} days before the year ends."
       calendar: Year calendar
       subtitle: Worked out with %{madhhab} rules.
