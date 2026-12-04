@@ -107,7 +107,11 @@ Businesses, a minor's or ward's money, joint ownership shares, collecting a Hana
 
 ## Running the tests
 
+On a fresh clone the test database and the stylesheet must exist first (page tests fail without it):
+
 ```bash
+RAILS_ENV=test bin/rails db:setup
+bin/rails tailwindcss:build
 bin/rails test test/models/zakat test/controllers/zakat_controller_test.rb test/controllers/pages_controller_test.rb
 ```
 
