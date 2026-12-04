@@ -46,6 +46,10 @@
           <% end %>
         </div>
       <% end %>
+
+      <% if Current.user.zakat_enabled? %>
+        <%= render "shared/zakat_purpose_fields", form: vehicle_form %>
+      <% end %>
     <% end %>
   </div>
 <% end %>

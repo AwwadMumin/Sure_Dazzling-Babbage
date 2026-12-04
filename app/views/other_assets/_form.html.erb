@@ -1,3 +1,31 @@
 <%# locals: (account:, url:) %>
 
-<%= render "accounts/form", account: account, url: url %>
+<%= render "accounts/form", account: account, url: url do |form| %>
+  <% if Current.user.zakat_enabled? %>
+    <%= render "shared/ruler", classes: "my-4" %>
+
+    <%= form.fields_for :accountable do |asset_form| %>
+      <div class="space-y-2" data-controller="zakat-fields">
+        <%= asset_form.select :zakat_category,
+            Zakat::OTHER_ASSET_CATEGORIES.map { |category| [ t("zakat.categories.#{category}"), category ] },
+            { label: t("zakat.category_label"), include_blank: t("zakat.category_none") },
+            { data: { zakat_fields_target: "select", action: "zakat-fields#update" } } %>
+        <div class="hidden" data-zakat-fields-target="section" data-show-when="camels sheep cows">
+          <%= asset_form.number_field :zakat_quantity,
+              label: t("zakat.animals_count_label"),
+              hint: t("zakat.animals_count_hint"),
+              min: 0, step: 1 %>
+        </div>
+        <div class="hidden space-y-2" data-zakat-fields-target="section" data-show-when="crops">
+          <%= asset_form.number_field :zakat_quantity,
+              label: t("zakat.crop_kg_label"),
+              hint: t("zakat.crop_kg_hint"),
+              min: 0, step: "any" %>
+          <%= asset_form.select :zakat_irrigation,
+              Zakat::IRRIGATIONS.map { |irrigation| [ t("zakat.irrigation_options.#{irrigation}"), irrigation ] },
+              { label: t("zakat.irrigation_label"), include_blank: false } %>
+        </div>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

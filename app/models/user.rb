@@ -26,6 +26,7 @@ class User < ApplicationRecord
   belongs_to :default_account, class_name: "Account", optional: true
   has_many :sessions, dependent: :destroy
   has_many :chats, dependent: :destroy
+  has_many :zakat_cycles, dependent: :destroy
   has_many :api_keys, dependent: :destroy
   has_many :push_subscriptions, dependent: :destroy
   has_many :web_push_subscriptions, dependent: :destroy
@@ -771,6 +772,61 @@ class User < ApplicationRecord
   def update_show_balance_updates(value)
     shown = ActiveModel::Type::Boolean.new.cast(value) == true
     with_locked_preferences { |prefs| prefs["show_balance_updates"] = shown }
+  end
+
+  # Zakat management is off until turned on in Settings > Preferences, which
+  # is also where the madhhab whose rules apply is chosen.
+  def zakat_enabled?
+    preferences&.dig("zakat_enabled") == true
+  end
+
+  def zakat_madhhab
+    preferences&.dig("zakat_madhhab").presence_in(Zakat::MADHHABS)
+  end
+
+  def zakat_calendar
+    preferences&.dig("zakat_calendar").presence_in(Zakat::CALENDARS) || "hijri"
+  end
+
+  def zakat_nisab_basis
+    preferences&.dig("zakat_nisab_basis").presence_in(Zakat::NISAB_BASES) || "gold"
+  end
+
+  # A price per gram (family currency) the user typed in, used in place of the
+  # live price.
+  def zakat_metal_price_override(metal)
+    value = preferences&.dig("zakat_#{metal}_price_override")
+    value.present? && value.to_d.positive? ? value.to_d : nil
+  end
+
+  # Tracking resumes from here, so each day's wealth is only judged once.
+  def zakat_evaluated_on
+    Date.iso8601(preferences&.dig("zakat_evaluated_on").to_s)
+  rescue Date::Error
+    nil
+  end
+
+  def update_zakat_evaluated_on(date)
+    with_locked_preferences { |prefs| prefs["zakat_evaluated_on"] = date.iso8601 }
+  end
+
+  # @param attrs [Hash] any of :enabled, :madhhab, :calendar, :nisab_basis, :gold_price_override, :silver_price_override
+  def update_zakat_preferences(attrs)
+    with_locked_preferences do |prefs|
+      if attrs.key?(:enabled)
+        prefs["zakat_enabled"] = ActiveModel::Type::Boolean.new.cast(attrs[:enabled]) == true
+      end
+      prefs["zakat_madhhab"] = attrs[:madhhab].presence_in(Zakat::MADHHABS) if attrs.key?(:madhhab)
+      prefs["zakat_calendar"] = attrs[:calendar].presence_in(Zakat::CALENDARS) if attrs.key?(:calendar)
+      prefs["zakat_nisab_basis"] = attrs[:nisab_basis].presence_in(Zakat::NISAB_BASES) if attrs.key?(:nisab_basis)
+      %w[gold silver].each do |metal|
+        key = :"#{metal}_price_override"
+        next unless attrs.key?(key)
+
+        value = attrs[key].to_s.to_d
+        prefs["zakat_#{metal}_price_override"] = value.positive? ? value.to_s : nil
+      end
+    end
   end
 
   MANUAL_ACCOUNT_ORDER_LIMIT = 500

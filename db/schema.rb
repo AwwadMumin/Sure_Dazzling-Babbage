@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -727,8 +727,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
     t.index ["account_id", "source", "external_id"], name: "index_entries_on_account_source_and_external_id", unique: true, where: "((external_id IS NOT NULL) AND (source IS NOT NULL))"
     t.index ["currency", "amount", "date", "account_id"], name: "index_entries_on_transfer_match_lookup", where: "(((entryable_type)::text = 'Transaction'::text) AND (excluded = false))"
     t.index ["date"], name: "index_entries_on_date"
-    t.index ["entryable_type"], name: "index_entries_on_entryable_type"
     t.index ["entryable_type", "entryable_id"], name: "index_entries_on_entryable_type_and_entryable_id"
+    t.index ["entryable_type"], name: "index_entries_on_entryable_type"
     t.index ["import_id"], name: "index_entries_on_import_id"
     t.index ["import_locked"], name: "index_entries_on_import_locked_true", where: "(import_locked = true)"
     t.index ["parent_entry_id"], name: "index_entries_on_parent_entry_id"
@@ -1928,6 +1928,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
     t.jsonb "locked_attributes", default: {}
     t.string "subtype"
     t.datetime "updated_at", null: false
+    t.string "zakat_category"
+    t.decimal "zakat_quantity", precision: 19, scale: 4
+    t.string "zakat_irrigation"
   end
 
   create_table "other_liabilities", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -2004,6 +2007,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
     t.string "subtype"
     t.datetime "updated_at", null: false
     t.integer "year_built"
+    t.string "zakat_purpose"
+    t.decimal "zakat_rental_income", precision: 19, scale: 4
     t.index ["avm_last_synced_on"], name: "index_properties_on_avm_provider_sync", order: "NULLS FIRST", where: "(avm_provider IS NOT NULL)"
     t.index ["cost_tag_id"], name: "index_properties_on_cost_tag_id"
     t.check_constraint "avm_provider IS NULL OR (avm_provider::text = ANY (ARRAY['rentcast'::character varying::text, 'realie'::character varying::text, 'chimnie'::character varying::text, 'terrascoutx'::character varying::text]))", name: "properties_avm_provider_check"
@@ -3096,6 +3101,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
     t.string "subtype"
     t.datetime "updated_at", null: false
     t.integer "year"
+    t.string "zakat_purpose"
+    t.decimal "zakat_rental_income", precision: 19, scale: 4
   end
 
   create_table "web_push_subscriptions", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -3170,6 +3177,37 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
     t.datetime "updated_at", null: false
     t.index ["family_id", "profile_id"], name: "index_wise_items_on_family_id_and_profile_id", unique: true
     t.index ["status"], name: "index_wise_items_on_status"
+  end
+
+  create_table "zakat_cycles", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.date "started_on", null: false
+    t.date "ends_on", null: false
+    t.string "calendar", null: false
+    t.string "madhhab"
+    t.string "status", default: "active", null: false
+    t.date "matured_on"
+    t.decimal "matured_net", precision: 19, scale: 4
+    t.date "paid_on"
+    t.decimal "paid_amount", precision: 19, scale: 4
+    t.decimal "paid_net", precision: 19, scale: 4
+    t.string "currency"
+    t.jsonb "snapshot", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "status"], name: "index_zakat_cycles_on_user_id_and_status"
+    t.index ["user_id"], name: "index_zakat_cycles_on_user_id"
+  end
+
+  create_table "zakat_security_purposes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "account_id", null: false
+    t.uuid "security_id", null: false
+    t.string "purpose", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id", "security_id"], name: "index_zakat_security_purposes_on_account_id_and_security_id", unique: true
+    t.index ["account_id"], name: "index_zakat_security_purposes_on_account_id"
+    t.index ["security_id"], name: "index_zakat_security_purposes_on_security_id"
   end
 
   add_foreign_key "account_providers", "accounts", on_delete: :cascade
@@ -3385,4 +3423,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
   add_foreign_key "weekly_cleanup_runs", "users", on_delete: :cascade
   add_foreign_key "wise_accounts", "wise_items", on_delete: :cascade
   add_foreign_key "wise_items", "families"
+  add_foreign_key "zakat_cycles", "users"
+  add_foreign_key "zakat_security_purposes", "accounts"
+  add_foreign_key "zakat_security_purposes", "securities"
 end

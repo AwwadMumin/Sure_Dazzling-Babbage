@@ -17,7 +17,7 @@ class Settings::PreferencesController < ApplicationController
   # UsersController#update flow (which expects a full user form payload).
   def update
     @user = Current.user
-    user_params = params.permit(user: [ :preview_features_enabled, :push_budget_warnings_enabled ]).fetch(:user, {})
+    user_params = params.permit(user: [ :preview_features_enabled, :push_budget_warnings_enabled, :zakat_enabled, :zakat_madhhab ]).fetch(:user, {})
     preview_changed = false
 
     @user.with_locked_preferences do |updated_prefs|
@@ -32,11 +32,19 @@ class Settings::PreferencesController < ApplicationController
       end
     end
 
+    update_zakat(user_params)
     sync_manual_loans if preview_changed
     redirect_to settings_preferences_path
   end
 
   private
+    def update_zakat(user_params)
+      attrs = {}
+      attrs[:enabled] = user_params[:zakat_enabled] if user_params.key?(:zakat_enabled)
+      attrs[:madhhab] = user_params[:zakat_madhhab] if user_params.key?(:zakat_madhhab)
+      @user.update_zakat_preferences(attrs) if attrs.any?
+    end
+
     # The loan replay is gated on the family flag, and its result is stored in
     # the shared balance rows. Re-sync the manual loans so the toggle takes
     # effect now rather than at the next scheduled sync.

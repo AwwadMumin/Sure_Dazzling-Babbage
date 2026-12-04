@@ -20,7 +20,8 @@ class Trade::CreateForm
   SUPPORTED_TYPES = (ACTIVITY_LABELS.keys + TRANSFER_TYPES).freeze
 
   attr_accessor :account, :date, :amount, :currency, :qty,
-                :price, :fee, :ticker, :manual_ticker, :type, :transfer_account_id
+                :price, :fee, :ticker, :manual_ticker, :type, :transfer_account_id,
+                :zakat_purpose
 
   # Either creates a trade, transaction, or transfer based on type
   # Returns the model, regardless of success or failure
@@ -86,10 +87,18 @@ class Trade::CreateForm
 
       if trade_entry.save
         trade_entry.lock_saved_attributes!
+        record_zakat_purpose(sec)
         account.sync_later
       end
 
       trade_entry
+    end
+
+    # Only a buy says why the stock is held; a sale leaves what was said before.
+    def record_zakat_purpose(sec)
+      return unless type == "buy" && ZakatSecurityPurpose::PURPOSES.include?(zakat_purpose)
+
+      ZakatSecurityPurpose.find_or_initialize_by(account: account, security: sec).update!(purpose: zakat_purpose)
     end
 
     # Dividends are always a Trade. Security is required.

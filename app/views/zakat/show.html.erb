@@ -1,0 +1,182 @@
+<%# @calculator is a Zakat::Calculator, @tracker a Zakat::Tracker, @cycle the open ZakatCycle (or nil). %>
+<% calc = @calculator %>
+<% currency = calc.currency %>
+<% basis = calc.nisab_basis %>
+<% nisab = calc.nisab %>
+<% price = calc.metal_price_per_gram(basis) %>
+<% cycle = @cycle %>
+<% rate_label = number_to_percentage(calc.money_rate * 100, precision: 3, strip_insignificant_zeros: true) %>
+
+<div class="@container space-y-6 pb-6 lg:pb-12">
+  <header>
+    <h1 class="text-2xl font-semibold text-primary"><%= t(".title") %></h1>
+    <p class="text-sm text-secondary mt-1">
+      <%= calc.rules.madhhab ? t(".subtitle", madhhab: t("zakat.madhhabs.#{calc.rules.madhhab}")) : t(".subtitle_no_madhhab") %>
+    </p>
+  </header>
+
+  <% unless calc.rules.madhhab %>
+    <%= render DS::Alert.new(message: t(".choose_madhhab"), variant: :warning) %>
+  <% end %>
+
+  <%= render DS::Tabs.new(active_tab: @active_tab, url_param_key: "tab", testid: "zakat-tabs") do |tabs| %>
+    <% tabs.with_nav do |nav| %>
+      <% nav.with_btn(id: "overview", label: t(".tabs.overview")) %>
+      <% nav.with_btn(id: "logs", label: t(".tabs.logs")) %>
+    <% end %>
+
+    <% tabs.with_panel(tab_id: "overview") do %>
+      <div class="space-y-6">
+        <%# The figures follow the live metal price and the clock, so they refresh on their own.
+            The settings form stays outside the frames so typing is never replaced. %>
+        <%= turbo_frame_tag "zakat_summary", class: "block", data: { controller: "polling", polling_url_value: zakat_path, polling_interval_value: 60_000 } do %>
+          <div class="grid grid-cols-1 @2xl:grid-cols-2 gap-4">
+            <%= render DS::Card.new(class: "gap-4") do %>
+              <div class="flex items-start justify-between gap-4">
+                <h2 class="text-lg font-medium text-primary"><%= t(".days_title") %></h2>
+                <% if cycle&.due? %>
+                  <%= render DS::Pill.new(label: t(".status_due"), tone: :red) %>
+                <% elsif cycle %>
+                  <%= render DS::Pill.new(label: t(".status_running"), tone: :green) %>
+                <% else %>
+                  <%= render DS::Pill.new(label: t(".status_not_started"), tone: :neutral) %>
+                <% end %>
+              </div>
+              <% if cycle&.due? %>
+                <p class="text-3xl font-semibold text-primary"><%= t(".zakat_is_due") %></p>
+                <p class="text-sm text-secondary"><%= t(".year_ended", date: format_date(cycle.ends_on)) %></p>
+              <% elsif cycle %>
+                <div class="flex items-center gap-4">
+                  <%= render DS::ProgressRing.new(percent: cycle.percent_elapsed, tone: :success, show_percent: false, label: t(".year_progress")) %>
+                  <div>
+                    <p class="text-3xl font-semibold text-primary"><%= t(".days_left", count: cycle.days_left) %></p>
+                    <p class="text-sm text-secondary"><%= t(".year_length", days: cycle.days_total, calendar: t("zakat.calendars_short.#{cycle.calendar}")) %></p>
+                  </div>
+                </div>
+                <dl class="space-y-2">
+                  <%= render DS::DetailRow.new(label: t(".started"), value: format_date(cycle.started_on)) %>
+                  <%= render DS::DetailRow.new(label: t(".ends"), value: format_date(cycle.ends_on)) %>
+                </dl>
+              <% else %>
+                <p class="text-3xl font-semibold text-primary"><%= t(".no_timer") %></p>
+                <p class="text-sm text-secondary"><%= t(".timer_starts_at_nisab") %></p>
+              <% end %>
+              <p class="text-xs text-secondary">
+                <%= calc.rules.madhhab == "hanafi" ? t(".rule_hanafi") : t(".rule_reset") %>
+              </p>
+            <% end %>
+
+            <%= render DS::Card.new(class: "gap-4") do %>
+              <h2 class="text-lg font-medium text-primary"><%= t(".amount_title") %></h2>
+              <p class="text-3xl font-semibold text-primary privacy-sensitive"><%= format_money(Money.new(@due_amount || 0, currency)) %></p>
+              <p class="text-sm text-secondary"><%= t(".amount_hint", rate: rate_label) %></p>
+              <% if cycle %>
+                <%= render DS::Button.new(
+                      text: t(".pay"),
+                      href: pay_zakat_path,
+                      method: :post,
+                      confirm: CustomConfirm.new(
+                        title: t(".pay_confirm_title"),
+                        body: t(".pay_confirm_body", amount: format_money(Money.new(@due_amount || 0, currency)), date: format_date(cycle.ends_on)),
+                        btn_text: t(".pay")
+                      ),
+                      full_width: true
+                    ) %>
+                <p class="text-xs text-secondary"><%= t(".pay_early_note") %></p>
+              <% end %>
+            <% end %>
+          </div>
+        <% end %>
+
+        <%= render DS::Card.new(class: "gap-4") do %>
+          <div>
+            <h2 class="text-lg font-medium text-primary"><%= t(".nisab_title") %></h2>
+            <p class="text-sm text-secondary"><%= t(".nisab_hint") %></p>
+          </div>
+
+          <%= styled_form_with scope: :zakat, url: zakat_path, method: :patch, class: "space-y-4", data: { controller: "auto-submit-form" } do |form| %>
+            <%= form.select :nisab_basis,
+                Zakat::NISAB_BASES.map { |b| [ t("zakat.nisab_bases.#{b}", grams: b == "gold" ? Zakat::NISAB_GOLD_GRAMS : Zakat::NISAB_SILVER_GRAMS), b ] },
+                { label: t(".nisab_basis"), selected: basis },
+                { data: { auto_submit_form_target: "auto" } } %>
+            <%= form.number_field :"#{basis}_price_override",
+                label: t(".price_override", metal: t("zakat.metals.#{basis}"), currency: currency),
+                hint: t(".price_override_hint"),
+                value: calc.metal_price_overridden?(basis) ? price : nil,
+                step: "any", min: 0,
+                data: { auto_submit_form_target: "auto" } %>
+            <%= form.select :calendar,
+                Zakat::CALENDARS.map { |c| [ t("zakat.calendars.#{c}", days: Zakat::HAWL_DAYS[c], rate: number_to_percentage(Zakat::MONEY_RATES[c] * 100, precision: 3, strip_insignificant_zeros: true)), c ] },
+                { label: t(".calendar"), hint: t(".calendar_hint"), selected: calc.calendar },
+                { data: { auto_submit_form_target: "auto" } } %>
+          <% end %>
+        <% end %>
+
+        <%= turbo_frame_tag "zakat_figures", class: "block space-y-6", data: { controller: "polling", polling_url_value: zakat_path, polling_interval_value: 60_000 } do %>
+          <%= render DS::Card.new(class: "gap-4") do %>
+            <h2 class="text-lg font-medium text-primary"><%= t(".threshold_title") %></h2>
+            <% if price && nisab %>
+              <dl class="space-y-2">
+                <%= render DS::DetailRow.new(label: t(".price_per_gram", metal: t("zakat.metals.#{basis}")), value: format_money(Money.new(price, currency)), value_class: "privacy-sensitive") %>
+                <%= render DS::DetailRow.new(label: t(".nisab_threshold"), value: format_money(Money.new(nisab, currency)), value_class: "privacy-sensitive") %>
+              </dl>
+              <% if calc.metal_price_overridden?(basis) %>
+                <%= render DS::Alert.new(message: t(".price_is_override"), variant: :info) %>
+              <% elsif (fetched_at = calc.metal_price_fetched_at(basis)) %>
+                <p class="text-xs text-secondary"><%= t(".live_price_note", time: fetched_at.in_time_zone(Current.family.timezone).strftime("%H:%M:%S")) %></p>
+              <% end %>
+            <% else %>
+              <%= render DS::Alert.new(message: t(".price_unavailable"), variant: :warning) %>
+            <% end %>
+          <% end %>
+
+          <%= render DS::Card.new(class: "gap-4") do %>
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <h2 class="text-lg font-medium text-primary"><%= t(".wealth_title") %></h2>
+                <p class="text-sm text-secondary"><%= t(".wealth_hint") %></p>
+              </div>
+              <% if nisab %>
+                <%= render DS::Pill.new(label: calc.nisab_reached? ? t(".nisab_reached") : t(".nisab_not_reached"), tone: calc.nisab_reached? ? :amber : :neutral) %>
+              <% end %>
+            </div>
+
+            <%= render DS::Table.new(rows: calc.wealth_lines, label: t(".wealth_title")) do |table| %>
+              <% table.with_column(t(".item")) { |line| line.name } %>
+              <% table.with_column(t(".amount"), numeric: true, class: "privacy-sensitive") { |line| format_money(Money.new(line.amount, currency)) } %>
+            <% end %>
+
+            <dl class="space-y-2">
+              <%= render DS::DetailRow.new(label: t(".total_wealth"), value: format_money(Money.new(calc.total_wealth, currency)), value_class: "privacy-sensitive") %>
+              <%= render DS::DetailRow.new(label: t(".debts"), value: format_money(Money.new(-calc.debts, currency)), value_class: "privacy-sensitive") %>
+              <% calc.exclusions.each do |paid| %>
+                <%= render DS::DetailRow.new(label: t(".already_paid", paid_on: format_date(paid.paid_on), until: format_date(paid.ends_on)), value: format_money(Money.new(-paid.paid_net, currency)), value_class: "privacy-sensitive") %>
+              <% end %>
+              <%= render DS::DetailRow.new(label: t(".net_wealth"), value: format_money(Money.new(calc.net_wealth, currency)), value_class: "privacy-sensitive font-medium text-primary") %>
+            </dl>
+          <% end %>
+
+          <%= render DS::Card.new(class: "gap-4") do %>
+            <h2 class="text-lg font-medium text-primary"><%= t(".due_title") %></h2>
+
+            <dl class="space-y-2">
+              <%= render DS::DetailRow.new(label: t(".money_due", rate: rate_label), value: format_money(Money.new(@due_amount || 0, currency)), value_class: "privacy-sensitive font-medium text-primary") %>
+              <% calc.herds.each do |herd| %>
+                <%= render DS::DetailRow.new(label: t(".herd_label", name: herd.account.name, category: t("zakat.categories.#{herd.category}"), count: herd.count),
+                                             value: herd.due.any? ? herd.due.map { |animal, n| t("zakat.animals.#{animal}", count: n) }.to_sentence : t(".nothing_due")) %>
+              <% end %>
+              <% calc.harvests.each do |harvest| %>
+                <%= render DS::DetailRow.new(label: t(".harvest_label", name: harvest.account.name, kg: number_with_delimiter(harvest.kg.round(2)), irrigation: t("zakat.irrigations.#{harvest.irrigation}")),
+                                             value: harvest.due_kg.positive? ? t(".kilos", kg: number_with_delimiter(harvest.due_kg.round(2))) : t(".nothing_due")) %>
+              <% end %>
+            </dl>
+          <% end %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <% tabs.with_panel(tab_id: "logs") do %>
+      <%= render "zakat/logs", payments: @payments %>
+    <% end %>
+  <% end %>
+</div>
