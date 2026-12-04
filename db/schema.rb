@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_180000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -1517,6 +1517,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_160000) do
     t.jsonb "locked_attributes", default: {}
     t.string "subtype"
     t.datetime "updated_at", null: false
+    t.string "zakat_purpose", default: "long_term", null: false
   end
 
   create_table "invitations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -1931,6 +1932,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_160000) do
     t.string "zakat_category"
     t.decimal "zakat_quantity", precision: 19, scale: 4
     t.string "zakat_irrigation"
+    t.integer "zakat_karat"
+    t.string "zakat_metal_use"
+    t.string "zakat_debtor_status"
+    t.string "zakat_debt_origin"
+    t.boolean "zakat_debt_deferred", default: false, null: false
+    t.date "zakat_debt_since"
   end
 
   create_table "other_liabilities", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -3193,6 +3200,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_160000) do
     t.decimal "paid_net", precision: 19, scale: 4
     t.string "currency"
     t.jsonb "snapshot", default: {}, null: false
+    t.decimal "lot_net", precision: 19, scale: 4
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id", "status"], name: "index_zakat_cycles_on_user_id_and_status"

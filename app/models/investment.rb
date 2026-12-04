@@ -1,6 +1,8 @@
 class Investment < ApplicationRecord
   include Accountable
 
+  validates :zakat_purpose, inclusion: { in: ZakatSecurityPurpose::PURPOSES }
+
   # Tax treatment categories:
   # - taxable: Gains taxed when realized
   # - tax_deferred: Taxes deferred until withdrawal

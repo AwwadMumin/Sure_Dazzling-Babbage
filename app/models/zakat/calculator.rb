@@ -1,14 +1,21 @@
-# Works out what one user owes in Zakat from the accounts they can see.
+# Works out what one user owes in Zakat from the accounts they can see, by the
+# rules of the madhhab they chose (see Zakat::Rules).
 #
 # Money-like wealth is added up in the family currency: cash, trading stocks
-# at full value, long-term stocks at the income they earned over the last
-# year, assets for sale at full value, rented assets at their rental income,
-# and money owed to the family. Debts come off that total. Livestock and crops
-# are owed in kind, so they are worked out separately.
+# at full value, long-term stocks through the cash their income becomes,
+# assets for sale at full value, rented assets at their rental income, gold and
+# silver, and money owed to the family when the school counts it every year.
+# Debts come off that total as the school allows. Livestock and crops are owed
+# in kind, so they are worked out separately. Anything the sources leave
+# unsettled is listed in `needs_scholar` and kept out of the total.
 class Zakat::Calculator
   Line = Data.define(:key, :name, :amount, :note)
   Herd = Data.define(:account, :category, :count, :due)
   Harvest = Data.define(:account, :kg, :irrigation, :due_kg)
+  # An amount shown but not counted: `reason` is a key under zakat.notices.
+  Notice = Data.define(:name, :amount, :reason)
+  # Money owed to the family and how the school treats it.
+  Receivable = Data.define(:account, :amount, :status, :origin, :treatment, :years, :collection_due)
 
   attr_reader :user, :family, :rules
 
@@ -39,14 +46,25 @@ class Zakat::Calculator
 
   def metal_price_overridden?(metal) = user.zakat_metal_price_override(metal).present?
 
-  def nisab_grams
-    nisab_basis == "gold" ? Zakat::NISAB_GOLD_GRAMS : Zakat::NISAB_SILVER_GRAMS
-  end
+  def nisab_grams(metal) = rules.nisab_grams(metal, gold_grams: user.zakat_gold_nisab_grams)
 
   # nil when no price is available.
+  def nisab_value(metal)
+    price = metal_price_per_gram(metal)
+    price && price * nisab_grams(metal)
+  end
+
+  # The threshold in use: gold's, silver's, or the lower of the two.
   def nisab
-    price = metal_price_per_gram(nisab_basis)
-    price && price * nisab_grams
+    values = (nisab_basis == "lowest" ? Zakat::NISAB_GRAMS["default"].keys : [ nisab_basis ]).filter_map { |m| nisab_value(m) }
+    values.min
+  end
+
+  # The metal whose value sets the threshold.
+  def nisab_metal
+    return nisab_basis unless nisab_basis == "lowest"
+
+    %w[gold silver].select { |m| nisab_value(m) }.min_by { |m| nisab_value(m) }
   end
 
   # --- Year -----------------------------------------------------------------
@@ -55,19 +73,35 @@ class Zakat::Calculator
 
   def hawl_days = Zakat::HAWL_DAYS.fetch(calendar)
 
+  # The day a year that began on `date` is complete.
+  def year_end(date)
+    calendar == "hijri" ? Zakat::Hijri.one_year_after(date) : date + hawl_days
+  end
+
   def money_rate = Zakat::MONEY_RATES.fetch(calendar)
 
   # --- Money ---------------------------------------------------------------
 
   def wealth_lines
-    @wealth_lines ||= [ cash_line, trading_stocks_line, long_term_income_line, for_sale_line, rental_line, owed_to_family_line ].compact
+    @wealth_lines ||= [ cash_line, trading_stocks_line, for_sale_line, rental_line, metals_line, crypto_line, owed_to_family_line ].compact
   end
 
   def total_wealth = wealth_lines.sum(&:amount)
 
+  # What is taken off the wealth for debts, after the school's rules.
   def debts
-    @debts ||= rules.deduct_debts? ? accounts.select { |a| a.classification == "liability" }.sum { |a| convert(a.balance, a.currency) } : 0.to_d
+    @debts ||= begin
+      remaining = [ debt_before_offset - debt_offset, 0.to_d ].max
+      case rules.debt_effect
+      when :none then 0.to_d
+      when :cash_only then [ remaining, cash_line.amount ].min
+      else remaining
+      end
+    end
   end
+
+  # Debts owed in full, before any offset or school rule.
+  def debts_owed = debt_before_offset
 
   # Wealth after debts, before leaving out money already paid on.
   def raw_net_wealth = [ total_wealth - debts, 0.to_d ].max
@@ -87,7 +121,9 @@ class Zakat::Calculator
     !threshold.nil? && net_wealth >= threshold
   end
 
-  def money_due = nisab_reached? ? net_wealth * money_rate : 0.to_d
+  def money_due = nisab_reached? ? round_down(net_wealth * money_rate) : 0.to_d
+
+  def round_down(amount) = Zakat.round_down(amount, currency)
 
   # Share of the investment holdings kept to trade, whose value counts in
   # full; the rest are long-term and count only through their income.
@@ -99,25 +135,115 @@ class Zakat::Calculator
     end
   end
 
-  # Income that counts whatever the day: long-term stock income and rentals.
+  # What counts every day with no daily record: rented assets, gold and
+  # silver, less the interest left out and the debts set against other assets.
   def standing_income
-    wealth_lines.select { |l| %i[long_term_income rental_income].include?(l.key) }.sum(&:amount)
+    standing = wealth_lines.select { |l| %i[rental_income gold_silver].include?(l.key) }.sum(&:amount)
+    standing - interest_excluded + (debt_before_offset - debts)
   end
 
   # What one account adds to the zakatable wealth with the given balances, in
   # the family currency; negative for a debt.
   def component_amount(account, balance, cash_balance)
-    rate = convert(1, account.currency)
-    amount = case account.accountable_type
-    when "Depository" then account.classification == "asset" ? balance : 0
-    when "Investment" then cash_balance + (balance - cash_balance) * trading_fraction
-    when "Vehicle", "Property" then account.accountable.zakat_purpose == "for_sale" ? balance : 0
-    when "OtherAsset" then account.accountable.zakat_category == "money_owed" ? balance : 0
-    else 0
-    end
-    amount -= balance if rules.deduct_debts? && account.classification == "liability"
-    amount.to_d * rate
+    cash, other, = component_parts(account, balance, cash_balance)
+    cash + other
   end
+
+  # [cash-like, other, trade goods]: the cash part includes debts (negative).
+  # Trade goods are part of `other`.
+  def component_parts(account, balance, cash_balance)
+    rate = convert(1, account.currency)
+    cash = other = trade = 0.to_d
+    case account.accountable_type
+    when "Depository"
+      cash = balance if account.classification == "asset"
+    when "Investment"
+      if balance_only?(account)
+        other = trade = account.accountable.zakat_purpose == "trading" ? balance : 0
+      else
+        cash = cash_balance
+        other = trade = (balance - cash_balance) * trading_fraction
+      end
+    when "Vehicle", "Property"
+      other = trade = balance if account.accountable.zakat_purpose == "for_sale"
+    when "OtherAsset"
+      cash = balance if account.accountable.zakat_category == "money_owed" && receivable_for(account)&.treatment&.mode == :yearly
+    when "Crypto"
+      other = balance if include_crypto?
+    end
+    cash -= debt_component(account, balance) if account.classification == "liability"
+    [ cash.to_d * rate, other.to_d * rate, trade.to_d * rate ]
+  end
+
+  # --- Interest, crypto, things left out --------------------------------------
+
+  # Interest earned in the last year, kept out of the base unless the user
+  # chose to include it. It cannot exceed the cash it sits in.
+  def interest_excluded
+    @interest_excluded ||= user.zakat_include_interest? ? 0.to_d : [ interest_total, gross_cash ].min
+  end
+
+  def interest_total
+    @interest_total ||= begin
+      since = Date.current - hawl_days
+      deposit_rows = Entry.where(account_id: of_type("Depository").map(&:id), entryable_type: "Transaction", excluded: false, date: since..Date.current)
+                          .where("entries.amount < 0")
+                          .joins("INNER JOIN transactions ON transactions.id = entries.entryable_id")
+                          .joins("LEFT JOIN categories ON categories.id = transactions.category_id")
+                          .where("categories.name ILIKE :q OR entries.name ILIKE :q", q: "%interest%")
+                          .pluck("entries.amount", "entries.currency")
+      trade_rows = Entry.where(account_id: of_type("Investment").map(&:id), entryable_type: "Trade", excluded: false, date: since..Date.current)
+                        .joins("INNER JOIN trades ON trades.id = entries.entryable_id")
+                        .where(trades: { investment_activity_label: "Interest" })
+                        .pluck("entries.amount", "entries.currency")
+      (deposit_rows + trade_rows).sum { |amount, cur| convert(amount.abs, cur) }
+    end
+  end
+
+  def include_crypto? = user.zakat_crypto_status == "include_at_market_value"
+
+  # Amounts shown to the user but not counted, each with the reason why.
+  def needs_scholar
+    @needs_scholar ||= begin
+      items = []
+      crypto = crypto_total
+      items << Notice.new(name: I18n.t("zakat.wealth.crypto"), amount: crypto, reason: "crypto") if crypto.positive? && !include_crypto?
+      receivables.select { |r| r.treatment.mode == :needs_scholar }.each do |r|
+        items << Notice.new(name: r.account.name, amount: r.amount, reason: "receivable")
+      end
+      items
+    end
+  end
+
+  # Wealth that is exempt in this school, with the reason.
+  def exempt_items
+    @exempt_items ||= begin
+      items = []
+      items << Notice.new(name: I18n.t("zakat.wealth.interest"), amount: interest_excluded, reason: "interest") if interest_excluded.positive?
+      metal_assets.each do |account|
+        next if metal_counts?(account)
+
+        items << Notice.new(name: account.name, amount: metal_value(account), reason: "worn_jewelry")
+      end
+      items
+    end
+  end
+
+  # Money the family is owed, and what each school does with it.
+  def receivables
+    @receivables ||= other_assets.select { |a| a.accountable.zakat_category == "money_owed" }.map do |account|
+      owed = account.accountable
+      status = owed.zakat_debtor_status.presence || "solvent_acknowledged"
+      origin = owed.zakat_debt_origin.presence || "loan"
+      treatment = rules.receivable(status, origin, deferred: owed.zakat_debt_deferred)
+      amount = convert(account.balance, account.currency)
+      years = treatment.years == :all ? elapsed_years(owed.zakat_debt_since) : 1
+      due = treatment.mode == :at_collection ? round_down(amount * money_rate * years) : 0.to_d
+      Receivable.new(account: account, amount: amount, status: status, origin: origin, treatment: treatment, years: years, collection_due: due)
+    end
+  end
+
+  def receivable_for(account) = receivables.find { |r| r.account.id == account.id }
 
   # --- In kind -------------------------------------------------------------
 
@@ -154,10 +280,89 @@ class Zakat::Calculator
       Line.new(key: key, name: I18n.t("zakat.wealth.#{key}"), amount: amount, note: note)
     end
 
+    def elapsed_years(since)
+      since ? [ (Date.current - since).to_i / hawl_days, 0 ].max : 1
+    end
+
+    # --- Debts ---
+
+    # Debts owed, in the family currency, that the school and the chosen mode
+    # count against the wealth.
+    def debt_before_offset
+      @debt_before_offset ||= accounts.select { |a| a.classification == "liability" }.sum do |a|
+        convert(debt_component(a, a.balance), a.currency)
+      end
+    end
+
+    # The part of one liability that counts as a debt, in its own currency.
+    def debt_component(account, balance)
+      return 0.to_d if rules.debt_effect == :none
+
+      case user.zakat_debt_mode
+      when "none" then 0.to_d
+      when "all" then balance.to_d
+      else due_within_year(account, balance.to_d)
+      end
+    end
+
+    # Only what falls due inside the next year: twelve instalments of a loan;
+    # a card or other debt is due in full.
+    def due_within_year(account, balance)
+      return balance unless account.accountable_type == "Loan"
+
+      loan = account.accountable
+      payment = loan.monthly_payment&.amount
+      payment ||= (loan.original_balance.amount / loan.term_months if loan.term_months.to_i.positive?)
+      payment ? [ balance, payment.to_d * 12 ].min : balance
+    rescue StandardError
+      balance
+    end
+
+    # What the family owns and could sell to pay its debts, and that no Zakat
+    # is due on: the home does not count, and the Maliki school only counts
+    # what has been owned for a year.
+    def debt_offset
+      @debt_offset ||= begin
+        sellable = offset_assets
+        sellable = sellable.select { |a| a.start_date <= Date.current - hawl_days } if rules.madhhab == "maliki"
+        sellable.sum { |a| convert(offset_value(a), a.currency) }
+      end
+    end
+
+    def offset_assets
+      accounts.select do |a|
+        next false unless a.classification == "asset"
+
+        case a.accountable_type
+        when "Vehicle", "Property" then a.accountable.zakat_purpose != "for_sale" && !(a.accountable_type == "Property" && a.accountable.zakat_purpose != "rental")
+        when "OtherAsset" then a.accountable.zakat_category.blank?
+        when "Crypto" then !include_crypto?
+        when "Investment" then true
+        else false
+        end
+      end
+    end
+
+    # Investments offer only their long-term part: trading stock is already zakatable.
+    def offset_value(account)
+      return account.balance unless account.accountable_type == "Investment"
+
+      balance_only?(account) ? (account.accountable.zakat_purpose == "long_term" ? account.balance : 0) : account.balance - account.cash_balance - account_trading_value(account)
+    end
+
+    def account_trading_value(account)
+      holdings.select { |h| h.account_id == account.id && purpose_for(h) == "trading" }.sum { |h| h.amount_in_account_currency(unconvertible: 0) }
+    end
+
+    # --- Lines ---
+
+    def gross_cash
+      @gross_cash ||= of_type("Depository").sum { |a| convert(a.balance, a.currency) } +
+                      of_type("Investment").reject { |a| balance_only?(a) }.sum { |a| convert(a.cash_balance, a.currency) }
+    end
+
     def cash_line
-      cash = of_type("Depository").sum { |a| convert(a.balance, a.currency) } +
-             of_type("Investment").sum { |a| convert(a.cash_balance, a.currency) }
-      line(:cash, cash)
+      @cash_line ||= line(:cash, gross_cash - interest_excluded)
     end
 
     def purposes
@@ -165,7 +370,18 @@ class Zakat::Calculator
     end
 
     def purpose_for(holding)
-      purposes[[ holding.account_id, holding.security_id ]]&.purpose || "long_term"
+      purposes[[ holding.account_id, holding.security_id ]]&.purpose || holding.account.accountable.zakat_purpose
+    end
+
+    # An investment account entered as a single balance, with no holdings. Its
+    # balance is taken to be stock, counted by the account's own purpose.
+    def balance_only?(account)
+      account.accountable_type == "Investment" && holdings.none? { |h| h.account_id == account.id }
+    end
+
+    def balance_only_total(purpose)
+      of_type("Investment").select { |a| balance_only?(a) && a.accountable.zakat_purpose == purpose }
+                           .sum { |a| convert(a.balance, a.currency) }
     end
 
     def holdings
@@ -174,30 +390,7 @@ class Zakat::Calculator
 
     def trading_stocks_line
       total = holdings.select { |h| purpose_for(h) == "trading" }.sum { |h| convert(h.amount_in_account_currency(unconvertible: 0), h.account.currency) }
-      line(:trading_stocks, total)
-    end
-
-    # Income (dividends and interest) booked in the last year on long-term
-    # holdings, and interest not tied to a security.
-    def long_term_income_line
-      long_term_ids = holdings.select { |h| purpose_for(h) == "long_term" }.map { |h| [ h.account_id, h.security_id ] }.to_set
-      entries = Entry.where(account_id: of_type("Investment").map(&:id), entryable_type: "Trade", excluded: false)
-                     .where(date: 1.year.ago.to_date..Date.current)
-                     .joins("INNER JOIN trades ON trades.id = entries.entryable_id")
-                     .where(trades: { investment_activity_label: %w[Dividend Interest] })
-                     .select("entries.account_id, entries.currency, entries.amount, trades.security_id")
-      total = entries.sum do |e|
-        next 0.to_d unless long_term_ids.include?([ e.account_id, e.security_id ]) || security_cash?(e.security_id)
-
-        # Income is stored as a negative (inflow) entry amount.
-        convert(e.amount.abs, e.currency)
-      end
-      line(:long_term_income, total)
-    end
-
-    def security_cash?(security_id)
-      @cash_security_ids ||= Security.where(id: Trade.where(investment_activity_label: "Interest").select(:security_id)).select(&:cash?).to_set(&:id)
-      @cash_security_ids.include?(security_id)
+      line(:trading_stocks, total + balance_only_total("trading"))
     end
 
     def for_sale_line
@@ -212,8 +405,50 @@ class Zakat::Calculator
       line(:rental_income, total)
     end
 
+    # --- Gold and silver ---
+
+    def metal_assets
+      other_assets.select { |a| Zakat::METAL_CATEGORIES.include?(a.accountable.zakat_category) }
+    end
+
+    # Value of the pure metal in one item, at today's price, in the family currency.
+    def metal_value(account)
+      owned = account.accountable
+      metal = owned.zakat_category
+      price = metal_price_per_gram(metal)
+      return 0.to_d unless price
+
+      grams = owned.zakat_quantity.to_d
+      grams = grams * (owned.zakat_karat || 24) / 24 if metal == "gold"
+      grams * price
+    end
+
+    # Worn jewelry is zakatable in the Hanafi school only.
+    def metal_counts?(account)
+      account.accountable.zakat_metal_use != "worn_jewelry" || rules.worn_jewelry_counts?
+    end
+
+    def metals_line
+      return nil if metal_assets.empty?
+
+      line(:gold_silver, metal_assets.select { |a| metal_counts?(a) }.sum { |a| metal_value(a) })
+    end
+
+    # --- Crypto ---
+
+    def crypto_total
+      @crypto_total ||= of_type("Crypto").sum { |a| convert(a.balance, a.currency) }
+    end
+
+    def crypto_line
+      return nil unless include_crypto? && crypto_total.positive?
+
+      line(:crypto, crypto_total)
+    end
+
+    # --- Money owed ---
+
     def owed_to_family_line
-      total = other_assets.select { |a| a.accountable.zakat_category == "money_owed" }.sum { |a| convert(a.balance, a.currency) }
-      line(:money_owed, total)
+      line(:money_owed, receivables.select { |r| r.treatment.mode == :yearly }.sum(&:amount))
     end
 end

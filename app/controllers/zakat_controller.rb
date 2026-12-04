@@ -5,22 +5,27 @@ class ZakatController < ApplicationController
     @calculator = Zakat::Calculator.new(Current.user)
     @tracker = Zakat::Tracker.new(Current.user, calculator: @calculator)
     @tracker.refresh!
+    @cycles = @tracker.open_cycles
     @cycle = @tracker.open_cycle
     @due_amount = @tracker.due_amount
-    @payments = Current.user.zakat_cycles.paid.newest_first
+    @can_pay = @tracker.payable_cycles.any?
+    @payments = Current.user.zakat_cycles.paid.logged.newest_first
     @active_tab = params[:tab].presence_in(%w[overview logs]) || "overview"
     @breadcrumbs = [ [ t("breadcrumbs.home"), root_path ], [ t("breadcrumbs.zakat"), nil ] ]
   end
 
-  # The nisab basis (gold or silver), the year calendar, and an optional price
-  # typed in for the metal.
+  # The nisab basis, the year calendar, the debt, interest and crypto choices,
+  # and an optional price typed in for each metal.
   def update
-    permitted = params.fetch(:zakat, {}).permit(:nisab_basis, :calendar, :gold_price_override, :silver_price_override)
+    permitted = params.fetch(:zakat, {}).permit(
+      :nisab_basis, :gold_nisab_grams, :calendar, :debt_mode, :include_interest, :crypto_status,
+      :gold_price_override, :silver_price_override
+    )
     Current.user.update_zakat_preferences(permitted.to_h.symbolize_keys)
     redirect_to zakat_path
   end
 
-  # Marks the Zakat on the open cycle as paid.
+  # Marks the Zakat on the cycles that can be paid now as paid.
   def pay
     tracker = Zakat::Tracker.new(Current.user)
     tracker.refresh!

@@ -789,7 +789,25 @@ class User < ApplicationRecord
   end
 
   def zakat_nisab_basis
-    preferences&.dig("zakat_nisab_basis").presence_in(Zakat::NISAB_BASES) || "gold"
+    preferences&.dig("zakat_nisab_basis").presence_in(Zakat::NISAB_BASES) || "lowest"
+  end
+
+  # Grams of gold in the nisab for the schools that do not count it in their own weights.
+  def zakat_gold_nisab_grams
+    preferences&.dig("zakat_gold_nisab_grams").to_i.then { |g| Zakat::GOLD_NISAB_OPTIONS.include?(g) ? g : Zakat::GOLD_NISAB_OPTIONS.first }
+  end
+
+  def zakat_debt_mode
+    preferences&.dig("zakat_debt_mode").presence_in(Zakat::DEBT_MODES) || "due_within_hawl_only"
+  end
+
+  # Interest earned is forbidden money, so it stays out of the base unless this is on.
+  def zakat_include_interest?
+    preferences&.dig("zakat_include_interest") == true
+  end
+
+  def zakat_crypto_status
+    preferences&.dig("zakat_crypto_status").presence_in(Zakat::CRYPTO_STATUSES) || "needs_scholar"
   end
 
   # A price per gram (family currency) the user typed in, used in place of the
@@ -810,7 +828,8 @@ class User < ApplicationRecord
     with_locked_preferences { |prefs| prefs["zakat_evaluated_on"] = date.iso8601 }
   end
 
-  # @param attrs [Hash] any of :enabled, :madhhab, :calendar, :nisab_basis, :gold_price_override, :silver_price_override
+  # @param attrs [Hash] any of :enabled, :madhhab, :calendar, :nisab_basis, :gold_nisab_grams, :debt_mode,
+  #   :include_interest, :crypto_status, :gold_price_override, :silver_price_override
   def update_zakat_preferences(attrs)
     with_locked_preferences do |prefs|
       if attrs.key?(:enabled)
@@ -819,6 +838,10 @@ class User < ApplicationRecord
       prefs["zakat_madhhab"] = attrs[:madhhab].presence_in(Zakat::MADHHABS) if attrs.key?(:madhhab)
       prefs["zakat_calendar"] = attrs[:calendar].presence_in(Zakat::CALENDARS) if attrs.key?(:calendar)
       prefs["zakat_nisab_basis"] = attrs[:nisab_basis].presence_in(Zakat::NISAB_BASES) if attrs.key?(:nisab_basis)
+      prefs["zakat_gold_nisab_grams"] = attrs[:gold_nisab_grams].to_i if attrs.key?(:gold_nisab_grams) && Zakat::GOLD_NISAB_OPTIONS.include?(attrs[:gold_nisab_grams].to_i)
+      prefs["zakat_debt_mode"] = attrs[:debt_mode].presence_in(Zakat::DEBT_MODES) if attrs.key?(:debt_mode)
+      prefs["zakat_include_interest"] = ActiveModel::Type::Boolean.new.cast(attrs[:include_interest]) == true if attrs.key?(:include_interest)
+      prefs["zakat_crypto_status"] = attrs[:crypto_status].presence_in(Zakat::CRYPTO_STATUSES) if attrs.key?(:crypto_status)
       %w[gold silver].each do |metal|
         key = :"#{metal}_price_override"
         next unless attrs.key?(key)

@@ -1,13 +1,25 @@
 # Keeps a user's Hawl cycles up to date.
 #
-# A cycle starts the first day the zakatable wealth reaches the nisab and
-# runs for one year (354 days on the Hijri calendar, 365 on the Gregorian).
-# If the wealth falls below the nisab meanwhile, the Hanafi school keeps the
-# year running, and the others reset it, so the next one starts when the
-# wealth is back above the nisab. When the year ends with the wealth above the
-# nisab, Zakat is due. Paying early closes the cycle and keeps the money it was
-# paid on out of the calculation until the year would have ended.
+# A year starts the first day the zakatable wealth reaches the nisab and runs
+# for one complete lunar year (see Zakat::Calculator#year_end). What happens
+# on the way depends on the school (Zakat::Rules):
+#
+# * Hanafi: one cycle. Money received joins it, a dip below the nisab does not
+#   matter, and only losing all the wealth breaks it. Zakat is due if the
+#   wealth is above the nisab when the year ends.
+# * Maliki, Shafi'i, Hanbali: every receipt (a salary, a gift, a sale) is a
+#   "lot" with its own year from the day it arrives, so there can be several
+#   cycles at once. A dip below the nisab breaks the years that are running; the
+#   Maliki and Shafi'i schools judge trade goods at the year end only.
+#   Spending takes from the newest lot first, so the old money keeps its year.
+#
+# Paying early closes a cycle and keeps the money it was paid on out of the
+# calculation until the year would have ended.
 class Zakat::Tracker
+  # A rise in cash smaller than this share of the nisab is taken to be growth
+  # of the money already held, not a new receipt.
+  RECEIPT_MINIMUM = BigDecimal("0.005")
+
   def initialize(user, calculator: Zakat::Calculator.new(user))
     @user = user
     @calculator = calculator
@@ -15,12 +27,21 @@ class Zakat::Tracker
 
   attr_reader :calculator
 
-  def open_cycle
-    @user.zakat_cycles.open.order(:started_on).last
+  def rules = calculator.rules
+
+  # Every cycle that is still running or due, oldest first.
+  def open_cycles
+    @user.zakat_cycles.open.order(:started_on).to_a
   end
 
-  # Judges every day since the last time, from the start of one Hawl back the
-  # first time, and updates the cycles.
+  # The one to show: a cycle that is due, otherwise the one ending first.
+  def open_cycle
+    cycles = open_cycles
+    cycles.find(&:due?) || cycles.min_by(&:ends_on)
+  end
+
+  # Judges every day since the last time, from one year back the first time,
+  # and updates the cycles.
   def refresh!
     nisab = calculator.nisab
     return unless nisab
@@ -29,55 +50,94 @@ class Zakat::Tracker
     from = [ @user.zakat_evaluated_on || today - calculator.hawl_days, today ].min
     history = Zakat::WealthHistory.new(calculator, from: from, to: today)
     exclusions = @user.zakat_cycles.paid.to_a
-    cycle = open_cycle
+
+    cycles = open_cycles
+    cycle = cycles.first
+    @previous_cash = history.cash(from)
 
     (from..today).each do |date|
-      wealth = history.raw_net(date) - excluded_on(exclusions, date)
-      wealth = [ wealth, 0.to_d ].max
-      cycle = advance(cycle, date, wealth, nisab)
+      wealth = [ history.raw_net(date) - excluded_on(exclusions, date), 0.to_d ].max
+      if rules.separate_receipts?
+        cycles = advance_lots(cycles, date, wealth, history.cash(date), history.trade(date), nisab)
+      else
+        cycle = advance_single(cycle, date, wealth, nisab)
+      end
     end
 
     @user.update_zakat_evaluated_on(today)
   end
 
-  # Zakat on money for the cycle that is open: nil when none is.
+  # Zakat on money for the cycles that are open: nil when there are none.
   def due_amount
-    cycle = open_cycle
-    return nil unless cycle
+    cycles = open_cycles
+    return nil if cycles.empty?
 
-    cycle.due? ? cycle.matured_net.to_d * calculator.money_rate : calculator.money_due
+    if rules.separate_receipts?
+      calculator.round_down(cycles.sum { |c| lot_net(c) } * calculator.money_rate)
+    else
+      cycle = cycles.find(&:due?) || cycles.first
+      cycle.due? ? calculator.round_down(cycle.matured_net.to_d * calculator.money_rate) : calculator.money_due
+    end
   end
 
-  # Closes the open cycle as paid, recording what contributed to it.
-  def pay!
-    cycle = open_cycle
-    return nil unless cycle
+  # Whether Zakat on this cycle may be paid now: once the year is complete, or
+  # early where the school allows it and the nisab is owned.
+  def payable?(cycle)
+    cycle.due? || (calculator.nisab_reached? && rules.early_payment_allowed?(cycle.days_left))
+  end
 
-    net = cycle.due? ? cycle.matured_net.to_d : calculator.net_wealth
-    amount = net * calculator.money_rate
-    cycle.update!(
-      status: "paid", paid_on: Date.current, paid_amount: amount, paid_net: net, currency: calculator.currency,
-      snapshot: snapshot_for(net, amount)
-    )
+  def payable_cycles = open_cycles.select { |c| payable?(c) }
+
+  # Closes what can be paid as paid, recording what contributed to it. Several
+  # lots paid together are logged as one payment on the first of them.
+  def pay!
+    payable = payable_cycles
+    return nil if payable.empty?
+
+    parts = payable.map do |cycle|
+      net = payable_net(cycle)
+      [ cycle, net, calculator.round_down(net * calculator.money_rate) ]
+    end
+    total_net = parts.sum { |_, net, _| net }
+    total_amount = parts.sum { |_, _, amount| amount }
+    snapshot = snapshot_for(total_net, total_amount, parts)
+
+    parts.each_with_index do |(cycle, net, amount), index|
+      cycle.update!(
+        status: "paid", paid_on: Date.current, paid_amount: amount, paid_net: net, currency: calculator.currency,
+        snapshot: index.zero? ? snapshot : { "grouped" => true }
+      )
+    end
     refresh!
-    cycle
+    parts.first.first
   end
 
   private
-    def hanafi? = @user.zakat_madhhab == "hanafi"
+    def hanafi? = rules.hanafi?
+
+    def lot_net(cycle) = cycle.due? ? cycle.matured_net.to_d : cycle.lot_net.to_d
+
+    def payable_net(cycle)
+      return lot_net(cycle) if rules.separate_receipts?
+
+      cycle.due? ? cycle.matured_net.to_d : calculator.net_wealth
+    end
 
     def excluded_on(cycles, date)
       cycles.select { |c| c.paid_on <= date && date < c.ends_on }.sum { |c| c.paid_net.to_d }
     end
 
-    def advance(cycle, date, wealth, nisab)
-      if cycle.nil?
-        return nil if wealth < nisab
+    def start_cycle(date, lot_net: nil)
+      @user.zakat_cycles.create!(
+        started_on: date, ends_on: calculator.year_end(date), calendar: calculator.calendar,
+        madhhab: @user.zakat_madhhab, status: "active", lot_net: lot_net
+      )
+    end
 
-        @user.zakat_cycles.create!(
-          started_on: date, ends_on: date + calculator.hawl_days, calendar: calculator.calendar,
-          madhhab: @user.zakat_madhhab, status: "active"
-        )
+    # One cycle for the whole wealth (Hanafi, or no school chosen).
+    def advance_single(cycle, date, wealth, nisab)
+      if cycle.nil?
+        wealth < nisab ? nil : start_cycle(date)
       elsif cycle.status == "active"
         if date >= cycle.ends_on
           if wealth >= nisab
@@ -87,7 +147,10 @@ class Zakat::Tracker
             cycle.update!(status: hanafi? ? "lapsed" : "broken")
             nil
           end
-        elsif wealth < nisab && !hanafi?
+        elsif hanafi? && wealth.zero?
+          cycle.update!(status: "broken")
+          nil
+        elsif rules.dip_breaks_year? && wealth < nisab
           cycle.update!(status: "broken")
           nil
         else
@@ -98,19 +161,89 @@ class Zakat::Tracker
       end
     end
 
-    def snapshot_for(net, amount)
-      {
+    # One cycle per receipt. Returns the cycles still open.
+    def advance_lots(cycles, date, wealth, cash, trade, nisab)
+      cycles.each { |c| c.update!(lot_net: wealth) if c.status == "active" && c.lot_net.nil? }
+
+      cycles.select { |c| c.status == "active" && date >= c.ends_on }.each do |c|
+        if wealth >= nisab
+          c.update!(status: "due", matured_on: date, matured_net: c.lot_net)
+        else
+          c.update!(status: "broken")
+        end
+      end
+
+      if wealth < nisab && !trade_dominant?(wealth, trade)
+        cycles.select { |c| c.status == "active" }.each { |c| c.update!(status: "broken") }
+      end
+      cycles = cycles.select(&:open?)
+
+      delta = wealth - cycles.sum { |c| lot_net(c) }
+      if delta.positive? && wealth >= nisab
+        cycles = add_to_lots(cycles, date, delta, [ cash - @previous_cash, 0.to_d ].max, nisab)
+      elsif delta.negative?
+        cycles = take_from_lots(cycles, -delta)
+      end
+
+      @previous_cash = cash
+      cycles
+    end
+
+    # Maliki and Shafi'i judge trade goods at the year end only, so a dip does
+    # not break the year while trade goods are most of the wealth.
+    def trade_dominant?(wealth, trade)
+      rules.trade_judged_at_end? && trade.positive? && trade >= wealth - trade
+    end
+
+    # Cash that came in starts its own year; the rest of the rise is growth of
+    # what is already held and follows it.
+    def add_to_lots(cycles, date, delta, cash_in, nisab)
+      active = cycles.select { |c| c.status == "active" }
+      receipt = active.empty? ? delta : [ cash_in, delta ].min
+      receipt = 0.to_d if receipt < nisab * RECEIPT_MINIMUM && active.any?
+
+      cycles += [ start_cycle(date, lot_net: receipt) ] if receipt.positive?
+      growth = delta - receipt
+      if growth.positive?
+        newest = cycles.select { |c| c.status == "active" }.last
+        if newest
+          newest.update!(lot_net: newest.lot_net.to_d + growth)
+        else
+          cycles += [ start_cycle(date, lot_net: growth) ]
+        end
+      end
+      cycles
+    end
+
+    def take_from_lots(cycles, amount)
+      cycles.select { |c| c.status == "active" }.reverse_each do |c|
+        break unless amount.positive?
+
+        taken = [ c.lot_net.to_d, amount ].min
+        amount -= taken
+        remaining = c.lot_net.to_d - taken
+        remaining.positive? ? c.update!(lot_net: remaining) : c.update!(lot_net: 0, status: "broken")
+      end
+      cycles.select(&:open?)
+    end
+
+    def snapshot_for(net, amount, parts)
+      snapshot = {
         "rate" => calculator.money_rate.to_s,
         "nisab" => calculator.nisab.to_s,
         "total_wealth" => calculator.total_wealth.to_s,
         "debts" => calculator.debts.to_s,
         "net_wealth" => net.to_s,
         "amount" => amount.to_s,
+        "total_net" => net.to_s,
+        "total_amount" => amount.to_s,
         "paid_flag" => true,
         "lines" => calculator.wealth_lines.map { |l| { "name" => l.name, "amount" => l.amount.to_s, "paid" => true } },
         "excluded" => calculator.exclusions.map { |c| { "paid_on" => c.paid_on.iso8601, "amount" => c.paid_net.to_s } },
         "herds" => calculator.herds.map { |h| { "name" => h.account.name, "category" => h.category, "count" => h.count, "due" => h.due } },
         "harvests" => calculator.harvests.map { |h| { "name" => h.account.name, "kg" => h.kg.to_s, "irrigation" => h.irrigation, "due_kg" => h.due_kg.to_s } }
       }
+      snapshot["lots"] = parts.map { |c, n, a| { "started_on" => c.started_on.iso8601, "ends_on" => c.ends_on.iso8601, "net" => n.to_s, "amount" => a.to_s } } if rules.separate_receipts?
+      snapshot
     end
 end

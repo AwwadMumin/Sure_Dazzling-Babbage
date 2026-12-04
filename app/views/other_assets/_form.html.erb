@@ -16,6 +16,32 @@
               hint: t("zakat.animals_count_hint"),
               min: 0, step: 1 %>
         </div>
+        <div class="hidden space-y-2" data-zakat-fields-target="section" data-show-when="gold silver">
+          <%= asset_form.number_field :zakat_quantity,
+              label: t("zakat.metal_weight_label"),
+              hint: t("zakat.metal_weight_hint"),
+              min: 0, step: "any" %>
+          <%= asset_form.select :zakat_metal_use,
+              Zakat::METAL_USES.map { |use| [ t("zakat.metal_uses.#{use}"), use ] },
+              { label: t("zakat.metal_use_label"), include_blank: false } %>
+        </div>
+        <div class="hidden" data-zakat-fields-target="section" data-show-when="gold">
+          <%= asset_form.select :zakat_karat,
+              Zakat::KARATS.map { |karat| [ "#{karat}k", karat ] },
+              { label: t("zakat.karat_label"), include_blank: false } %>
+        </div>
+        <div class="hidden space-y-2" data-zakat-fields-target="section" data-show-when="money_owed">
+          <%= asset_form.select :zakat_debtor_status,
+              Zakat::DEBTOR_STATUSES.map { |status| [ t("zakat.debtor_statuses.#{status}"), status ] },
+              { label: t("zakat.debtor_status_label"), include_blank: false } %>
+          <%= asset_form.select :zakat_debt_origin,
+              Zakat::DEBT_ORIGINS.map { |origin| [ t("zakat.debt_origins.#{origin}"), origin ] },
+              { label: t("zakat.debt_origin_label"), include_blank: false } %>
+          <%= asset_form.select :zakat_debt_deferred,
+              [ [ t("zakat.no_option"), false ], [ t("zakat.yes_option"), true ] ],
+              { label: t("zakat.debt_deferred_label"), include_blank: false } %>
+          <%= asset_form.date_field :zakat_debt_since, label: t("zakat.debt_since_label") %>
+        </div>
         <div class="hidden space-y-2" data-zakat-fields-target="section" data-show-when="crops">
           <%= asset_form.number_field :zakat_quantity,
               label: t("zakat.crop_kg_label"),

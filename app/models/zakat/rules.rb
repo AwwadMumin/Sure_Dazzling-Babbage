@@ -1,33 +1,91 @@
-# The Zakat thresholds and rates for one madhhab. Every madhhab starts from the
-# same figures; change a school's entry in OVERRIDES to give it its own.
+# The Zakat rules of one madhhab: thresholds, how the year is judged, how
+# debts and money owed are treated. The figures for crops and livestock are
+# the same for every school; the rest follows ZAKAT_INDIVIDUAL_RULES v3.
 class Zakat::Rules
   DEFAULTS = {
     crop_threshold_kg: 650,
     crop_rates: { "rain" => BigDecimal("0.10"), "mixed" => BigDecimal("0.075"), "paid" => BigDecimal("0.05") },
-    livestock_thresholds: { "camels" => 5, "cows" => 30, "sheep" => 40 },
-    # Debts the family owes are taken off the zakatable money.
-    deduct_debts: true
+    livestock_thresholds: { "camels" => 5, "cows" => 30, "sheep" => 40 }
   }.freeze
 
-  OVERRIDES = {
-    "hanafi" => {},
-    "maliki" => {},
-    "shafii" => {},
-    "hanbali" => {}
+  # hawl:       how a dip below the nisab during the year is judged
+  #               :both_ends   only the start and the end matter; losing everything breaks it
+  #               :whole_year  the nisab must hold all year
+  #               :cash_whole_year  as :whole_year, but trade goods are judged at the year end only
+  # receipts:   :join   money received joins the open year
+  #             :separate   every receipt has its own year from the day it arrives
+  # debts:      :all_types  a debt blocks Zakat on all wealth
+  #             :cash_only  a debt blocks Zakat on cash only
+  #             :none       a debt never blocks Zakat
+  # early_days: how long before the year ends Zakat may be paid; nil = no limit
+  PROFILES = {
+    "hanafi" => { hawl: :both_ends, receipts: :join, debts: :all_types, early_days: nil, worn_jewelry: true },
+    "maliki" => { hawl: :cash_whole_year, receipts: :separate, debts: :cash_only, early_days: 30, worn_jewelry: false },
+    "shafii" => { hawl: :cash_whole_year, receipts: :separate, debts: :none, early_days: 365, worn_jewelry: false },
+    "hanbali" => { hawl: :whole_year, receipts: :separate, debts: :all_types, early_days: 730, worn_jewelry: false },
+    # No school chosen yet: one year, reset by a dip, debts deducted.
+    nil => { hawl: :whole_year, receipts: :join, debts: :all_types, early_days: nil, worn_jewelry: false }
   }.freeze
+
+  # How money owed to the family is treated.
+  #   mode:  :yearly         counted with the wealth every year
+  #          :at_collection  counted when it is collected
+  #          :none           no Zakat; a new year starts when it is collected
+  #          :needs_scholar  the sources disagree, so it is left out of the total
+  #   years: :all (every year it was owed) or :one
+  Receivable = Data.define(:mode, :years)
 
   def self.for(madhhab)
-    new(OVERRIDES.key?(madhhab) ? madhhab : nil)
+    new(PROFILES.key?(madhhab) ? madhhab : nil)
   end
 
   attr_reader :madhhab
 
   def initialize(madhhab)
     @madhhab = madhhab
-    @config = DEFAULTS.deep_merge(OVERRIDES.fetch(madhhab, {}))
+    @config = DEFAULTS
+    @profile = PROFILES.fetch(madhhab)
   end
 
-  def deduct_debts? = @config[:deduct_debts]
+  def hanafi? = madhhab == "hanafi"
+  def hawl = @profile[:hawl]
+  def separate_receipts? = @profile[:receipts] == :separate
+  def debt_effect = @profile[:debts]
+  def worn_jewelry_counts? = @profile[:worn_jewelry]
+
+  # A dip below the nisab breaks the year in this school.
+  def dip_breaks_year? = hawl != :both_ends
+  # Trade goods are judged at the year end only.
+  def trade_judged_at_end? = hawl == :cash_whole_year
+
+  # Days before the year ends that Zakat may still be paid early; nil for no limit.
+  def early_payment_days = @profile[:early_days]
+
+  def early_payment_allowed?(days_left)
+    early_payment_days.nil? || days_left <= early_payment_days
+  end
+
+  # Grams of pure metal in the nisab.
+  def nisab_grams(metal, gold_grams: nil)
+    return gold_grams.to_d if metal == "gold" && gold_grams && !hanafi?
+
+    Zakat::NISAB_GRAMS.fetch(hanafi? ? "hanafi" : "default").fetch(metal)
+  end
+
+  # `status` and `origin` are a Zakat::DEBTOR_STATUSES / DEBT_ORIGINS value.
+  def receivable(status, origin, deferred: false)
+    return Receivable.new(:none, :one) if origin == "gift_or_inheritance"
+
+    case madhhab
+    when "hanafi" then hanafi_receivable(status, origin)
+    when "maliki" then Receivable.new(origin == "dowry_khul_diya" ? :none : :at_collection, :one)
+    when "shafii" then shafii_receivable(status, deferred)
+    when "hanbali" then hanbali_receivable(status)
+    else Receivable.new(:yearly, :all)
+    end
+  end
+
+  def deduct_debts? = debt_effect != :none
 
   def crop_threshold_kg = @config[:crop_threshold_kg]
 
@@ -94,5 +152,29 @@ class Zakat::Rules
     def best_combination(count, size_a, size_b)
       (0..count / size_b).map { |b| [ (count - b * size_b) / size_a, b ] }
                          .min_by { |a, b| [ count - a * size_a - b * size_b, -b ] }
+    end
+
+    # Abu Hanifa's grades: a loan or the price of trade goods is strong; the
+    # price of other goods is medium (its threshold is disputed); a dowry is weak.
+    def hanafi_receivable(status, origin)
+      return Receivable.new(:none, :one) if status == "denied_no_proof"
+      return Receivable.new(:needs_scholar, :all) if status == "denied_with_proof"
+
+      case origin
+      when "dowry_khul_diya" then Receivable.new(:none, :one)
+      when "non_trade_sale" then Receivable.new(:needs_scholar, :all)
+      else Receivable.new(:at_collection, :all)
+      end
+    end
+
+    def shafii_receivable(status, deferred)
+      solvent = status == "solvent_acknowledged"
+      Receivable.new(solvent && !deferred ? :yearly : :at_collection, :all)
+    end
+
+    def hanbali_receivable(status)
+      return Receivable.new(:needs_scholar, :all) if status == "denied_no_proof"
+
+      Receivable.new(:at_collection, :all)
     end
 end

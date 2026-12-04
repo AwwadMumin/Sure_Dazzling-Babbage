@@ -1,30 +1,59 @@
 require "test_helper"
 
 class Zakat::TrackerTest < ActiveSupport::TestCase
-  FakeCalculator = Struct.new(:nisab, :hawl_days, :calendar, :money_rate, :currency, keyword_init: true)
+  # Just enough of Zakat::Calculator for the tracker.
+  class FakeCalculator
+    attr_reader :rules, :nisab, :hawl_days, :calendar, :money_rate, :currency
 
-  # Net wealth per day, as the wealth history would report it.
+    def initialize(madhhab)
+      @rules = Zakat::Rules.for(madhhab)
+      @nisab = 1000.to_d
+      @hawl_days = 10
+      @calendar = "hijri"
+      @money_rate = BigDecimal("0.025")
+      @currency = "USD"
+    end
+
+    def year_end(date) = date + 10
+    def round_down(amount) = amount.to_d.floor(2)
+    def nisab_reached? = true
+    def net_wealth = 4000.to_d
+    def total_wealth = 4000.to_d
+    def debts = 0.to_d
+    def wealth_lines = []
+    def exclusions = []
+    def herds = []
+    def harvests = []
+  end
+
+  # Net wealth per day, as the wealth history would report it. Cash follows
+  # the wealth unless told otherwise; trade goods are none unless told.
   class FakeHistory
-    def initialize(by_date, default)
+    def initialize(by_date, default, cash_by_date: {}, trade_by_date: {})
       @by_date = by_date
       @default = default
+      @cash_by_date = cash_by_date
+      @trade_by_date = trade_by_date
     end
 
     def raw_net(date) = @by_date.fetch(date, @default)
+    def cash(date) = @cash_by_date.fetch(date) { raw_net(date) }
+    def trade(date) = @trade_by_date.fetch(date, 0.to_d)
   end
 
   setup do
     @user = users(:family_admin)
     @user.zakat_cycles.destroy_all
     @today = Date.current
-    @calculator = FakeCalculator.new(nisab: 1000.to_d, hawl_days: 10, calendar: "hijri", money_rate: BigDecimal("0.025"), currency: "USD")
   end
 
-  def track(madhhab, wealth_by_offset, default: 0)
+  def track(madhhab, wealth_by_offset, default: 0, trade: {})
     @user.update_zakat_preferences(enabled: true, madhhab: madhhab)
     @user.update_zakat_evaluated_on(@today - 20)
     by_date = wealth_by_offset.transform_keys { |offset| @today + offset }
-    Zakat::WealthHistory.stubs(:new).returns(FakeHistory.new(by_date, default.to_d))
+    trade_by_date = trade.transform_keys { |offset| @today + offset }.transform_values(&:to_d)
+    Zakat::WealthHistory.stubs(:new).returns(FakeHistory.new(by_date, default.to_d, trade_by_date: trade_by_date))
+    @calculator = FakeCalculator.new(madhhab)
     Zakat::Tracker.new(@user.reload, calculator: @calculator).refresh!
     @user.zakat_cycles.order(:started_on)
   end
@@ -64,13 +93,6 @@ class Zakat::TrackerTest < ActiveSupport::TestCase
 
   test "paying early records the payment and leaves the money out until the year would have ended" do
     track("maliki", (-5..0).to_h { |o| [ o, 4000 ] })
-    @calculator.define_singleton_method(:net_wealth) { 4000.to_d }
-    @calculator.define_singleton_method(:total_wealth) { 4000.to_d }
-    @calculator.define_singleton_method(:debts) { 0.to_d }
-    @calculator.define_singleton_method(:wealth_lines) { [] }
-    @calculator.define_singleton_method(:exclusions) { [] }
-    @calculator.define_singleton_method(:herds) { [] }
-    @calculator.define_singleton_method(:harvests) { [] }
 
     paid = Zakat::Tracker.new(@user.reload, calculator: @calculator).pay!
 
@@ -79,5 +101,62 @@ class Zakat::TrackerTest < ActiveSupport::TestCase
     assert_equal 4000, paid.paid_net
     assert paid.excluding?(@today)
     assert_not paid.excluding?(paid.ends_on)
+  end
+
+  test "Hanafi loses the year only when all the wealth is gone" do
+    wealth = (-15..-12).to_h { |o| [ o, 5000 ] }.merge(-11 => 0)
+    cycles = track("hanafi", wealth, default: 0)
+
+    assert_equal %w[broken], cycles.map(&:status)
+  end
+
+  test "Hanafi joins money received into the one year" do
+    cycles = track("hanafi", (-8..-4).to_h { |o| [ o, 3000 ] }.merge((-3..0).to_h { |o| [ o, 5000 ] }))
+
+    assert_equal 1, cycles.size
+    assert_equal @today - 8, cycles.first.started_on
+  end
+
+  test "the other schools give money received its own year" do
+    %w[maliki shafii hanbali].each do |madhhab|
+      @user.zakat_cycles.destroy_all
+      cycles = track(madhhab, (-8..-4).to_h { |o| [ o, 3000 ] }.merge((-3..0).to_h { |o| [ o, 5000 ] }))
+
+      assert_equal 2, cycles.size, madhhab
+      assert_equal [ 3000, 2000 ], cycles.map { |c| c.lot_net.to_i }, madhhab
+      assert_equal [ @today - 8, @today - 3 ], cycles.map(&:started_on), madhhab
+    end
+  end
+
+  test "spending takes from the newest receipt first" do
+    wealth = (-8..-4).to_h { |o| [ o, 3000 ] }.merge((-3..-2).to_h { |o| [ o, 5000 ] }).merge((-1..0).to_h { |o| [ o, 4000 ] })
+    cycles = track("maliki", wealth)
+
+    assert_equal [ 3000, 1000 ], cycles.map { |c| c.lot_net.to_i }
+  end
+
+  test "Maliki and Shafi'i judge trade goods at the year end, so a dip does not break the year" do
+    wealth = (-8..-5).to_h { |o| [ o, 5000 ] }.merge((-4..0).to_h { |o| [ o, 100 ] })
+    trade = (-8..0).to_h { |o| [ o, o < -4 ? 5000 : 100 ] }
+
+    assert_equal %w[active], track("maliki", wealth, trade: trade).map(&:status)
+    @user.zakat_cycles.destroy_all
+    assert_equal %w[broken], track("hanbali", wealth, trade: trade).map(&:status)
+  end
+
+  test "a lot falls due at the end of its year if the nisab still holds" do
+    cycles = track("maliki", (-12..0).to_h { |o| [ o, 5000 ] })
+
+    assert_equal "due", cycles.first.status
+    assert_equal 5000, cycles.first.matured_net
+  end
+
+  test "Maliki allows early payment only in the last month" do
+    rules = Zakat::Rules.for("maliki")
+
+    assert rules.early_payment_allowed?(30)
+    assert_not rules.early_payment_allowed?(31)
+    assert Zakat::Rules.for("hanafi").early_payment_allowed?(1000)
+    assert Zakat::Rules.for("hanbali").early_payment_allowed?(354)
   end
 end

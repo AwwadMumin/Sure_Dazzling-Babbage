@@ -9,6 +9,8 @@
     <% payments.each do |payment| %>
       <% snapshot = payment.snapshot %>
       <% currency = payment.currency %>
+      <% net = (snapshot["total_net"] || payment.paid_net).to_d %>
+      <% amount = (snapshot["total_amount"] || payment.paid_amount).to_d %>
       <%= render DS::Card.new(class: "gap-4") do %>
         <div class="flex items-start justify-between gap-4">
           <div>
@@ -33,8 +35,11 @@
           <% snapshot.fetch("excluded", []).each do |paid| %>
             <%= render DS::DetailRow.new(label: t("zakat.logs.excluded", date: format_date(Date.iso8601(paid["paid_on"]))), value: format_money(Money.new(-paid["amount"].to_d, currency)), value_class: "privacy-sensitive") %>
           <% end %>
-          <%= render DS::DetailRow.new(label: t("zakat.show.net_wealth"), value: format_money(Money.new(payment.paid_net, currency)), value_class: "privacy-sensitive") %>
-          <%= render DS::DetailRow.new(label: t("zakat.logs.amount_paid", rate: number_to_percentage(snapshot["rate"].to_d * 100, precision: 3, strip_insignificant_zeros: true)), value: format_money(Money.new(payment.paid_amount, currency)), value_class: "privacy-sensitive font-medium text-primary") %>
+          <%= render DS::DetailRow.new(label: t("zakat.show.net_wealth"), value: format_money(Money.new(net, currency)), value_class: "privacy-sensitive") %>
+          <%= render DS::DetailRow.new(label: t("zakat.logs.amount_paid", rate: number_to_percentage(snapshot["rate"].to_d * 100, precision: 3, strip_insignificant_zeros: true)), value: format_money(Money.new(amount, currency)), value_class: "privacy-sensitive font-medium text-primary") %>
+          <% snapshot.fetch("lots", []).each do |lot| %>
+            <%= render DS::DetailRow.new(label: t("zakat.logs.lot", started: format_date(Date.iso8601(lot["started_on"])), ends: format_date(Date.iso8601(lot["ends_on"]))), value: format_money(Money.new(lot["amount"].to_d, currency)), value_class: "privacy-sensitive") %>
+          <% end %>
           <% snapshot.fetch("herds", []).each do |herd| %>
             <%= render DS::DetailRow.new(label: t("zakat.show.herd_label", name: herd["name"], category: t("zakat.categories.#{herd["category"]}"), count: herd["count"]),
                                          value: herd["due"].any? ? herd["due"].map { |animal, n| t("zakat.animals.#{animal}", count: n) }.to_sentence : t("zakat.show.nothing_due")) %>

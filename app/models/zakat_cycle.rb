@@ -5,7 +5,9 @@
 # (fell below the nisab, which resets the year for every school but Hanafi).
 #
 # A paid cycle keeps what contributed to it in `snapshot`, and its
-# `paid_net` is left out of later calculations until `ends_on`.
+# `paid_net` is left out of later calculations until `ends_on`. For the
+# schools that give each receipt its own year, a cycle is one receipt and
+# `lot_net` is the money it covers.
 class ZakatCycle < ApplicationRecord
   STATUSES = %w[active due paid lapsed broken].freeze
   OPEN_STATUSES = %w[active due].freeze
@@ -19,6 +21,8 @@ class ZakatCycle < ApplicationRecord
   scope :open, -> { where(status: OPEN_STATUSES) }
   scope :paid, -> { where(status: "paid") }
   scope :newest_first, -> { order(paid_on: :desc, started_on: :desc) }
+  # Payments made together are logged once, on the first of their cycles.
+  scope :logged, -> { where("zakat_cycles.snapshot ->> 'grouped' IS DISTINCT FROM 'true'") }
 
   def open? = OPEN_STATUSES.include?(status)
   def due? = status == "due"
