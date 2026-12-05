@@ -52,8 +52,17 @@ class Zakat::RulesVectorsTest < ActiveSupport::TestCase
     end
   end
 
+  # The ward is a dependant marked as under age; its money is judged alone.
   test "vector 07: a ward's money" do
-    skip "out of scope"
+    SCHOOLS.each do |school|
+      reset
+      prefs(madhhab: school)
+      ward = @user.zakat_dependants.create!(name: "Ward", relation: "child", minor: true)
+      ward.assign_accounts([ cash(30_000).id ])
+
+      assert_equal(school == "hanafi", ward.reload.exempt?, school)
+      assert_equal 750, Zakat::Calculator.new(ward).money_due, school unless ward.exempt?
+    end
   end
 
   test "vector 08: combining gold and silver" do
@@ -111,7 +120,7 @@ class Zakat::RulesVectorsTest < ActiveSupport::TestCase
   end
 
   test "vector 15: Hanafi debt collected in parts" do
-    skip "out of scope"
+    skip "Not modelled: a Hanafi debt is counted when collected in full, not in blocks of the nisab"
   end
 
   test "vector 16: Maliki combining by parts" do
@@ -142,11 +151,11 @@ class Zakat::RulesVectorsTest < ActiveSupport::TestCase
   end
 
   test "vector 18: died without paying" do
-    skip "out of scope"
+    skip "Not modelled: the app does not handle an estate"
   end
 
   test "vector 19: money lost after the hawl" do
-    skip "out of scope"
+    skip "Not modelled: a due year cannot be marked as lost"
   end
 
   test "vector 20: interest" do
@@ -187,15 +196,19 @@ class Zakat::RulesVectorsTest < ActiveSupport::TestCase
   end
 
   test "vector 24: joint account" do
-    skip "out of scope"
+    skip "Not modelled: a shared account counts wholly for its owner, with no shares"
   end
 
-  test "vector 25: Zakat al-Fitr" do
-    skip "out of scope"
+  test "vector 25: Zakat al-Fitr, family of 4" do
+    3.times { |i| @user.zakat_dependants.create!(name: "Child #{i}", relation: "child") }
+    { [ "shafii", "wheat" ] => 12, [ "hanafi", "wheat" ] => BigDecimal("6.5"), [ "hanafi", "dates" ] => 13 }.each do |(school, staple), kilos|
+      prefs(madhhab: school, family_enabled: true, fitr_staple: staple)
+      assert_equal kilos, Zakat::Fitr.new(@user.reload).total_kilos, "#{school} #{staple}"
+    end
   end
 
   test "vector 26: recipient check" do
-    skip "out of scope"
+    skip "Not modelled: the recipient is free text and is not checked"
   end
 
   test "the home and newly bought land are not set against a Maliki debt" do
