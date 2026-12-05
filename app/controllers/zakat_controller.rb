@@ -54,7 +54,7 @@ class ZakatController < ApplicationController
     @currency = calculator.currency
     @recipients = Zakat::Recipients.all
     @accounts = Zakat::Donation.accounts_for(Current.user, @currency).order(:name)
-    return redirect_to zakat_path, alert: t("zakat.pay.nothing_due") unless @amount.positive?
+    redirect_to zakat_path, alert: t("zakat.pay.nothing_due") unless @amount.positive?
   end
 
   # Records the Zakat as paid to the chosen organisation, from the chosen account.
