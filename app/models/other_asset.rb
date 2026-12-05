@@ -23,15 +23,16 @@ class OtherAsset < ApplicationRecord
     owner_id = account&.owner_id
     return unless owner_id && livestock?
 
+    today = Time.use_zone(account.family.resolved_time_zone) { Date.current }
     row = { user_id: owner_id, other_asset_id: id, category: zakat_category }
     unless previously_new_record? || ZakatHeadCount.exists?(other_asset_id: id)
       since = zakat_held_since_before_last_save || zakat_held_since || created_at.to_date
-      if since < Date.current
+      if since < today
         ZakatHeadCount.record(**row, grazing_status: zakat_grazing_status_before_last_save, counted_on: since,
                                      count: zakat_quantity_before_last_save.to_i)
       end
     end
-    ZakatHeadCount.record(**row, grazing_status: zakat_grazing_status, counted_on: Date.current, count: count)
+    ZakatHeadCount.record(**row, grazing_status: zakat_grazing_status, counted_on: today, count: count)
   end
 
   class << self

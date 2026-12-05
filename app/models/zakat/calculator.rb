@@ -49,7 +49,16 @@ class Zakat::Calculator
   def nisab_basis = user.zakat_nisab_basis
 
   def metal_price_per_gram(metal)
-    (@price_date && stored_price(metal, @price_date)) || user.zakat_metal_price_override(metal) || Zakat::MetalPrice.per_gram(metal, currency)
+    (@price_date && stored_price(metal, @price_date)) || current_metal_price(metal)
+  end
+
+  # The price typed in, else the latest fetched. Looked up once: a replay values
+  # the metals on every past day and the stored cache read is slow.
+  def current_metal_price(metal)
+    @current_metal_prices ||= {}
+    return @current_metal_prices[metal] if @current_metal_prices.key?(metal)
+
+    @current_metal_prices[metal] = user.zakat_metal_price_override(metal) || Zakat::MetalPrice.per_gram(metal, currency)
   end
 
   # Runs the block with gold and silver valued as on `date`: the price kept for
@@ -201,28 +210,40 @@ class Zakat::Calculator
 
   # [cash-like, other, trade goods]: the cash part includes debts (negative).
   # Trade goods are part of `other`.
-  def component_parts(account, balance, cash_balance)
+  def component_parts(account, balance, cash_balance) = component_parts_for(account).call(balance, cash_balance)
+
+  # The same as `component_parts`, with everything that does not depend on the
+  # balances worked out once: a replay asks for the same account on every day.
+  def component_parts_for(account)
     rate = convert(1, account.currency)
-    cash = other = trade = 0.to_d
-    case account.accountable_type
-    when "Depository"
-      cash = balance if account.classification == "asset"
-    when "Investment"
-      if balance_only?(account)
-        other = trade = account.accountable.zakat_purpose == "trading" ? balance : 0
-      else
-        cash = cash_balance
-        other = trade = (balance - cash_balance) * trading_share(account)
+    liability = account.classification == "liability"
+    asset = account.classification == "asset"
+    kind = account.accountable_type
+    balance_only = kind == "Investment" && balance_only?(account)
+    trading = account.accountable.try(:zakat_purpose) == "trading"
+    for_sale = account.accountable.try(:zakat_purpose) == "for_sale"
+    share = kind == "Investment" && !balance_only ? trading_share(account) : 0
+    counts_owed = kind == "OtherAsset" && account.accountable.zakat_category == "money_owed" && receivable_for(account)&.treatment&.mode == :yearly
+    crypto = kind == "Crypto" && include_crypto?
+
+    lambda do |balance, cash_balance|
+      cash = other = trade = 0.to_d
+      case kind
+      when "Depository" then cash = balance if asset
+      when "Investment"
+        if balance_only
+          other = trade = trading ? balance : 0
+        else
+          cash = cash_balance
+          other = trade = (balance - cash_balance) * share
+        end
+      when "Vehicle", "Property" then other = trade = balance if for_sale
+      when "OtherAsset" then cash = balance if counts_owed
+      when "Crypto" then other = balance if crypto
       end
-    when "Vehicle", "Property"
-      other = trade = balance if account.accountable.zakat_purpose == "for_sale"
-    when "OtherAsset"
-      cash = balance if account.accountable.zakat_category == "money_owed" && receivable_for(account)&.treatment&.mode == :yearly
-    when "Crypto"
-      other = balance if include_crypto?
+      cash -= debt_component(account, balance) if liability
+      [ cash.to_d * rate, other.to_d * rate, trade.to_d * rate ]
     end
-    cash -= debt_component(account, balance) if account.classification == "liability"
-    [ cash.to_d * rate, other.to_d * rate, trade.to_d * rate ]
   end
 
   # --- Interest, crypto, things left out --------------------------------------

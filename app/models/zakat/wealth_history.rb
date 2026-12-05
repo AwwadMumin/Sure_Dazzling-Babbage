@@ -50,11 +50,12 @@ class Zakat::WealthHistory
 
     def build_series
       accounts = @calculator.accounts.select { |a| a.classification.present? }
-      rows = Balance.where(account_id: accounts.map(&:id), date: ..@to).order(:date).group_by(&:account_id)
+      rows = balance_rows(accounts.map(&:id))
 
       totals = { total: Hash.new(0.to_d), cash: Hash.new(0.to_d), trade: Hash.new(0.to_d) }
       accounts.each do |account|
         account_rows = rows.fetch(account.id, [])
+        parts = @calculator.component_parts_for(account)
         index = 0
         current = nil
         (@from..@to).each do |date|
@@ -70,12 +71,21 @@ class Zakat::WealthHistory
             next
           end
 
-          cash, other, trade = @calculator.component_parts(account, balance, cash_balance)
+          cash, other, trade = parts.call(balance, cash_balance)
           totals[:total][date] += cash + other
           totals[:cash][date] += cash
           totals[:trade][date] += trade
         end
       end
       totals
+    end
+
+    # The rows inside the window, and for each account the last row before it,
+    # which is what stands on the first day. Older rows are never read.
+    def balance_rows(ids)
+      columns = %i[account_id date balance cash_balance]
+      latest_before = Balance.where(account_id: ids, date: ...@from).select("DISTINCT ON (account_id) id").order(:account_id, date: :desc)
+      Balance.where(account_id: ids, date: @from..@to).or(Balance.where(id: latest_before))
+             .select(*columns).order(:date).group_by(&:account_id)
     end
 end
