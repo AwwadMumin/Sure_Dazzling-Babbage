@@ -42,7 +42,7 @@ class Zakat::Donation
         notes: "Zakat paid to #{@recipient.name}", entryable_type: "Transaction", entryable_attributes: {}
       )
       entry.save!
-      cycle.update!(snapshot: cycle.snapshot.merge("recipient" => { "id" => @recipient.id, "name" => @recipient.name },
+      cycle.update!(snapshot: (cycle.snapshot || {}).merge("recipient" => { "id" => @recipient.id, "name" => @recipient.name },
                                                     "entry_id" => entry.id))
     end
 
