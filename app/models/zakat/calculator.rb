@@ -303,9 +303,15 @@ class Zakat::Calculator
     @harvests ||= other_assets.select { |a| a.accountable.zakat_category == "crops" }.map do |account|
       kg = account.accountable.zakat_quantity.to_d
       irrigation = account.accountable.zakat_irrigation
-      payment = kind_payments.find { |p| p.kind == "crop" && p.account_id == account.id && p.quantity == kg && p.irrigation == irrigation }
+      payment = crop_payments.find { |p| p.account_id == account.id && p.quantity == kg }
       Harvest.new(account: account, kg: kg, irrigation: irrigation, due_kg: rules.crop_due_kg(kg, irrigation), payment: payment)
     end
+  end
+
+  # A harvest owes Zakat once, however long it is kept, so a crop payment does
+  # not run out. A different weight is taken to be a new harvest.
+  def crop_payments
+    @crop_payments ||= user.zakat_kind_payments.where(kind: "crop").newest_first.to_a
   end
 
   # Payments in kind whose year is not over.
@@ -334,7 +340,7 @@ class Zakat::Calculator
     end
 
     def create_kind_payment(attributes)
-      @kind_payments = nil
+      @kind_payments = @crop_payments = nil
       @herds = @harvests = nil
       user.zakat_kind_payments.create!(attributes.merge(paid_on: Date.current, ends_on: year_end(Date.current)))
     end

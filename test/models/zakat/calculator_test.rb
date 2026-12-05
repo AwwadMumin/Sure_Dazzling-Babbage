@@ -261,6 +261,12 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
     assert_equal farm.id, payment.account_id
     assert calc.harvests.sole.paid?
 
+    travel 800.days do
+      assert calc.harvests.sole.paid?, "a harvest owes Zakat once only"
+    end
+    farm.accountable.update!(zakat_irrigation: "paid")
+    assert calc.harvests.sole.paid?, "the same harvest"
+
     farm.accountable.update!(zakat_quantity: 2_000)
     assert calc.harvests.sole.owed?
     farm.destroy!
