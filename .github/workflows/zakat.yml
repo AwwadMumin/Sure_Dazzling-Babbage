@@ -52,6 +52,10 @@ jobs:
           bin/rails db:create
           bin/rails db:schema:load
 
+      # The page tests render the layout, which needs the stylesheet.
+      - name: Build the stylesheet
+        run: bin/rails tailwindcss:build
+
       - name: Zakat tests
         run: bin/rails test test/models/zakat test/controllers/zakat_controller_test.rb test/controllers/zakat_planning_controller_test.rb test/controllers/zakat_flags_test.rb test/controllers/pages_controller_test.rb
 
