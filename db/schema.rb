@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -1522,6 +1522,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_120000) do
     t.string "zakat_purpose", default: "long_term", null: false
     t.boolean "zakat_company_pays", default: false, null: false
     t.decimal "zakat_dividends", precision: 19, scale: 4
+    t.boolean "zakat_dividends_outside", default: false, null: false
   end
 
   create_table "invitations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -3321,6 +3322,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_120000) do
     t.datetime "updated_at", null: false
     t.boolean "company_pays", default: false, null: false
     t.decimal "dividends_amount", precision: 19, scale: 4
+    t.boolean "dividends_outside", default: false, null: false
     t.index ["account_id", "security_id"], name: "index_zakat_security_purposes_on_account_id_and_security_id", unique: true
     t.index ["account_id"], name: "index_zakat_security_purposes_on_account_id"
     t.index ["security_id"], name: "index_zakat_security_purposes_on_security_id"

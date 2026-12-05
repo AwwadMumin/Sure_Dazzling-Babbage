@@ -362,7 +362,13 @@ class Zakat::Calculator
     when :debts then accounts.select { |a| a.classification == "liability" }.map { |a| [ a.name, convert(debt_component(a, a.balance), a.currency) ] }
     else []
     end
-    items.reject { |_, amount| amount.zero? }.sort_by { |_, amount| -amount }.map { |name, amount| Item.new(name: name, amount: amount) }
+    items = items.reject { |_, amount| amount.zero? }.sort_by { |_, amount| -amount }.map { |name, amount| Item.new(name: name, amount: amount) }
+    return items unless key.to_sym == :long_term_stocks
+
+    # Shown with no amount of their own: they count as cash.
+    items + dividends_in_cash.map do |_, amount, _, name|
+      Item.new(name: I18n.t("zakat.dividends_in_cash", name: name, amount: Money.new(amount, currency).format), amount: 0.to_d)
+    end
   end
 
   # An account's balance in the family currency.
@@ -531,21 +537,35 @@ class Zakat::Calculator
       line(:long_term_stocks, dividend_items.sum { |_, amount| amount })
     end
 
-    # [account, dividends in the family currency] for each long-term stock the
-    # company does not pay Zakat on.
+    # [account, dividends in the family currency] for the dividends to count:
+    # those the owner says are not held in any account here. The rest are
+    # already in a cash balance and would count twice.
     def dividend_items
-      @dividend_items ||= begin
+      @dividend_items ||= entered_dividends.filter_map { |account, amount, outside, _| [ account, amount ] if outside }
+    end
+
+    # [account, amount, held outside, name] for every dividend entered on a
+    # long-term stock the company does not pay Zakat on.
+    def entered_dividends
+      @entered_dividends ||= begin
         held = holdings.select { |h| purpose_for(h) == "long_term" }.filter_map do |h|
           amount = holding_dividends(h)
-          [ h.account, convert(amount, h.account.currency) ] if amount
+          [ h.account, convert(amount, h.account.currency), dividends_outside?(h), h.name ] if amount
         end
         entered = long_term_accounts.filter_map do |a|
           amount = account_dividends(a)
-          [ a, convert(amount, a.currency) ] if amount
+          [ a, convert(amount, a.currency), a.accountable.zakat_dividends_outside, a.name ] if amount
         end
         held + entered
       end
     end
+
+    def dividends_outside?(holding)
+      record = purposes[[ holding.account_id, holding.security_id ]]
+      record&.dividends_amount ? record.dividends_outside : holding.account.accountable.zakat_dividends_outside
+    end
+
+    def dividends_in_cash = entered_dividends.reject { |_, amount, outside, _| outside || amount.zero? }
 
     def long_term_accounts
       of_type("Investment").select { |a| balance_only?(a) && a.accountable.zakat_purpose == "long_term" }

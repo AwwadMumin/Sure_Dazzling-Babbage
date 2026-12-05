@@ -54,6 +54,7 @@ class HoldingsController < ApplicationController
       if record.update(
         purpose: purpose,
         dividends_amount: (params.dig(:zakat, :dividends).presence if long_term),
+        dividends_outside: long_term && ActiveModel::Type::Boolean.new.cast(params.dig(:zakat, :dividends_outside)) == true,
         company_pays: long_term && ActiveModel::Type::Boolean.new.cast(params.dig(:zakat, :company_pays)) == true
       )
         flash[:notice] = t("zakat.holding_zakat_saved")

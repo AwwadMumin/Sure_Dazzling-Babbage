@@ -162,6 +162,9 @@ en:
     purpose_label: Purpose - Zakat
     investment_purpose_label: Stock purpose - Zakat
     investment_purpose_hint: Applies to the balance you enter and to any holding without its own purpose. Short-term counts the full value; long-term counts the dividends you enter.
+    dividends_outside_label: These dividends are not held in any account in Sure
+    dividends_outside_hint: Tick only then. Dividends already in a cash balance are counted there.
+    dividends_in_cash: "%{name}: %{amount} already in your cash balance"
     company_pays_label: Does the company pay Zakat for you?
     company_pays_hint: If it does, this stock is left out of your Zakat.
     company_pays_options:

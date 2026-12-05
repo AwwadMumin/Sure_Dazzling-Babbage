@@ -164,7 +164,7 @@
               ZakatSecurityPurpose::PURPOSES.map { |p| [ t("zakat.stock_purposes.#{p}"), p ] },
               { label: t("zakat.investment_purpose_label"), selected: purpose, include_blank: false },
               { data: { zakat_fields_target: "select", action: "zakat-fields#update" } } %>
-          <%= render "shared/zakat_stock_fields", form: form, dividends: :dividends, company_pays: :company_pays,
+          <%= render "shared/zakat_stock_fields", form: form, dividends: :dividends, company_pays: :company_pays, outside: :dividends_outside, outside_value: zakat_record ? zakat_record.dividends_outside : terms.zakat_dividends_outside,
               company_pays_value: zakat_record&.company_pays ? "1" : "0", dividends_value: zakat_record&.dividends_amount || terms.zakat_dividends %>
           <%= form.submit t("zakat.holding_zakat_save") %>
         <% end %>

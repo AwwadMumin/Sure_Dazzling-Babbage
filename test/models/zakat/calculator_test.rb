@@ -192,6 +192,16 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
     assert_equal 250, calc.money_due
   end
 
+  test "dividends already in a cash balance are not counted twice" do
+    cash(1_000)
+    account = stock(5_000, purpose: "long_term", dividends: 1_000, outside: false)
+    assert_equal 1_000, calc.total_wealth
+    assert_match "already in your cash balance", calc.line_items(:long_term_stocks).sole.name
+
+    account.accountable.update!(zakat_dividends_outside: true)
+    assert_equal 2_000, calc.total_wealth
+  end
+
   test "long-term stock owes Zakat on the dividends paid, not on its value" do
     stock(100_000, purpose: "long_term", dividends: 1_000)
     assert_equal 1_000, calc.total_wealth
@@ -220,10 +230,10 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
 
   test "a holding's own answers override the account's, and short-term holdings count in full" do
     account = @family.accounts.create!(name: "Broker", balance: 0, currency: @family.currency, owner: @user,
-                                       accountable: Investment.new(zakat_purpose: "long_term", zakat_dividends: 100))
+                                       accountable: Investment.new(zakat_purpose: "long_term", zakat_dividends: 100, zakat_dividends_outside: true))
     account.holdings.create!(security: securities(:aapl), date: Date.current, qty: 10, price: 1_000, amount: 10_000, currency: @family.currency)
     account.holdings.create!(security: securities(:msft), date: Date.current, qty: 10, price: 500, amount: 5_000, currency: @family.currency)
-    ZakatSecurityPurpose.create!(account: account, security: securities(:aapl), purpose: "long_term", dividends_amount: 300)
+    ZakatSecurityPurpose.create!(account: account, security: securities(:aapl), purpose: "long_term", dividends_amount: 300, dividends_outside: true)
     ZakatSecurityPurpose.create!(account: account, security: securities(:msft), purpose: "trading")
 
     assert_equal 5_000, calc.wealth_lines.find { |l| l.key == :trading_stocks }.amount
@@ -282,9 +292,9 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
     def calc = Zakat::Calculator.new(@user.reload)
 
     # An investment account entered as a single balance.
-    def stock(amount, purpose:, dividends: nil, company_pays: false)
+    def stock(amount, purpose:, dividends: nil, company_pays: false, outside: true)
       @family.accounts.create!(name: "Stock", balance: amount, currency: @family.currency, owner: @user,
-                               accountable: Investment.new(zakat_purpose: purpose, zakat_dividends: dividends, zakat_company_pays: company_pays))
+                               accountable: Investment.new(zakat_purpose: purpose, zakat_dividends: dividends, zakat_company_pays: company_pays, zakat_dividends_outside: outside))
     end
 
     def cash(amount)
