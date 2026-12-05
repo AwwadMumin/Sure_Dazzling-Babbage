@@ -60,7 +60,7 @@ class Zakat::Donation
     def category
       family = @user.family
       family.categories.find_by(name: I18n.t("zakat.category_name")) ||
-        family.categories.create!(name: I18n.t("zakat.category_name"), color: "#4da568", lucide_icon: "hand-heart")
+        family.categories.create!(name: I18n.t("zakat.category_name"), color: "#805dee", lucide_icon: "hand-heart")
     end
 
     def failure(error) = Result.new(ok: false, error: error, entry: nil, amount: nil)
