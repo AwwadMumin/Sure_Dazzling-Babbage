@@ -197,7 +197,26 @@ class Zakat::Tracker
         @user.zakat_debt_mode, @user.zakat_include_interest?, @user.zakat_crypto_status
       ]
 
-      "#{choices.join(",")}|#{Zakat::WealthHistory.fingerprint(calculator, before: before)}"
+      "#{choices.join(",")}|#{Zakat::WealthHistory.fingerprint(calculator, before: before)}|#{entered_fingerprint(before)}"
+    end
+
+    # What is typed in rather than synced: gold and silver, animals and crops,
+    # rent, what each stock is held for, and the exchange rates applied.
+    def entered_fingerprint(before)
+      accounts = calculator.accounts
+      items = accounts.select { |a| %w[OtherAsset Property Vehicle].include?(a.accountable_type) }.filter_map do |account|
+        values = account.accountable.attributes.select { |name, _| name.start_with?("zakat_") }.values
+        [ account.id, account.currency, *values.map(&:to_s) ] if values.any?(&:present?)
+      end
+      stocks = ZakatSecurityPurpose.where(account_id: accounts.map(&:id)).order(:id)
+                                   .pluck(:account_id, :security_id, :purpose, :company_pays, :dividends_amount, :dividends_outside)
+      investments = accounts.select { |a| a.accountable_type == "Investment" }.map do |account|
+        [ account.id, *account.accountable.attributes.select { |name, _| name.start_with?("zakat_") }.values.map(&:to_s) ]
+      end
+      rates = ExchangeRate.where(from_currency: accounts.map(&:currency).uniq - [ calculator.currency ], to_currency: calculator.currency, date: ...before)
+                          .pick(Arel.sql("COUNT(*)"), Arel.sql("COALESCE(SUM(rate), 0)"))
+
+      Digest::SHA256.hexdigest([ items.sort_by(&:first), stocks.map { |row| row.map(&:to_s) }, investments.sort_by(&:first), rates.map(&:to_s) ].to_json)
     end
 
     def replay(from, to, rebuild:)

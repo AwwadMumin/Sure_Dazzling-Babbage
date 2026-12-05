@@ -24,6 +24,28 @@ class Zakat::PastPricesTest < ActiveSupport::TestCase
     assert_not calc.price_estimated?("gold", Date.current - 7)
   end
 
+  test "editing a gold item replays the past" do
+    family = @user.family
+    gold = family.accounts.create!(name: "Gold", balance: 0, currency: family.currency, owner: @user,
+                                   accountable: OtherAsset.new(zakat_category: "gold", zakat_quantity: 500, zakat_karat: 24))
+    gold.update_columns(created_at: 40.days.ago)
+    refresh = -> { Zakat::Tracker.new(@user.reload).refresh! }
+    refresh.()
+    first = @user.zakat_cycles.pluck(:id)
+    assert first.any?
+
+    travel 1.day do
+      refresh.()
+      assert_includes @user.zakat_cycles.pluck(:id), first.sole, "nothing changed"
+    end
+
+    gold.accountable.update!(zakat_karat: 18)
+    travel 2.days do
+      refresh.()
+      assert_not_includes @user.zakat_cycles.pluck(:id), first.sole
+    end
+  end
+
   test "storing a day twice keeps the latest price" do
     2.times { |i| ZakatMetalPrice.store("silver", i + 1, "USD") }
     assert_equal [ 2 ], ZakatMetalPrice.where(metal: "silver").pluck(:price)
