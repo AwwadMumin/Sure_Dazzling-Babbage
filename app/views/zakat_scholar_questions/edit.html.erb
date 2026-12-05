@@ -5,7 +5,7 @@
       <p class="text-sm text-secondary whitespace-pre-line"><%= @question.body %></p>
       <div>
         <%= label_tag :answered_by, t(".answered_by"), class: "text-sm font-medium text-primary block mb-1" %>
-        <%= text_field_tag :answered_by, @question.answered_by, maxlength: 200, class: "form-field__input w-full text-sm" %>
+        <%= text_field_tag :answered_by, @question.answered_by, maxlength: 200, autocomplete: "off", class: "form-field__input w-full text-sm" %>
       </div>
       <div>
         <%= label_tag :answer, t(".answer"), class: "text-sm font-medium text-primary block mb-1" %>
