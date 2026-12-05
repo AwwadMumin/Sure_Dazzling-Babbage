@@ -3,7 +3,10 @@
 # the same for every school; the rest follows ZAKAT_INDIVIDUAL_RULES v3.
 class Zakat::Rules
   DEFAULTS = {
-    crop_threshold_kg: 650,
+    # 612 kg is the lowest reading of five awsuq; below the upper bound the
+    # result depends on which reading is followed.
+    crop_threshold_kg: 612,
+    crop_disputed_below_kg: 744,
     crop_rates: { "rain" => BigDecimal("0.10"), "mixed" => BigDecimal("0.075"), "paid" => BigDecimal("0.05") },
     livestock_thresholds: { "camels" => 5, "cows" => 30, "sheep" => 40 }
   }.freeze
@@ -96,6 +99,9 @@ class Zakat::Rules
   def deduct_debts? = debt_effect != :none
 
   def crop_threshold_kg = @config[:crop_threshold_kg]
+
+  # Owed on the threshold in use, but not on every reading of it.
+  def crop_disputed?(kg) = kg.to_d >= crop_threshold_kg && kg.to_d < @config[:crop_disputed_below_kg]
 
   def crop_rate(irrigation) = @config[:crop_rates].fetch(irrigation, @config[:crop_rates]["rain"])
 

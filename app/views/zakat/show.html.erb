@@ -144,17 +144,27 @@
                 </div>
               <% end %>
               <% if cycle && @can_pay %>
-                <%= render DS::Button.new(
-                      text: t(".pay"),
-                      href: pay_zakat_path,
-                      method: :post,
-                      confirm: CustomConfirm.new(
-                        title: t(".pay_confirm_title"),
-                        body: t(cycle.due? ? ".pay_confirm_due" : ".pay_confirm_body", amount: money.(@payable_amount, precision: 2), date: format_date(cycle.ends_on)),
-                        btn_text: t(".pay")
-                      ),
-                      full_width: true
-                    ) %>
+                <div class="grid grid-cols-2 gap-2">
+                  <%= render DS::Button.new(
+                        text: t(".pay"),
+                        href: pay_zakat_path,
+                        method: :post,
+                        confirm: CustomConfirm.new(
+                          title: t(".pay_confirm_title"),
+                          body: t(cycle.due? ? ".pay_confirm_due" : ".pay_confirm_body", amount: money.(@payable_amount, precision: 2), date: format_date(cycle.ends_on)),
+                          btn_text: t(".pay")
+                        ),
+                        variant: :outline,
+                        full_width: true
+                      ) %>
+                  <%= render DS::Button.new(
+                        text: t(".donate"),
+                        icon: "hand-heart",
+                        href: donation_zakat_path,
+                        frame: :modal,
+                        full_width: true
+                      ) %>
+                </div>
               <% elsif cycle %>
                 <%= render DS::Alert.new(message: t(".pay_too_early", days: calc.rules.early_payment_days), variant: :info) %>
               <% end %>
@@ -241,6 +251,7 @@
                   <%= render "zakat/due_row", icon: "wheat",
                       label: t(".harvest_label", name: harvest.account.name, kg: number_with_delimiter(harvest.kg.round(2)), irrigation: t("zakat.irrigations.#{harvest.irrigation}")),
                       value: harvest.due_kg.positive? ? t(".kilos", kg: number_with_delimiter(harvest.due_kg.round(2))) : t(".nothing_due"),
+                      note: (t(".crop_disputed") if calc.rules.crop_disputed?(harvest.kg)),
                       paid_on: harvest.payment&.paid_on,
                       pay_path: (pay_kind_zakat_path(kind: "crop", account_id: harvest.account.id) if harvest.owed?) %>
                 <% end %>

@@ -510,6 +510,8 @@ Rails.application.routes.draw do
   resource :zakat, only: %i[show update], controller: "zakat" do
     post :pay
     post :pay_kind
+    get :donation
+    post :donate
   end
 
   resources :budgets, only: %i[index show edit update], param: :month_year do

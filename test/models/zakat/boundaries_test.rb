@@ -31,8 +31,8 @@ class Zakat::BoundariesTest < ActiveSupport::TestCase
   end
 
   test "crops just below the threshold owe nothing" do
-    assert_equal 0, @rules.crop_due_kg(BigDecimal("649.99"), "rain")
-    assert_equal 65, @rules.crop_due_kg(650, "rain")
+    assert_equal 0, @rules.crop_due_kg(BigDecimal("611.99"), "rain")
+    assert_equal BigDecimal("61.2"), @rules.crop_due_kg(612, "rain")
   end
 
   private

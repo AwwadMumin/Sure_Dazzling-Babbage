@@ -41,6 +41,16 @@ class Zakat::OtherAssetFieldsTest < ActiveSupport::TestCase
     end
   end
 
+  test "a quantity that is not a number is refused, also over a zero" do
+    asset = OtherAsset.new(zakat_category: "sheep", zakat_quantity: "abc")
+    assert_not asset.valid?
+    assert asset.errors.of_kind?(:zakat_quantity, :not_a_number)
+
+    asset = OtherAsset.create!(zakat_category: "sheep", zakat_quantity: 0)
+    asset.zakat_quantity = "abc"
+    assert_not asset.valid?
+  end
+
   private
     def asset(category, quantity, irrigation = nil)
       OtherAsset.new(zakat_category: category, zakat_quantity: quantity, zakat_irrigation: irrigation)

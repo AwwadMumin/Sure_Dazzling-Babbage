@@ -4,14 +4,17 @@ class Zakat::RulesTest < ActiveSupport::TestCase
   setup { @rules = Zakat::Rules.for("hanafi") }
 
   test "crops owe nothing below the threshold" do
-    assert_equal 0, @rules.crop_due_kg(649, "rain")
+    assert_equal 0, @rules.crop_due_kg(611, "rain")
   end
 
   test "crops owe the irrigation rate on the whole harvest from the threshold" do
     assert_equal 100, @rules.crop_due_kg(1000, "rain")
     assert_equal 75, @rules.crop_due_kg(1000, "mixed")
     assert_equal 50, @rules.crop_due_kg(1000, "paid")
-    assert_equal 65, @rules.crop_due_kg(650, "rain")
+    assert_equal 63, @rules.crop_due_kg(630, "rain")
+    assert @rules.crop_disputed?(630)
+    assert_not @rules.crop_disputed?(744)
+    assert_not @rules.crop_disputed?(600)
   end
 
   test "herds owe nothing below their threshold" do

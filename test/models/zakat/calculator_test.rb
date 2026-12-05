@@ -248,8 +248,15 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
     assert_not calc.herds.sole.owed?
     assert_nil calc.pay_in_kind!("livestock", "sheep")
 
+    flock.accountable.update!(zakat_quantity: 41)
+    assert calc.herds.sole.paid?, "the same animals are owed on it"
+
     flock.accountable.update!(zakat_quantity: 130)
-    assert calc.herds.sole.owed?, "a different head count is owed again"
+    assert calc.herds.sole.owed?, "a larger herd that owes more is asked again"
+    calc.pay_in_kind!("livestock", "sheep")
+
+    flock.accountable.update!(zakat_quantity: 119)
+    assert calc.herds.sole.paid?, "selling animals asks for nothing more"
   end
 
   test "paying a crop is kept per harvest" do
@@ -260,6 +267,12 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
     assert_equal 100, payment.kilos
     assert_equal farm.id, payment.account_id
     assert calc.harvests.sole.paid?
+
+    travel 800.days do
+      assert calc.harvests.sole.paid?, "a harvest owes Zakat once only"
+    end
+    farm.accountable.update!(zakat_irrigation: "paid")
+    assert calc.harvests.sole.paid?, "the same harvest"
 
     farm.accountable.update!(zakat_quantity: 2_000)
     assert calc.harvests.sole.owed?
