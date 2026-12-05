@@ -251,6 +251,7 @@
                   <%= render "zakat/due_row", icon: "wheat",
                       label: t(".harvest_label", name: harvest.account.name, kg: number_with_delimiter(harvest.kg.round(2)), irrigation: t("zakat.irrigations.#{harvest.irrigation}")),
                       value: harvest.due_kg.positive? ? t(".kilos", kg: number_with_delimiter(harvest.due_kg.round(2))) : t(".nothing_due"),
+                      note: (t(".crop_disputed") if calc.rules.crop_disputed?(harvest.kg)),
                       paid_on: harvest.payment&.paid_on,
                       pay_path: (pay_kind_zakat_path(kind: "crop", account_id: harvest.account.id) if harvest.owed?) %>
                 <% end %>

@@ -25,7 +25,7 @@ Only accounts the user **owns** are counted, not accounts shared with them. Amou
 | Crypto | Listed but not counted, unless the user chooses to include it at market value |
 | Interest earned in the last year | Left out unless the user includes it. Found by the whole words "interest", فائدة, فوائد or ربا (with or without ال) in a transaction name or category, or the "Interest" trade label. The page lists what was matched |
 | Camels, sheep, cows | Counted by head, all accounts of one kind together, owed in animals. Marked as paid per herd; a different head count is owed again |
-| Crops | Owed in kind per harvest entry: 650 kg threshold; 10% rain-fed, 7.5% mixed, 5% irrigated at a cost. Marked as paid per harvest, once only; a different weight is taken to be a new harvest |
+| Crops | Owed in kind per harvest entry: 612 kg threshold (the page warns below 744 kg, where the readings differ); 10% rain-fed, 7.5% mixed, 5% irrigated at a cost. Marked as paid per harvest, once only; a different weight is taken to be a new harvest |
 | Liabilities | Deducted by school and debt setting (below) |
 
 ## Madhhab rules

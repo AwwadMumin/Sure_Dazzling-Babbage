@@ -196,7 +196,7 @@ en:
     animals_count_label: Number of animals
     animals_count_hint: Zakat applies from 5 camels, 30 cows or 40 sheep and goats.
     crop_kg_label: Harvest (kg)
-    crop_kg_hint: Zakat applies from 650 kg.
+    crop_kg_hint: Zakat applies from 612 kg. Up to 744 kg, scholars differ on whether it is reached.
     irrigation_label: How the crop was watered
     irrigations:
       rain: Rain water only (10%)
@@ -352,5 +352,6 @@ en:
       money_due: Money (%{rate})
       herd_label: "%{name}: %{count} %{category}"
       harvest_label: "%{name}: %{kg} kg, %{irrigation}"
+      crop_disputed: Scholars differ on the nisab for this weight. It is counted from 612 kg here; some count it only from a higher weight, up to 744 kg.
       nothing_due: Nothing due
       kilos: "%{kg} kg of the crop"
