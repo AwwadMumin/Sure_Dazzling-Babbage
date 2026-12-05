@@ -14,6 +14,9 @@
         <%= form.toggle field %>
       </label>
     <% end %>
+    <% if dependant.persisted? && !dependant.minor? && dependant.adult_since %>
+      <%= form.date_field :adult_since, label: t(".adult_since"), help_text: t(".adult_since_hint"), max: Date.current %>
+    <% end %>
 
     <% accounts = ZakatDependant.assignable_accounts(Current.user) %>
     <% if accounts.any? %>

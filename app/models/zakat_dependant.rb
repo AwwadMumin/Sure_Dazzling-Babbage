@@ -18,6 +18,17 @@ class ZakatDependant < ApplicationRecord
 
   validates :name, presence: true, length: { maximum: 100 }
   validates :relation, inclusion: { in: RELATIONS }
+  validates :adult_since, comparison: { less_than_or_equal_to: -> { Date.current } }, allow_nil: true
+
+  # The day "under age" is unticked is the day the person came of age, unless
+  # another date is given.
+  before_validation do
+    if minor?
+      self.adult_since = nil
+    elsif minor_changed? && adult_since.blank?
+      self.adult_since = Date.current
+    end
+  end
 
   scope :active, -> { where(archived: false) }
   # The ones shown: not archived.
@@ -40,6 +51,11 @@ class ZakatDependant < ApplicationRecord
 
   # In the Hanafi school a child owes no Zakat on money.
   def exempt? = minor? && Zakat::Rules.for(zakat_madhhab).child_exempt?
+
+  # Where a child owes nothing (Hanafi), no day before coming of age is judged:
+  # the year starts then at the earliest. Nil where the schools charge a
+  # child's wealth, or nothing changed.
+  def zakat_judged_from = (adult_since if !minor? && Zakat::Rules.for(zakat_madhhab).child_exempt?)
 
   # Replaces the accounts given to this person with the ones listed.
   def assign_accounts(ids)

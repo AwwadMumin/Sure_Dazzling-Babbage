@@ -62,6 +62,6 @@ class ZakatDependantsController < ApplicationController
     end
 
     def dependant_params
-      params.require(:zakat_dependant).permit(:name, :relation, :minor, :pays_fitr)
+      params.require(:zakat_dependant).permit(:name, :relation, :minor, :adult_since, :pays_fitr)
     end
 end

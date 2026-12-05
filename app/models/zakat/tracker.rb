@@ -176,6 +176,11 @@ class Zakat::Tracker
       last = @user.zakat_evaluated_on
       resume_from = [ last || today - calculator.hawl_days, today ].min
       tracked_from = @user.zakat_tracked_from || [ @user.zakat_cycles.minimum(:started_on), resume_from ].compact.min
+      if (floor = judged_from)
+        @user.zakat_cycles.where.not(status: "paid").where(started_on: ...floor).destroy_all
+        resume_from = [ resume_from, floor ].max
+        tracked_from = [ tracked_from, floor ].max
+      end
       rebuild = last.present? && @user.zakat_history_fingerprint.present? &&
         @user.zakat_history_fingerprint != fingerprint(before: last)
 
@@ -188,13 +193,17 @@ class Zakat::Tracker
       )
     end
 
+    # The first day that may be judged at all: a person who came of age where
+    # a child owes nothing is not judged before then.
+    def judged_from = @user.try(:zakat_judged_from)
+
     # What the past was judged on: the choices that decide what counts, and the
     # daily records. The calendar is left out (a running year keeps its own) and
     # so are typed prices, which say what a metal is worth now.
     def fingerprint(before:)
       choices = [
         @user.zakat_madhhab, @user.zakat_nisab_basis, @user.zakat_gold_nisab_grams,
-        @user.zakat_debt_mode, @user.zakat_include_interest?, @user.zakat_crypto_status
+        @user.zakat_debt_mode, @user.zakat_include_interest?, @user.zakat_crypto_status, judged_from
       ]
 
       "#{choices.join(",")}|#{Zakat::WealthHistory.fingerprint(calculator, before: before)}|#{entered_fingerprint(before)}"

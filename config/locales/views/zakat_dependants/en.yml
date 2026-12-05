@@ -14,6 +14,8 @@ en:
       name: Name
       relation: Relation
       minor: Under age
+      adult_since: Came of age on
+      adult_since_hint: In the Hanafi school, Zakat on this person's money counts from this date only.
       minor_hint: Has not reached puberty. Some schools ask no Zakat on a child's money.
       pays_fitr: Include in Zakat al-Fitr
       pays_fitr_hint: You give Zakat al-Fitr for this person.
