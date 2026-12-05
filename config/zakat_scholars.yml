@@ -1,0 +1,24 @@
+# Who a user can send a Zakat question to from "Ask a scholar".
+# The contact links are left empty on purpose: fill them in only with the body's own official
+# channel, checked with them. While `url` is empty the entry is shown with "Contact link not added yet".
+#   id:          short and unique, never changed once questions exist (it is saved with each question)
+#   name:        shown to the user
+#   kind:        fatwa | committee | academic
+#   description: one sentence on when to ask them
+#   url:         official fatwa request page, mailto: or https://wa.me/ link; empty until confirmed
+scholars:
+  - id: palestinian-dar-al-ifta
+    name: Palestinian Dar al-Ifta
+    kind: fatwa
+    description: Official fatwa body. For a ruling on your own case.
+    url:
+  - id: awqaf-zakat-committees
+    name: Zakat committees of the Ministry of Awqaf
+    kind: committee
+    description: For questions on paying and distributing Zakat locally.
+    url:
+  - id: an-najah-sharia-faculty
+    name: Faculty of Sharia, An-Najah National University
+    kind: academic
+    description: For academic questions on where the schools differ.
+    url:

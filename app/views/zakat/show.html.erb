@@ -32,6 +32,10 @@
           <%= t(".ask_assistant") %>
         <% end %>
       <% end %>
+      <%= link_to new_zakat_scholar_question_path, class: "inline-flex items-center gap-1.5 rounded-lg border border-primary bg-container px-3 py-1.5 text-sm font-medium text-primary hover:bg-container-hover", data: { turbo_frame: :modal, testid: "zakat-ask-scholar" } do %>
+        <%= icon "book-open", size: "sm" %>
+        <%= t("zakat_scholar_questions.button") %>
+      <% end %>
       <%= render DS::Button.new(variant: "icon", icon: "circle-help", type: :button, aria_label: t("zakat.tour.start"), title: t("zakat.tour.start"), data: { action: "zakat-tour#start" }) %>
     </div>
   </header>
@@ -345,6 +349,9 @@
               <% if calc.needs_scholar.any? %>
                 <div class="mt-3">
                   <%= render DS::Alert.new(message: t(".needs_scholar_note"), variant: :warning) %>
+                  <div class="mt-2">
+                    <%= render DS::Link.new(text: t("zakat_scholar_questions.button"), icon: "book-open", href: new_zakat_scholar_question_path, variant: :outline, size: :sm, frame: :modal) %>
+                  </div>
                 </div>
               <% end %>
             <% end %>

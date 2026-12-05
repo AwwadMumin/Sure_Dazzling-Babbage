@@ -1,0 +1,53 @@
+---
+en:
+  zakat_scholar_questions:
+    button: Ask a scholar
+    index:
+      title: My questions to scholars
+      subtitle: Answers are kept here as notes. They never change your Zakat figures.
+      empty: You have not asked anything yet.
+      waiting: Waiting for an answer
+      answered: Answered
+      answer_by: "Answer from %{name}, %{date}"
+      unnamed: an unnamed scholar
+      answer_note: Your note of a scholar's answer. The app has not checked it.
+      add_answer: Add the answer
+      edit_answer: Edit the answer
+      remove: Remove
+      ask: Ask a new question
+    new:
+      title: Ask a scholar
+      subtitle: For what the app cannot decide for you
+      question: Your question
+      privacy: Only what is written here is shared. Amounts are not added; add them yourself if they matter.
+      who: Who to ask
+      contact: Open their contact page
+      no_link: Contact link not added yet
+      kinds:
+        fatwa: Fatwa
+        committee: Zakat committee
+        academic: Academic
+      note: "Saving keeps the question in your list. Send it to them through their own channel, then add their answer here."
+      my_questions: My questions
+      submit: Save the question
+      draft:
+        intro: "Assalamu alaikum. I would like a ruling on my Zakat."
+        madhhab: "I follow the %{madhhab} school."
+        no_madhhab: "(not chosen)"
+        items: "The app could not settle these and left them out of my total:"
+        question: "My question:"
+    create:
+      saved: Question saved. Send it to them, then add their answer here.
+      invalid: Write a question and choose who to ask.
+    edit:
+      title: The scholar's answer
+      answered_by: Who answered
+      answer: Their answer
+      note: This is kept as a note only. Your Zakat figures do not change.
+      submit: Save the answer
+      not_found: That question was not found.
+    update:
+      saved: Answer saved.
+      invalid: Write the answer before saving.
+    destroy:
+      removed: Question removed.
