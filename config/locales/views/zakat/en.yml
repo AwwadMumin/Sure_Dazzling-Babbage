@@ -22,6 +22,7 @@ en:
       zakat_purpose: Stock purpose - Zakat
       zakat_purpose_hint: Short-term stocks count their full value, 2.5% of it. For long-term stocks you are asked whether the company pays Zakat and, if not, about the dividends you received.
   zakat:
+    category_name: Zakat
     tour:
       label: "Zakat page tour"
       start: "Show me around"

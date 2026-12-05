@@ -39,7 +39,7 @@ class Zakat::Donation
 
       entry = @account.entries.new(
         name: "Zakat: #{@recipient.name}", date: Date.current, amount: amount, currency: @account.currency,
-        notes: "Zakat paid to #{@recipient.name}", entryable_type: "Transaction", entryable_attributes: {}
+        notes: "Zakat paid to #{@recipient.name}", entryable_type: "Transaction", entryable_attributes: { category_id: category.id }
       )
       entry.save!
       cycle.update!(snapshot: (cycle.snapshot || {}).merge("recipient" => { "id" => @recipient.id, "name" => @recipient.name },
@@ -55,6 +55,13 @@ class Zakat::Donation
   end
 
   private
+
+    # Its own category, so the cash flow and budgets show Zakat as a line of its own.
+    def category
+      family = @user.family
+      family.categories.find_by(name: I18n.t("zakat.category_name")) ||
+        family.categories.create!(name: I18n.t("zakat.category_name"), color: "#4da568", lucide_icon: "hand-heart")
+    end
 
     def failure(error) = Result.new(ok: false, error: error, entry: nil, amount: nil)
 end

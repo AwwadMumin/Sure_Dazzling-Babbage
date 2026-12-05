@@ -38,6 +38,7 @@ class Zakat::DonationTest < ActiveSupport::TestCase
       assert result.ok?
       assert_equal 125.to_d, result.entry.amount
       assert_match @recipient.name, result.entry.name
+      assert_equal "Zakat", result.entry.entryable.category.name
     end
   end
 

@@ -332,6 +332,9 @@ class Zakat::PlanningTest < ActiveSupport::TestCase
   end
 
   test "each reminder is sent once, 30 and then 7 days before" do
+    # Midday UTC is the same date in every family time zone; near midnight the
+    # test's date and the family's could differ by a day.
+    travel_to Time.utc(2026, 6, 10, 12)
     form(amount: 50, status: "planned", date: Date.current + 31).save
     assert_emails_sent 0
     travel 1.day
