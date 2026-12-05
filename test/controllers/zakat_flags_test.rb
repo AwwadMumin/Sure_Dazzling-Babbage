@@ -68,6 +68,21 @@ class ZakatFlagsTest < ActionDispatch::IntegrationTest
     toggled(:reminders) { |on| assert_equal on, @user.reload.zakat_reminders_enabled? }
   end
 
+  test "a person with records is archived, not removed" do
+    @user.update_zakat_preferences(family_enabled: true)
+    person = @user.zakat_dependants.create!(name: "Kid", relation: "child")
+    person.zakat_payments.create!(status: "paid", amount: 5, currency: @family.currency, paid_on: Date.current)
+
+    delete zakat_dependant_path(person)
+    assert ZakatDependant.exists?(person.id)
+    assert_equal 1, person.zakat_payments.count
+
+    post archive_zakat_dependant_path(person)
+    assert person.reload.archived?
+    assert_empty @user.zakat_dependants.by_name
+    assert_equal 1, person.zakat_payments.count
+  end
+
   private
     def toggled(flag)
       [ false, true, false, true ].each do |on|

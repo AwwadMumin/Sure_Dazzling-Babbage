@@ -7,7 +7,9 @@ en:
       title: "Edit %{name}"
       remove: Remove person
       remove_title: Remove this person?
-      remove_body: Their accounts count as yours again, and their Zakat record is deleted.
+      remove_body: Their accounts count as yours again. A person with Zakat records cannot be removed.
+      archive: Archive person
+      archive_hint: This person has Zakat records, so they cannot be removed. Archiving hides them and stops new years. Their accounts stay out of your figures.
     form:
       name: Name
       relation: Relation
@@ -24,6 +26,9 @@ en:
       saved: Changes saved.
     destroy:
       removed: Person removed. Their accounts count as yours again.
+      has_history: "%{name} has Zakat records and cannot be removed. Archive them instead."
+    archive:
+      archived: Person archived. Their records are kept.
     pay:
       paid: Zakat marked as paid.
       nothing_due: There is no Zakat to pay for this person yet.

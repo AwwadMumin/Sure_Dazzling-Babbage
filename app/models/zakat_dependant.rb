@@ -10,14 +10,18 @@ class ZakatDependant < ApplicationRecord
   ASSIGNABLE_TYPES = %w[Depository Investment Crypto Property Vehicle OtherAsset].freeze
 
   belongs_to :user
+  # A person with years or payments on record is archived, not removed. These
+  # come first so that nothing else is touched when removal is refused.
+  has_many :zakat_cycles, dependent: :restrict_with_error
+  has_many :zakat_payments, dependent: :restrict_with_error
   has_many :accounts, dependent: :nullify
-  has_many :zakat_cycles, dependent: :destroy
-  has_many :zakat_payments, dependent: :destroy
 
   validates :name, presence: true, length: { maximum: 100 }
   validates :relation, inclusion: { in: RELATIONS }
 
-  scope :by_name, -> { order(:name) }
+  scope :active, -> { where(archived: false) }
+  # The ones shown: not archived.
+  scope :by_name, -> { active.order(:name) }
 
   delegate :family, :zakat_madhhab, :zakat_calendar, :zakat_nisab_basis, :zakat_gold_nisab_grams,
            :zakat_debt_mode, :zakat_include_interest?, :zakat_crypto_status, :zakat_metal_price_override,

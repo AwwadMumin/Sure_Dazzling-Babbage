@@ -2,7 +2,7 @@ class ZakatDependantsController < ApplicationController
   include ZakatEnabled
   require_zakat_flag :family
 
-  before_action :set_dependant, only: %i[edit update destroy pay]
+  before_action :set_dependant, only: %i[edit update destroy pay archive]
 
   def new
     @dependant = Current.user.zakat_dependants.new(relation: "child", minor: true)
@@ -22,15 +22,24 @@ class ZakatDependantsController < ApplicationController
   end
 
   def destroy
-    @dependant.destroy!
-    redirect_to zakat_path(tab: "family"), notice: t(".removed")
+    if @dependant.destroy
+      redirect_to zakat_path(tab: "family"), notice: t(".removed")
+    else
+      redirect_to zakat_path(tab: "family"), alert: t(".has_history", name: @dependant.name)
+    end
+  end
+
+  # Hides the person and stops their years; the records and accounts stay with them.
+  def archive
+    @dependant.update!(archived: true)
+    redirect_to zakat_path(tab: "family"), notice: t(".archived")
   end
 
   # Marks the Zakat on this person's money as paid.
   def pay
     tracker = Zakat::Tracker.new(@dependant)
     tracker.refresh!
-    if !@dependant.exempt? && tracker.pay!
+    if !@dependant.archived? && !@dependant.exempt? && tracker.pay!
       redirect_to zakat_path(tab: "family"), notice: t(".paid")
     else
       redirect_to zakat_path(tab: "family"), alert: t(".nothing_due")

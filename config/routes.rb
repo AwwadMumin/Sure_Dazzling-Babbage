@@ -522,6 +522,7 @@ Rails.application.routes.draw do
   resources :zakat_herd_payments, path: "zakat/animals", only: %i[new create]
   resources :zakat_dependants, path: "zakat/people", except: %i[index show] do
     post :pay, on: :member
+    post :archive, on: :member
   end
   resources :zakat_fitr_payments, path: "zakat/fitr", only: %i[create destroy]
 

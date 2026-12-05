@@ -168,7 +168,12 @@ class ZakatPlanningControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
 
     delete zakat_dependant_path(person)
-    assert_nil @cash.reload.zakat_dependant_id
+    assert ZakatDependant.exists?(person.id), "a person with records is kept"
+    assert_equal person.id, @cash.reload.zakat_dependant_id
+
+    post zakat_dependants_path, params: { zakat_dependant: { name: "New", relation: "child" } }
+    delete zakat_dependant_path(@user.zakat_dependants.find_by!(name: "New"))
+    assert_not ZakatDependant.exists?(name: "New")
   end
 
   test "marks Zakat al-Fitr as paid and undoes it" do

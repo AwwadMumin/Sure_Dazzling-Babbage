@@ -89,7 +89,7 @@ class Zakat::Schedule
     def dependant_events
       return [] unless @user.zakat_family_enabled?
 
-      @user.zakat_dependants.includes(:zakat_cycles).reject(&:exempt?).flat_map do |dependant|
+      @user.zakat_dependants.active.includes(:zakat_cycles).reject(&:exempt?).flat_map do |dependant|
         dependant.zakat_cycles.select { |c| c.status == "active" }.group_by(&:ends_on).keys.map do |date|
           event("dependant-#{dependant.id}-#{date.iso8601}", :dependant, I18n.t("zakat.schedule.dependant", name: dependant.name), date)
         end

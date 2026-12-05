@@ -26,7 +26,8 @@ class User < ApplicationRecord
   belongs_to :default_account, class_name: "Account", optional: true
   has_many :sessions, dependent: :destroy
   has_many :chats, dependent: :destroy
-  has_many :zakat_dependants, dependent: :destroy
+  # Deleted with their records by the database: removing one with records is refused otherwise.
+  has_many :zakat_dependants, dependent: :delete_all
   # The user's own; those of a dependant are reached through the dependant.
   has_many :zakat_cycles, -> { where(zakat_dependant_id: nil) }, dependent: :destroy
   has_many :zakat_payments, -> { where(zakat_dependant_id: nil) }, dependent: :destroy
