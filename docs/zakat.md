@@ -10,6 +10,19 @@ Zakat is off by default. Turn it on in **Settings > Preferences** and choose a m
 
 Only accounts the user **owns** are counted, not accounts shared with them. Amounts are converted to the family currency. A currency with no exchange rate is left out and the page says so. Amounts due round down to the currency unit.
 
+## Feature switches
+
+Each part below has its own switch in **Settings > Preferences > Zakat experimental features**. All are off by default.
+
+| Switch | Turns on | While off |
+| --- | --- | --- |
+| Family | Dependants, family view, Zakat al-Fitr | Dependants' accounts stay out of the user's own figures |
+| Livestock | Animals tab, herd years | Herd years are left as they were |
+| Crops | Harvest dues and payments | Crops are not shown |
+| Planning | Instalments, what-if, calendar | Money already paid still counts as credit |
+| Assistant | The AI assistant's Zakat tools | The assistant gets no Zakat data |
+| Reminders | Reminder emails | Nothing is sent |
+
 ## What is counted
 
 | Account or asset | Treatment |
@@ -25,7 +38,7 @@ Only accounts the user **owns** are counted, not accounts shared with them. Amou
 | Crypto | Listed but not counted, unless the user chooses to include it at market value |
 | Interest earned in the last year | Left out unless the user includes it. Found by the whole words "interest", فائدة, فوائد or ربا (with or without ال) in a transaction name or category, or the "Interest" trade label. The page lists what was matched |
 | Camels, sheep, cows | Counted by head, all accounts of one kind together, owed in animals. Each kind has its own year (see "Animals" below) |
-| Crops | Owed in kind per harvest entry: 612 kg threshold (the page warns below 744 kg, where the readings differ); 10% rain-fed, 7.5% mixed, 5% irrigated at a cost. Marked as paid per harvest, once only; a different weight is taken to be a new harvest |
+| Crops | Owed in kind per harvest (account and harvest date, both required): 10% rain-fed, 7.5% mixed, 5% irrigated at a cost. Threshold 612 kg (the page warns below 744 kg, where the readings differ), except Hanafi, where Abu Hanifa set none. Marked as paid once per harvest date. When the user owes money, Hanafi, Hanbali and no school chosen show "needs a scholar" beside the amount with nothing taken off; Maliki and Shafi'i do not deduct the debt |
 | Liabilities | Deducted by school and debt setting (below) |
 
 ## Madhhab rules
@@ -42,6 +55,7 @@ Only accounts the user **owns** are counted, not accounts shared with them. Amou
 
 ## Nisab and Hawl
 
+- Every fetched gold and silver price is kept by day (`zakat_metal_prices`). A past day is judged at its own price, else the nearest earlier one, else today's, and the "why" window says "price estimated".
 - The nisab is the value of the gold or silver grams at the live price, or at a price the user types. Basis: the lower of the two (default), gold, or silver. Outside the Hanafi school, 92 g of gold can be chosen.
 - A year starts on the first day net wealth reaches the nisab. The first evaluation looks one year back.
 - Hijri year (default): the same Hijri date one year on, by the tabular calendar; real sightings can differ by a day. Gregorian year: 365 days, offered as a labelled option.
@@ -50,7 +64,7 @@ Only accounts the user **owns** are counted, not accounts shared with them. Amou
 - While a year is unpaid, the year that follows it is not offered for early payment.
 - Years are counted from the first day tracked, which is at most one year before the feature was first opened.
 - A year keeps the calendar it began on.
-- When past daily balances or the settings change, every unpaid year is worked out again. Paid years are kept. Changing the calendar or typing a metal price does not trigger this.
+- When past daily balances, the settings, gold or silver items, rent, stock purposes, exchange rates, animals or crops change, every unpaid year is worked out again. Paid years are kept. Changing the calendar or typing a metal price does not trigger this.
 - The year of a lot ends with that day's spending already taken off: a withdrawal on the day a year ends lowers what that year is paid on.
 - Marking as paid records what contributed. Money paid on **early** is left out until the paid year's end date, and only while it is still held: the amount left out is the smaller of what was paid on and the lowest wealth since the payment. Paying a completed year leaves nothing out. A year opened by today's payment cannot be paid the same day.
 
@@ -60,6 +74,7 @@ Only accounts the user **owns** are counted, not accounts shared with them. Amou
 - The year starts the day the animals held make up the nisab, from the "held since" date of each entry, or the day it was entered when there is none.
 - A completed year is due until the animals are given. They can be given in parts, and early within the same limits as money.
 - Their value in money can be given instead once the user turns that on and types the price of each animal. It is off by default and warns outside the Hanafi school, since the other schools ask for the animal itself.
+- Where more than one set of animals pays the same herd (200 camels: 4 hiqqa or 5 bint labun; some counts of cattle), all are shown and the owner chooses when giving. The choice is what the payment records.
 - There is no daily record of head counts: a herd is judged by the count entered when the page is opened, and only the last complete year before tracking began can be due.
 - Falling below the nisab breaks the running year, except in the Hanafi school, where only losing every animal does.
 
@@ -70,6 +85,8 @@ Only accounts the user **owns** are counted, not accounts shared with them. Amou
 - Paying more than is due follows the school's limit on early payment, and needs the nisab to be owned.
 - "Pay Zakat" and "Mark as paid" record only what is left after the credit.
 - A payment that already closed a year cannot be removed.
+- Every payment asks the owner to confirm the intention (niyyah) and stores it.
+- The recipient is free text. "Pay" records the payment in Sure; it transfers no money.
 
 ## What if
 
@@ -80,6 +97,7 @@ Only accounts the user **owns** are counted, not accounts shared with them. Amou
 - A dependant (`ZakatDependant`) has no login. The user gives them accounts, which are then judged as theirs, with their own nisab and year, by the user's school. Wealth of two people is never added up to one nisab; only what each owes is.
 - In the Hanafi school a person marked as under age owes nothing on money.
 - Animals and crops always stay with the user.
+- A person with recorded years or payments is archived, not deleted, so the history stays.
 - A family member with a login appears only after turning on "Show my Zakat to my family", with totals and no accounts.
 
 ## Zakat al-Fitr
@@ -88,7 +106,7 @@ Per person, for the user and each dependant included: Hanafi 1.625 kg of wheat o
 
 ## Dates and reminders
 
-`Zakat::Schedule` lists the year ends, planned payments and Eid. The calendar file (`/zakat/calendar`) has an alert 30 and 7 days before each date and no amounts. `ZakatRemindersJob` runs daily and emails at the same distances, once each, unless the user turns it off. Email needs Sidekiq and SMTP to be running.
+`Zakat::Schedule` lists the year ends, planned payments and Eid. The calendar file (`/zakat/calendar`) has an alert 30 and 7 days before each date and no amounts. `ZakatRemindersJob` runs daily and emails at the same distances, once each, only after the user turns reminders on. Without a mail server the job does nothing. Email needs Sidekiq and SMTP to be running.
 
 ## Explanations
 
@@ -100,7 +118,7 @@ Each line of the page opens its rule, the wording of the chosen school and the s
 - Money Zakat = net wealth × 2.5% (Hijri year) or × 2.577% (Gregorian year), when due.
 - Gold value = weight × karat / 24 × price of one gram of 24k gold.
 - By parts: gold value / gold nisab value + silver value / silver nisab value + other money / nisab ≥ 1. When it holds, the net wealth is judged against the metals held plus what is still missing of one nisab, so the Zakat is due even if the total is under the nisab in use (for example the gold nisab).
-- Short-term stock: Zakat = market value × 2.5%. Long-term stock: Zakat = dividends paid to the owner × 2.5%, or nothing if the company pays Zakat. Dividends of 1,000 on a stock worth 100,000 owe 25 (once the wealth reaches the nisab).
+- Short-term stock: Zakat = market value × 2.5%. Long-term stock: Zakat = dividends paid to the owner × 2.5%, or nothing if the company pays Zakat. Dividends are added only when the owner ticks that they are held outside the listed accounts; otherwise they are already in a cash balance. Dividends of 1,000 on a stock worth 100,000 owe 25 (once the wealth reaches the nisab).
 - Debts, default setting: a loan counts its next 12 instalments; cards and other debts count in full. Other settings: all debts, or none. Sellable assets that carry no Zakat are set against debts first (Maliki: only if owned a year; personal property counts only when marked as land, agricultural land, commercial, investment property or second home).
 
 ## Money owed to you
@@ -124,7 +142,7 @@ These are our own readings and need a scholar or the team to confirm them.
 3. With no metal price available, metal items are counted.
 4. The dividends of a long-term stock are one amount entered by the owner. They count from the day the stock was entered, and the lunar year from receipt of each dividend is not tracked.
 5. A shared account counts wholly for its owner; ownership shares are not supported.
-6. Expected livestock amounts follow commonly published tables; the rules file does not cover them.
+6. Livestock amounts follow section 5.20 of the rules file; test vectors 35 to 37 check them.
 
 ## Out of scope
 
@@ -134,16 +152,18 @@ Businesses, a minor's or ward's money, joint ownership shares, collecting a Hana
 
 | Limitation | Planned fix |
 | --- | --- |
-| Opening the Zakat page (a GET) writes to the database, replays years and calls the price service | A background job after account sync and settings changes; the page only reads |
-| Today's metal price is used to judge all past days | Store a daily price from now on; nearest stored price for older days |
-| A replay deletes and recreates unpaid years: ids change, and a payment can be matched to the wrong receipt if its start date moved | Compare and update years instead; link payments by id |
-| A replay is triggered by daily balances and settings only, not by gold items, rental income, exchange rates or stock purposes | Include them, or add a version stamp |
-| Edits made before the first visit after an update are not detected | Covered by the background job |
+| A replay deletes and recreates unpaid years (Z17): ids change, and a payment can be matched to the wrong receipt if its start date moved | Match rebuilt years to existing ones by person and start date, update in place, link payments by id |
+| Opening the Zakat page (a GET) writes to the database, replays years and calls the price service (Z15) | `Zakat::RefreshJob`, enqueued after account sync, entry changes and Zakat settings changes, and daily so that years still end; the page reads stored results and shows "updated <time>", and runs the refresh inline once when nothing is stored |
+| A debt against a harvest is not measured: any debt owed raises "needs a scholar" | Ask which debts relate to the harvest |
+| Crops entered before the harvest date was asked for take the day they were entered | The user corrects the date |
+| Animals entered before grazing was asked are not counted until the user answers (the card says "needs a scholar") | The user answers once per entry |
+| Months of grazing are not asked; "most of the year" is the user's own answer | Ask the months, as v5 suggests |
+| Animals held for trade and a jointly owned flock are not told apart from other herds | Enter trade animals as goods for sale; joint flocks need a scholar |
+| Past days use stored prices only from the first day the app fetched one | None; marked "price estimated" |
 | Zakat owed for years before tracking began is not counted | Let the user enter earlier unpaid years |
 | Money paid on early that is spent and replaced on the same day is still treated as held | Follow transactions rather than daily balances |
 | Maliki: a property with no type is taken to be the home | Ask for the type |
 | Interest is recognised by a fixed word list; other wordings are missed, and a match cannot be overruled one by one | Let the user mark transactions |
-| Livestock and crops are incomplete: grazing is not asked, head counts have no history, and one crop threshold serves all schools | Ask about grazing and keep dated head counts |
 | A recalculation that lowers a due amount without removing the year is not announced | Show what changed |
 | The dashboard shows the years as last evaluated | Show the date, or refresh |
 | Rules not reviewed by a scholar | Scholar review of the rules and the assumptions above |
@@ -155,10 +175,10 @@ On a fresh clone the test database and the stylesheet must exist first (page tes
 ```bash
 RAILS_ENV=test bin/rails db:setup
 bin/rails tailwindcss:build
-bin/rails test test/models/zakat test/controllers/zakat_controller_test.rb test/controllers/pages_controller_test.rb
+bin/rails test test/models/zakat test/controllers/zakat_controller_test.rb test/controllers/zakat_planning_controller_test.rb test/controllers/zakat_flags_test.rb test/controllers/pages_controller_test.rb
 ```
 
-`test/models/zakat/rules_vectors_test.rb` holds one test per worked example in the rules file. Skipped examples are the out-of-scope ones.
+`test/models/zakat/rules_vectors_test.rb` holds the worked examples of the rules file (28 and 29 are in `rules_test.rb`). Skipped or absent examples are the out-of-scope ones. `.github/workflows/zakat.yml` runs the tests, rubocop and Brakeman on push.
 
 ## Assistant
 
