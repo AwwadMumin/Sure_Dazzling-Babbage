@@ -1,6 +1,6 @@
 # The Zakat rules of one madhhab: thresholds, how the year is judged, how
 # debts and money owed are treated. The figures for crops and livestock are
-# the same for every school; the rest follows ZAKAT_INDIVIDUAL_RULES v3.
+# the same for every school; the rest follows ZAKAT_INDIVIDUAL_RULES v5.
 class Zakat::Rules
   DEFAULTS = {
     # 612 kg is the lowest reading of five awsuq; below the upper bound the

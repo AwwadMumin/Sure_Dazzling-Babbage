@@ -1,134 +1,99 @@
-[![Ask DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-blue)](https://deepwiki.com/we-promise/sure)
-[![View performance data on Skylight](https://badges.skylight.io/typical/s6PEZSKwcklL.svg)](https://oss.skylight.io/app/applications/s6PEZSKwcklL)
-[![Dosu](https://raw.githubusercontent.com/dosu-ai/assets/main/dosu-badge.svg)](https://app.dosu.dev/a72bdcfd-15f5-4edc-bd85-ea0daa6c3adc/ask)
-[![Pipelock Security Scan](https://github.com/we-promise/sure/actions/workflows/pipelock.yml/badge.svg)](https://github.com/we-promise/sure/actions/workflows/pipelock.yml)
+# Sure Zakat: Zakat built into the money you already track
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/we-promise/sure/main/docs/screenshots/dashboard-dark.webp">
-  <img alt="The Sure dashboard in two columns (cashflow, net worth, spending and outflows) beside the AI assistant answering a question about savings" src="https://raw.githubusercontent.com/we-promise/sure/main/docs/screenshots/dashboard-light.webp">
-</picture>
-
-<p align="center">
-  <!-- Keep these links. Translations will automatically update with the README. -->
-  <a href="https://readme-i18n.com/de/we-promise/sure">Deutsch</a> | 
-  <a href="https://readme-i18n.com/es/we-promise/sure">Español</a> | 
-  <a href="https://readme-i18n.com/fr/we-promise/sure">Français</a> | 
-  <a href="https://readme-i18n.com/ja/we-promise/sure">日本語</a> | 
-  <a href="https://readme-i18n.com/ko/we-promise/sure">한국어</a> | 
-  <a href="https://readme-i18n.com/pt/we-promise/sure">Português</a> | 
-  <a href="https://readme-i18n.com/ru/we-promise/sure">Русский</a> | 
-  <a href="https://readme-i18n.com/zh/we-promise/sure">中文</a>
-</p>
-
-# Sure: The personal finance app for everyone
-
-<b>Get
-involved: [Discord](https://discord.gg/36ZGBsxYEK) • [Website](https://sure.am) • [Issues](https://github.com/we-promise/sure/issues)</b>
+Zakat for individuals, worked out from the accounts already in [Sure](https://github.com/we-promise/sure), the open-source personal finance app, by the four Sunni schools of law. Built for the Foothill Sidequest hackathon.
 
 > [!IMPORTANT]
-> This repository is a community fork of the now-abandoned Maybe Finance project. <br />
-> Learn more in their [final release](https://github.com/maybe-finance/maybe/releases/tag/v0.6.0) doc.
+> **This is not a fatwa. No scholar has reviewed these rules.** The figures help the user, who should confirm them with a qualified scholar.
 
-## Backstory
+**Rules version: v5 (2026-12-05).** Every figure and ruling in the app comes from [ZAKAT_INDIVIDUAL_RULES_EN_v5.md](docs/zakat/ZAKAT_INDIVIDUAL_RULES_EN_v5.md), the team's research file. The assistant's knowledge base, [db/data/zakat_rules_kb.json](db/data/zakat_rules_kb.json), is the same v5 file cut into 106 excerpts.
 
-The [Maybe Finance](https://github.com/maybe-finance/maybe) (archived/abandoned repo) team spent most of 2021–2022 building a full-featured personal finance and wealth management app. It even included an “Ask an Advisor” feature that connected users with a real CFP/CFA — all included with your subscription.
+## What it does
 
-The business end of things didn't work out, and so they stopped developing the app in mid-2023.
+- **Reads your real accounts.** Cash, savings, investments, gold and silver, property for sale or rent, money owed to you and debts, converted to the family currency. Only accounts you own count.
+- **Follows your school.** You choose Hanafi, Maliki, Shafi'i or Hanbali, and only that school's rules apply. Schools are never mixed.
+- **Tracks the year (Hawl).** The year starts the day your wealth reaches the nisab, by the Hijri calendar by default, from stored daily balances and gold and silver prices. Unpaid years add up.
+- **Explains every line.** Each figure opens the rule behind it, the wording of your school and its sources.
+- **Says when it cannot decide.** Rules are tagged by how well they are sourced. What needs a scholar is listed, not counted.
+- **More, each behind its own switch:** livestock (camels, cows, sheep and goats), crops, family members and Zakat al-Fitr, planning (instalments, paying early, "what if"), reminders by email and calendar file, and the AI assistant.
+- **Pay and record.** A payment is recorded as a transaction in a Zakat category, with the intention (niyyah). The app records payments; it does not transfer money.
+- **Ask a scholar.** Prepares a question on what the app left for a scholar and keeps the answer as a note. An answer never changes a figure.
 
-After spending nearly $1 million on development (employees, contractors, data providers, infra, etc.), the team open-sourced the app. Their goal was to let users self-host it for free — and eventually launch a hosted version for a small fee.
+Zakat is **off by default**, so nothing changes for anyone who does not turn it on, including non-Muslim users. Turn it on in **Settings > Preferences** and choose a school.
 
-They actually did launch that hosted version … briefly.
+## Where the schools differ
 
-That also didn’t work out — at least not as a sustainable B2C business — so now here we are: hosting a community-maintained fork to keep the codebase alive and see where this can go next.
+| | Hanafi | Maliki | Shafi'i | Hanbali |
+| --- | --- | --- | --- | --- |
+| Nisab, gold / silver (g) | 87.48 / 612.36 | 85 / 595 | 85 / 595 | 85 / 595 |
+| A dip below the nisab | Only losing everything breaks the year | Breaks the year | Breaks the year | Breaks the year |
+| Debts | Reduce all wealth | Reduce cash only | Not deducted | Reduce all wealth |
+| Worn jewellery | Counted | Exempt | Exempt | Exempt |
+| Paying early | Any time | Last 30 days | Up to 365 days | Up to 730 days |
 
-Join us!
+Money: 2.5% on a Hijri year (2.577% on a Gregorian year). Crops: 10% rain-fed, 7.5% mixed, 5% irrigated at a cost. Livestock: by the head-count tables. The full rules are in [docs/zakat.md](docs/zakat.md).
 
-## Zakat (this fork)
+## The assistant
 
-This fork adds a Zakat feature for individuals, built for the Foothill Sidequest hackathon: Zakat worked out from the accounts already in Sure, by the four Sunni schools, with the year (Hawl) tracked, livestock, crops, family members, Zakat al-Fitr, payments, reminders, an assistant that answers from a rules knowledge base, and "Ask a scholar". It is off by default and turned on in **Settings > Preferences**.
+Off unless "Zakat assistant" is switched on. It answers from three tools, never from memory:
 
-**It is not a fatwa and no scholar has reviewed its rules.** See [docs/zakat.md](docs/zakat.md) for what it counts, the rules of each school, its sources, its limits and how to run its tests.
+- `get_zakat_summary`: your own figures.
+- `search_zakat_rules`: the v5 knowledge base, for your school only.
+- `search_zakat_web`: only when the rules have no answer, with Google Search through Gemini. Its answers are labelled "web" and the user is told to verify them.
 
-## Hosting Sure
+Every answer that used a Zakat tool ends with "Not a fatwa. Ask a qualified scholar." The app adds this, not the model.
 
-Sure is a fully working personal finance app that can be [self hosted with Docker](docs/hosting/docker.md).
-Sure can be accessed from a browser, the macOS desktop app, the mobile app, API
-clients, and LLM agents. See [Sure Clients](docs/clients.md) for an overview.
+## Getting started
 
-## Forking and Attribution
+Requirements: the Ruby version in `.ruby-version`, PostgreSQL (with pgvector for the assistant's rules search), and Redis.
 
-This repo is a community fork of the archived Maybe Finance repo.
-You’re free to fork it under the AGPLv3 license — but we’d love it if you stuck around and contributed here instead.
-
-To stay compliant and avoid trademark issues:
-
-- Be sure to include the original [AGPLv3 license](https://github.com/maybe-finance/maybe/blob/main/LICENSE) and clearly state in your README that your fork is based on Maybe Finance but is **not affiliated with or endorsed by** Maybe Finance Inc.
-- "Maybe" is a trademark of Maybe Finance Inc. and therefore, use of it is NOT allowed in forked repositories (or the logo)
-
-## Performance Issues
-
-With data-heavy apps, inevitably, there are performance issues. We've set up a public dashboard showing the problematic requests seen on the demo site, along with the stacktraces to help debug them.
-
-[https://www.skylight.io/app/applications/s6PEZSKwcklL/recent/6h/endpoints](https://oss.skylight.io/app/applications/s6PEZSKwcklL/recent/6h/endpoints)
-
-Any contributions that help improve performance are very much welcome.
-
-## Local Development Setup
-
-**If you are trying to _self-host_ the app, [read this guide to get started](docs/hosting/docker.md).**
-
-The instructions below are for developers to get started with contributing to the app.
-
-### Requirements
-
-- See `.ruby-version` file for required Ruby version
-- PostgreSQL >9.3 (latest stable version recommended)
-- Redis > 5.4 (latest stable version recommended)
-
-### Getting Started
 ```sh
-cd sure
 cp .env.local.example .env.local
 bin/setup
 bin/dev
-
-# Optionally, load demo data
-rake demo_data:default
 ```
 
-Visit http://localhost:3000 to view the app.
+Visit http://localhost:3000, then turn Zakat on in **Settings > Preferences**.
 
-If you loaded the optional demo data, log in with these credentials:
+For the assistant, set these in `.env.local`. No key is stored in the repository:
 
-- Email: `user@example.com`
-- Password: `Password1!`
+```sh
+OPENAI_ACCESS_TOKEN=...
+OPENAI_URI_BASE=https://generativelanguage.googleapis.com/v1beta/openai/
+OPENAI_MODEL=...
+EMBEDDING_URI_BASE=https://generativelanguage.googleapis.com/v1beta/openai/
+EMBEDDING_MODEL=gemini-embedding-001
+EMBEDDING_DIMENSIONS=3072
+EMBEDDING_ACCESS_TOKEN=...
+GEMINI_API_KEY=...
+```
 
-For further instructions, see guides below.
+Then embed the knowledge base once:
 
-### Setup Guides
+```sh
+bin/rails zakat:index_kb
+```
 
-- [Mac dev setup](https://github.com/we-promise/sure/wiki/Mac-Dev-Setup-Guide)
-- [Linux dev setup](https://github.com/we-promise/sure/wiki/Linux-Dev-Setup-Guide)
-- [Windows dev setup](https://github.com/we-promise/sure/wiki/Windows-Dev-Setup-Guide)
-- Dev containers - visit [this guide](https://code.visualstudio.com/docs/devcontainers/containers)
+Until it is indexed, the rules are searched by keywords.
 
-### One-click Install
+## Running the tests
 
-Render expects each button target branch to have a `render.yaml` at the repository root. The branch-ready Blueprint files live in `branches/<branch-name>/render.yaml` in a separate repo and can be copied to each corresponding branch root.
+```sh
+RAILS_ENV=test bin/rails db:setup
+bin/rails tailwindcss:build
+bin/rails test test/models/zakat test/models/assistant test/controllers/zakat_controller_test.rb test/controllers/zakat_planning_controller_test.rb test/controllers/zakat_flags_test.rb test/controllers/zakat_scholar_questions_controller_test.rb test/controllers/pages_controller_test.rb
+```
 
-| Option | What it deploys | `latest` | `stable` |
-| --- | --- | --- | --- |
-| **Sure - No AI** | Sure web, Sidekiq worker, Render Postgres, and Render Key Value. AI tokens are intentionally blank. | [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/we-promise/sure-render-templates/tree/sure-no-ai-latest) | [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/we-promise/sure-render-templates/tree/sure-no-ai) |
-| **Sure - Simple AI** | Sure with OpenAI-backed AI settings, pgvector-ready Postgres, Sidekiq, and Render Key Value. Render prompts for the OpenAI token. | [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/we-promise/sure-render-templates/tree/sure-simple-ai-latest) | [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/we-promise/sure-render-templates/tree/sure-simple-ai) |
-| **Sure - External AI** | Sure with external assistant settings plus AlphaClaw, which manages the OpenClaw gateway on Render. | [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/we-promise/sure-render-templates/tree/sure-external-ai-latest) | [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/we-promise/sure-render-templates/tree/sure-external-ai) |
+`test/models/zakat/rules_vectors_test.rb` holds the worked examples of the v5 rules file. `.github/workflows/zakat.yml` runs the tests, rubocop and Brakeman on push.
 
-[![Run on PikaPods](https://www.pikapods.com/static/run-button.svg)](https://www.pikapods.com/pods?run=sure)
+## Documentation
 
-[![Deploy on Hostim](https://hostim.dev/img/deploy-button.svg)](https://console.hostim.dev/dashboard?preview=1&modal=1&template=sure)
+- [docs/zakat.md](docs/zakat.md): what is counted, every school's rules, the year, livestock, crops, family, payments, sources, assumptions and known limitations.
+- [docs/zakat/ZAKAT_INDIVIDUAL_RULES_EN_v5.md](docs/zakat/ZAKAT_INDIVIDUAL_RULES_EN_v5.md): the v5 rules file, with its sources and open questions.
 
-## License and Trademarks
+## About Sure
 
-Maybe and Sure are both distributed under
-an [AGPLv3 license](https://github.com/we-promise/sure/blob/main/LICENSE).
-- "Maybe" is a trademark of Maybe Finance, Inc.
-- "Sure" is not, and refers to this community fork.
+This project is built on [Sure](https://github.com/we-promise/sure), a community fork of the archived [Maybe Finance](https://github.com/maybe-finance/maybe) app. It is **not affiliated with or endorsed by** Maybe Finance Inc. "Maybe" is a trademark of Maybe Finance Inc.; "Sure" refers to the community fork. For hosting and developing Sure itself, see its [Docker guide](docs/hosting/docker.md) and the [Sure repository](https://github.com/we-promise/sure).
+
+## License
+
+Distributed under the [AGPLv3 license](LICENSE), like Maybe and Sure.
