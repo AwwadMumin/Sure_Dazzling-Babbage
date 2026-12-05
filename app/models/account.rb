@@ -27,6 +27,7 @@ class Account < ApplicationRecord
   has_many :trades, through: :entries, source: :entryable, source_type: "Trade"
   has_many :holdings, dependent: :destroy
   has_many :zakat_security_purposes, dependent: :destroy
+  belongs_to :zakat_dependant, optional: true
   has_many :holding_lots
   has_many :holding_lot_disposals
   has_many :balances, dependent: :destroy
@@ -195,6 +196,8 @@ class Account < ApplicationRecord
   has_many :account_statements
 
   delegated_type :accountable, types: Accountable::TYPES, dependent: :destroy
+  # A herd removed today held nothing from today on; its past stays on record.
+  before_destroy -> { accountable.record_head_count(0) }, if: -> { accountable_type == "OtherAsset" && accountable&.livestock? }
   delegate :subtype, to: :accountable, allow_nil: true
 
   # Writer for subtype that delegates to the accountable, allowing forms to set

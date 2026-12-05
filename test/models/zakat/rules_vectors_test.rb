@@ -1,7 +1,7 @@
 require "test_helper"
 
-# One test per vector in section 9 of ZAKAT_INDIVIDUAL_RULES_EN_v3.md, named by
-# number. Only the four madhhab profiles exist; the vectors' authority
+# One test per vector in section 9 of the rules file, named by number
+# (1 to 26 are v3's, the rest were added up to v5). Only the four madhhab profiles exist; the vectors' authority
 # profiles (ZATCA, Egypt) are not checked.
 class Zakat::RulesVectorsTest < ActiveSupport::TestCase
   SCHOOLS = %w[hanafi maliki shafii hanbali].freeze
@@ -10,6 +10,7 @@ class Zakat::RulesVectorsTest < ActiveSupport::TestCase
     @user = users(:family_admin)
     @family = @user.family
     reset
+    @user.update_zakat_preferences(Zakat::FLAGS.to_h { |flag| [ :"#{flag}_enabled", true ] }.except(:reminders_enabled))
   end
 
   test "vector 01: debt as large as the cash" do
@@ -51,8 +52,17 @@ class Zakat::RulesVectorsTest < ActiveSupport::TestCase
     end
   end
 
+  # The ward is a dependant marked as under age; its money is judged alone.
   test "vector 07: a ward's money" do
-    skip "out of scope"
+    SCHOOLS.each do |school|
+      reset
+      prefs(madhhab: school)
+      ward = @user.zakat_dependants.create!(name: "Ward", relation: "child", minor: true)
+      ward.assign_accounts([ cash(30_000).id ])
+
+      assert_equal(school == "hanafi", ward.reload.exempt?, school)
+      assert_equal 750, Zakat::Calculator.new(ward).money_due, school unless ward.exempt?
+    end
   end
 
   test "vector 08: combining gold and silver" do
@@ -110,7 +120,7 @@ class Zakat::RulesVectorsTest < ActiveSupport::TestCase
   end
 
   test "vector 15: Hanafi debt collected in parts" do
-    skip "out of scope"
+    skip "Not modelled: a Hanafi debt is counted when collected in full, not in blocks of the nisab"
   end
 
   test "vector 16: Maliki combining by parts" do
@@ -141,11 +151,11 @@ class Zakat::RulesVectorsTest < ActiveSupport::TestCase
   end
 
   test "vector 18: died without paying" do
-    skip "out of scope"
+    skip "Not modelled: the app does not handle an estate"
   end
 
   test "vector 19: money lost after the hawl" do
-    skip "out of scope"
+    skip "Not modelled: a due year cannot be marked as lost"
   end
 
   test "vector 20: interest" do
@@ -186,15 +196,19 @@ class Zakat::RulesVectorsTest < ActiveSupport::TestCase
   end
 
   test "vector 24: joint account" do
-    skip "out of scope"
+    skip "Not modelled: a shared account counts wholly for its owner, with no shares"
   end
 
-  test "vector 25: Zakat al-Fitr" do
-    skip "out of scope"
+  test "vector 25: Zakat al-Fitr, family of 4" do
+    3.times { |i| @user.zakat_dependants.create!(name: "Child #{i}", relation: "child") }
+    { [ "shafii", "wheat" ] => 12, [ "hanafi", "wheat" ] => BigDecimal("6.5"), [ "hanafi", "dates" ] => 13 }.each do |(school, staple), kilos|
+      prefs(madhhab: school, family_enabled: true, fitr_staple: staple)
+      assert_equal kilos, Zakat::Fitr.new(@user.reload).total_kilos, "#{school} #{staple}"
+    end
   end
 
   test "vector 26: recipient check" do
-    skip "out of scope"
+    skip "Not modelled: the recipient is free text and is not checked"
   end
 
   test "the home and newly bought land are not set against a Maliki debt" do
@@ -222,7 +236,39 @@ class Zakat::RulesVectorsTest < ActiveSupport::TestCase
     assert_equal 300, calculator.interest_total
   end
 
+  # Animals kept for trade are entered as goods for sale.
+  test "vector 27: livestock for trade" do
+    prefs(madhhab: "shafii")
+    cash(30_000)
+    account(100_000, Property.new(zakat_purpose: "for_sale"))
+
+    assert_equal 3_250, calculator.money_due
+  end
+
+  test "vector 35: camels" do
+    assert_dues "camels", 25 => { "bint_makhad" => 1 }, 24 => { "sheep" => 4 }, 130 => { "hiqqa" => 1, "bint_labun" => 2 }
+    assert_equal [ { "hiqqa" => 4 }, { "bint_labun" => 5 } ], Zakat::Rules.for("shafii").livestock_options("camels", 200).map(&:to_h)
+  end
+
+  test "vector 36: cattle" do
+    assert_dues "cows", 35 => { "tabi" => 1 }, 29 => {}, 100 => { "tabi" => 2, "musinna" => 1 }
+  end
+
+  test "vector 37: sheep" do
+    assert_dues "sheep", 39 => {}, 40 => { "sheep" => 1 }, 121 => { "sheep" => 2 }, 400 => { "sheep" => 4 }, 450 => { "sheep" => 4 }
+  end
+
+  test "vector 38: mixed watering" do
+    assert_equal 75, Zakat::Rules.for("shafii").crop_due_kg(1_000, "mixed")
+  end
+
   private
+    def assert_dues(category, expected)
+      expected.each do |count, due|
+        assert_equal due, Zakat::Rules.for("shafii").livestock_due(category, count).to_h, "#{count} #{category}"
+      end
+    end
+
     # The vectors' nisab of 20,000: silver at 33 a gram, gold far above it.
     def reset
       @family.accounts.destroy_all

@@ -1,0 +1,12 @@
+---
+en:
+  zakat_mailer:
+    reminder:
+      subject: "%{title}: %{date}"
+      heading: Your Zakat dates
+      intro: "These dates are coming up:"
+      what: What
+      date: Date
+      days_left: Days left
+      cta: Open your Zakat page
+      turn_off: You can turn these emails off on the Zakat page, under Settings.

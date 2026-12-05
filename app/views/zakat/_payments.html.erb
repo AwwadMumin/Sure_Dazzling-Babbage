@@ -1,0 +1,63 @@
+<%# locals: (payments:, tracker:) %>
+<% money = ->(amount) { format_money(Money.new(amount, tracker.calculator.currency)) } %>
+<% paid, planned = payments.partition(&:paid?) %>
+<% planned = planned.sort_by(&:planned_on) %>
+<% due = tracker.due_amount.to_d %>
+<% expected = tracker.expected_amount %>
+<% share = ->(part, whole) { whole.positive? ? [ (part / whole * 100).floor, 100 ].min : 0 } %>
+<div class="space-y-4">
+  <div class="grid grid-cols-1 @2xl:grid-cols-3 gap-4">
+    <%= render DS::Card.new(class: "gap-4") do %>
+      <%= render "zakat/heading", icon: "hand-coins", title: t(".due_title") %>
+      <div class="flex items-center gap-4">
+        <%= render DS::ProgressRing.new(percent: share.(tracker.credit, due), size: 88, stroke_width: 8, tone: due.positive? ? :warning : :neutral, label: t(".due_progress")) %>
+        <div class="min-w-0">
+          <p class="text-2xl font-semibold text-primary privacy-sensitive truncate"><%= money.(tracker.remaining_due) %></p>
+          <p class="text-sm text-secondary privacy-sensitive"><%= t(".left_of", amount: money.(due)) %></p>
+        </div>
+      </div>
+      <% if tracker.remaining_due.positive? %>
+        <p class="text-xs text-secondary"><%= t("zakat_payments.new.delay_note") %></p>
+      <% end %>
+    <% end %>
+
+    <%= render DS::Card.new(class: "gap-4") do %>
+      <%= render "zakat/heading", icon: "fast-forward", title: t(".advance_title") %>
+      <div class="flex items-center gap-4">
+        <%= render DS::ProgressRing.new(percent: share.(tracker.advance_credit, expected), size: 88, stroke_width: 8, tone: :success, label: t(".advance_progress")) %>
+        <div class="min-w-0">
+          <p class="text-2xl font-semibold text-primary privacy-sensitive truncate"><%= money.(tracker.advance_credit) %></p>
+          <p class="text-sm text-secondary privacy-sensitive"><%= t(".of_expected", amount: money.(expected)) %></p>
+        </div>
+      </div>
+      <p class="text-xs text-secondary"><%= render "zakat/why_link", item: "already_paid", text: tracker.advance_allowed? ? t(".advance_allowed") : t(".advance_not_allowed") %></p>
+    <% end %>
+
+    <%= render DS::Card.new(class: "gap-4") do %>
+      <%= render "zakat/heading", icon: "calendar-check", title: t(".planned_title") %>
+      <div>
+        <p class="text-3xl font-semibold text-primary privacy-sensitive"><%= money.(planned.sum(0.to_d) { |p| tracker.calculator.convert(p.amount, p.currency) }) %></p>
+        <p class="text-sm text-secondary"><%= planned.any? ? t(".next_planned", date: format_date(planned.first.planned_on)) : t(".nothing_planned") %></p>
+      </div>
+      <div class="mt-auto">
+        <%= render DS::Link.new(text: t(".add"), icon: "plus", href: new_zakat_payment_path, variant: :primary, frame: :modal, full_width: true) %>
+      </div>
+    <% end %>
+  </div>
+
+  <% if planned.any? %>
+    <%= render DS::Card.new(class: "gap-4") do %>
+      <%= render "zakat/heading", icon: "calendar-clock", title: t(".planned_list") %>
+      <div class="space-y-3"><%= render partial: "zakat/payment_row", collection: planned, as: :payment %></div>
+    <% end %>
+  <% end %>
+
+  <%= render DS::Card.new(class: "gap-4") do %>
+    <%= render "zakat/heading", icon: "badge-check", title: t(".paid_list") %>
+    <% if paid.any? %>
+      <div class="space-y-3"><%= render partial: "zakat/payment_row", collection: paid, as: :payment %></div>
+    <% else %>
+      <p class="text-sm text-secondary"><%= t(".nothing_paid") %></p>
+    <% end %>
+  <% end %>
+</div>

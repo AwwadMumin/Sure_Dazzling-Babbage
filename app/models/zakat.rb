@@ -1,6 +1,12 @@
 module Zakat
   PURPOSES = %w[personal rental for_sale].freeze
+
+  # Experimental parts, each off until turned on in Settings > Preferences. Off
+  # hides it and leaves its amounts out; the records are kept.
+  FLAGS = %w[family livestock crops planning assistant reminders].freeze
   LIVESTOCK_CATEGORIES = %w[camels sheep cows].freeze
+  # grazing: on open pasture most of the year; fed: by the owner; working: ploughing, carrying.
+  GRAZING_STATUSES = %w[grazing fed working].freeze
   # Gold and silver are priced from their weight when it is given, otherwise
   # at their balance; worn jewellery is always taken at its balance.
   METAL_CATEGORIES = %w[gold silver jewellery].freeze
@@ -43,6 +49,12 @@ module Zakat
 
   DEBTOR_STATUSES = %w[solvent_acknowledged insolvent_acknowledged delaying denied_with_proof denied_no_proof].freeze
   DEBT_ORIGINS = %w[loan trade_sale non_trade_sale dowry_khul_diya gift_or_inheritance].freeze
+
+  # The animals that can be owed on a herd; translated under zakat.animals.
+  ANIMALS_OWED = %w[sheep bint_makhad bint_labun hiqqa jadha tabi musinna].freeze
+
+  # Those who may receive Zakat (Quran 9:60).
+  RECIPIENT_CATEGORIES = %w[poor needy collectors hearts_reconciled captives debtors in_gods_way traveller].freeze
 
   # An amount of money rounded down to the smallest unit of its currency.
   def self.round_down(amount, currency)

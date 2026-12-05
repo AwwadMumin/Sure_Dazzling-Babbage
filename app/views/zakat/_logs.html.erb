@@ -1,5 +1,5 @@
-<%# locals: (payments:, kind_payments:, insights:) %>
-<% if payments.empty? && kind_payments.empty? %>
+<%# locals: (payments:, kind_payments:, fitr_payments:, insights:) %>
+<% if payments.empty? && kind_payments.empty? && fitr_payments.empty? %>
   <%= render DS::Card.new(class: "gap-3 items-center text-center py-10") do %>
     <%= render DS::FilledIcon.new(variant: :container, icon: "history") %>
     <h2 class="text-base font-medium text-primary"><%= t("zakat.logs.empty_title") %></h2>
@@ -67,6 +67,14 @@
               <%= render DS::DetailRow.new(label: t("zakat.logs.lot", started: format_date(Date.iso8601(lot["started_on"])), ends: format_date(Date.iso8601(lot["ends_on"]))), value: format_money(Money.new(lot["amount"].to_d, currency)), value_class: "privacy-sensitive") %>
             <% end %>
           </dl>
+
+          <% if snapshot["payments"].present? %>
+            <%= render DS::Table.new(rows: snapshot["payments"], label: t("zakat.logs.given_to"), inset: true) do |table| %>
+              <% table.with_column(t("zakat.logs.given_to")) { |part| part["recipient"].presence || t("zakat.payment_row.no_recipient") } %>
+              <% table.with_column(t("zakat.logs.given_on")) { |part| format_date(Date.iso8601(part["paid_on"])) } %>
+              <% table.with_column(t("zakat.show.amount"), numeric: true, class: "privacy-sensitive") { |part| format_money(Money.new(part["amount"].to_d, currency)) } %>
+            <% end %>
+          <% end %>
         <% end %>
       <% end %>
     <% end %>
@@ -78,8 +86,27 @@
         <div class="space-y-3">
           <% kind_payments.each do |payment| %>
             <%= render "zakat/due_row", icon: payment.kind == "crop" ? "wheat" : "paw-print",
-                label: t("zakat.logs.kind_label", name: payment.name, date: format_date(payment.paid_on)),
-                value: payment.kind == "crop" ? t("zakat.show.kilos", kg: number_with_delimiter(payment.kilos.round(2))) : payment.animals.map { |animal, n| t("zakat.animals.#{animal}", count: n) }.to_sentence,
+                label: [
+                  t("zakat.logs.kind_label", name: payment.name, date: format_date(payment.paid_on)),
+                  payment.recipient.presence,
+                  (t("zakat.logs.paid_as_money", amount: format_money(Money.new(payment.paid_value, Current.family.currency))) if payment.paid_value),
+                  payment.note.presence
+                ].compact.join(" · "),
+                value: payment.kind == "crop" ? t("zakat.show.kilos", kg: number_with_delimiter(payment.kilos.round(2))) : zakat_animals(payment.animals),
+                paid_on: payment.paid_on %>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+
+    <% if fitr_payments.any? %>
+      <%= render DS::Card.new(class: "gap-4") do %>
+        <%= render "zakat/heading", icon: "wheat", title: t("zakat.logs.fitr_title") %>
+        <div class="space-y-3">
+          <% fitr_payments.each do |payment| %>
+            <%= render "zakat/due_row", icon: "wheat",
+                label: t("zakat.logs.fitr_label", name: payment.name, year: payment.hijri_year, staple: t("zakat.fitr_staples.#{payment.staple}")),
+                value: payment.paid_value ? format_money(Money.new(payment.paid_value, payment.currency)) : t("zakat.show.crop_kg", kg: zakat_kilos(payment.kilos)),
                 paid_on: payment.paid_on %>
           <% end %>
         </div>

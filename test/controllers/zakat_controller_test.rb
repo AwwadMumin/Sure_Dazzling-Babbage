@@ -7,6 +7,7 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     @family.accounts.destroy_all
     @user.zakat_cycles.destroy_all
     @user.update_zakat_preferences(enabled: true, madhhab: "shafii", nisab_basis: "silver", silver_price_override: "1")
+    @user.update_zakat_preferences(Zakat::FLAGS.to_h { |flag| [ :"#{flag}_enabled", true ] }.except(:reminders_enabled))
   end
 
   test "redirects to preferences when Zakat is off" do
@@ -31,7 +32,7 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
   test "paying closes the year and records the amount" do
     cash(10_000)
     get zakat_path
-    post pay_zakat_path
+    post pay_zakat_path, params: { intention: "1" }
     assert_redirected_to zakat_path(tab: "logs")
     paid = @user.zakat_cycles.paid.sole
     assert_equal 10_000, paid.paid_net
@@ -39,7 +40,7 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "there is nothing to pay below the nisab" do
-    post pay_zakat_path
+    post pay_zakat_path, params: { intention: "1" }
     assert_redirected_to zakat_path
     assert_empty @user.zakat_cycles
   end
@@ -67,7 +68,7 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     get zakat_path
     assert_select "form[action=?]", pay_zakat_path, count: 0
 
-    post pay_zakat_path
+    post pay_zakat_path, params: { intention: "1" }
     assert_redirected_to zakat_path
     assert_empty @user.zakat_cycles.paid
   end
@@ -98,8 +99,8 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
       @user.zakat_cycles.create!(started_on: Date.current - 354, ends_on: Date.current, calendar: "hijri",
                                  status: "due", matured_on: Date.current, matured_net: 10_000)
 
-      post pay_zakat_path
-      post pay_zakat_path
+      post pay_zakat_path, params: { intention: "1" }
+      post pay_zakat_path, params: { intention: "1" }
 
       assert_equal "There is no Zakat to pay yet.", flash[:alert], madhhab
       assert_equal 1, @user.zakat_cycles.paid.count, madhhab
@@ -114,17 +115,17 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     @user.zakat_cycles.create!(started_on: Date.current - 354, ends_on: Date.current, calendar: "hijri",
                                status: "due", matured_on: Date.current, matured_net: 10_000)
     @user.update_zakat_preferences(calendar: "gregorian")
-    post pay_zakat_path
+    post pay_zakat_path, params: { intention: "1" }
     assert_equal 250, @user.zakat_cycles.paid.sole.paid_amount
   end
 
-  test "animals and crops can be marked as paid and show in the logs" do
-    @family.accounts.create!(name: "Flock", balance: 0, currency: @family.currency, owner: @user,
-                             accountable: OtherAsset.new(zakat_category: "sheep", zakat_quantity: 40))
+  test "crops can be marked as paid and show in the logs" do
+    farm = @family.accounts.create!(name: "Wheat", balance: 0, currency: @family.currency, owner: @user,
+                                    accountable: OtherAsset.new(zakat_category: "crops", zakat_quantity: 1_000, zakat_irrigation: "rain", zakat_harvested_on: Date.current))
     get zakat_path
-    assert_select "form[action=?]", pay_kind_zakat_path(kind: "livestock", category: "sheep")
+    assert_select "form[action=?]", pay_crop_zakat_path(account_id: farm.id)
 
-    post pay_kind_zakat_path(kind: "livestock", category: "sheep")
+    post pay_crop_zakat_path(account_id: farm.id), params: { intention: "1" }
     assert_redirected_to zakat_path(tab: "logs")
     assert_equal 1, @user.zakat_kind_payments.count
 
@@ -132,7 +133,7 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "body", /Paid in kind/
 
-    post pay_kind_zakat_path(kind: "livestock", category: "sheep")
+    post pay_crop_zakat_path(account_id: farm.id), params: { intention: "1" }
     assert_equal "There is nothing left to pay on this.", flash[:alert]
     assert_equal 1, @user.zakat_kind_payments.count
   end
@@ -140,13 +141,14 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
   test "paying the money does not close the animals" do
     cash(10_000)
     @family.accounts.create!(name: "Flock", balance: 0, currency: @family.currency, owner: @user,
-                             accountable: OtherAsset.new(zakat_category: "sheep", zakat_quantity: 40))
+                             accountable: OtherAsset.new(zakat_category: "sheep", zakat_grazing_status: "grazing", zakat_quantity: 40, zakat_held_since: Date.current - 400))
     @user.zakat_cycles.create!(started_on: Date.current - 354, ends_on: Date.current, calendar: "hijri",
                                status: "due", matured_on: Date.current, matured_net: 10_000)
-    post pay_zakat_path
+    post pay_zakat_path, params: { intention: "1" }
 
     assert_equal 0, @user.zakat_kind_payments.count
-    assert_not Zakat::Calculator.new(@user.reload).herds.sole.paid?
+    get zakat_path
+    assert_equal 1, @user.zakat_herd_years.where(status: "due").count
   end
 
   test "a metal price too large to be real is rejected" do

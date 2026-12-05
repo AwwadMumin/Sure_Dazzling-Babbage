@@ -12,6 +12,8 @@ class Assistant::Function::GetZakatSummary < Assistant::Function
         - Do I owe Zakat? How much, and when does my year end?
         - What counts towards my Zakat and what was left out, and why?
         - What nisab is being used?
+        - What is owed on my animals, and when does their year end?
+        - What have I paid ahead or planned, what do my dependants owe, how much is Zakat al-Fitr?
 
         It only reads. It never marks Zakat as paid. Amounts it lists under
         needs_scholar are NOT counted: tell the user a scholar must decide them
@@ -52,7 +54,12 @@ class Assistant::Function::GetZakatSummary < Assistant::Function
       exempt_in_this_school: calc.exempt_items.map { |n| notice(calc, n) },
       needs_scholar: calc.needs_scholar.map { |n| notice(calc, n) },
       currencies_without_exchange_rate: calc.unconverted_currencies.map(&:to_s),
-      livestock_due: calc.herds.map { |h| { category: h.category, count: h.count, due: h.due } },
+      still_to_pay_now: money(calc, tracker.remaining_due),
+      paid_ahead: money(calc, tracker.advance_credit),
+      planned_payments: user.zakat_payments.planned.order(:planned_on).map { |p| { date: p.planned_on, amount: Money.new(p.amount, p.currency).format, recipient: p.recipient } },
+      animals: Zakat::HerdTracker.new(user, calculator: calc).cards.map { |c| herd_data(c) },
+      dependants: user.zakat_family_enabled? ? user.zakat_dependants.by_name.map { |d| dependant_data(calc, d) } : [],
+      zakat_al_fitr: (fitr_data(Zakat::Fitr.new(user)) if user.zakat_family_enabled?),
       crops_due: calc.harvests.map { |h| { kg: h.kg.to_f, irrigation: h.irrigation, due_kg: h.due_kg.to_f } }
     }
   end
@@ -69,6 +76,27 @@ class Assistant::Function::GetZakatSummary < Assistant::Function
 
     def cycle_data(cycle)
       { status: cycle.status, started_on: cycle.started_on, ends_on: cycle.ends_on, days_left: cycle.days_left }
+    end
+
+    def herd_data(card)
+      {
+        category: card.category, count: card.count, nisab: card.threshold, due_now: card.owed, due_if_year_ended_today: card.herd_due,
+        year_started_on: card.year&.started_on, year_ends_on: card.year&.ends_on
+      }
+    end
+
+    def dependant_data(calc, dependant)
+      return { name: dependant.name, relation: dependant.relation, exempt_as_a_child: true } if dependant.exempt?
+
+      tracker = Zakat::Tracker.new(dependant)
+      {
+        name: dependant.name, relation: dependant.relation, net_wealth: money(calc, tracker.calculator.net_wealth),
+        due_now: money(calc, tracker.remaining_due), year_ends_on: tracker.open_cycle&.ends_on
+      }
+    end
+
+    def fitr_data(fitr)
+      { eid_on: fitr.eid_on, kilos_per_person: fitr.kilos_each.to_f, staple: fitr.staple, people_not_paid_for: fitr.unpaid.map(&:name) }
     end
 
     def notice(calc, item)

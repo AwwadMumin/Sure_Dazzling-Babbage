@@ -1,7 +1,7 @@
 class InvestmentsController < ApplicationController
   include AccountableResource
 
-  permitted_accountable_attributes :id, :subtype, :zakat_purpose, :zakat_dividends, :zakat_company_pays
+  permitted_accountable_attributes :id, :subtype, :zakat_purpose, :zakat_dividends, :zakat_company_pays, :zakat_dividends_outside
 
   def update
     super

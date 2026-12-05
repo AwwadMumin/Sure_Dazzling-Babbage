@@ -1,0 +1,28 @@
+<h1><%= t(".heading") %></h1>
+
+<p><%= t(".intro") %></p>
+
+<table class="email-table">
+  <thead>
+    <tr>
+      <th><%= t(".what") %></th>
+      <th><%= t(".date") %></th>
+      <th class="text-right"><%= t(".days_left") %></th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @events.each do |event| %>
+      <tr>
+        <td><%= event[:title] %></td>
+        <td><%= I18n.l(event[:date], format: :long) %></td>
+        <td class="text-right"><%= (event[:date] - Date.current).to_i %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<p style="margin-top: 16px;">
+  <%= link_to t(".cta"), @zakat_url, class: "button" %>
+</p>
+
+<p><%= t(".turn_off") %></p>

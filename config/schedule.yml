@@ -103,6 +103,13 @@ weekly_cleanup:
   queue: "scheduled"
   description: "Opens a proactive weekly cleanup chat for each admin of preview-enabled families"
 
+send_zakat_reminders:
+  cron: "15 6 * * *" # daily at 6:15 AM UTC
+  class: "ZakatRemindersJob"
+  active_job: true
+  queue: "scheduled"
+  description: "Emails users 30 and 7 days before a Zakat date"
+
 generate_insights:
   cron: "0 6 * * *" # daily at 6:00 AM UTC, after the nightly cleanup jobs
   class: "GenerateInsightsJob"

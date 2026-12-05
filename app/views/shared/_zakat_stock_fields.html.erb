@@ -1,4 +1,4 @@
-<%# locals: (form:, dividends:, company_pays:, company_pays_value: "0", dividends_value: nil) %>
+<%# locals: (form:, dividends:, company_pays:, outside:, company_pays_value: "0", dividends_value: nil, outside_value: false) %>
 <%# A long-term stock: does the company pay Zakat for the owner? If not, Zakat is owed on the dividends paid to the owner. Place inside an element with the zakat-fields controller whose main select is the purpose. %>
 <div class="hidden" data-zakat-fields-target="section" data-show-when="long_term">
   <%= form.select company_pays,
@@ -8,4 +8,9 @@
 </div>
 <div class="hidden" data-zakat-fields-target="section" data-show-when="long_term company_pays:0">
   <%= form.number_field dividends, { label: t("zakat.dividends_label"), hint: t("zakat.dividends_hint"), min: 0, step: "any" }.merge(dividends_value.nil? ? {} : { value: dividends_value }) %>
+  <label class="mt-2 flex items-start gap-2 text-sm text-primary">
+    <%= form.check_box outside, { checked: outside_value, class: "checkbox checkbox--light mt-0.5" }, "1", "0" %>
+    <span><%= t("zakat.dividends_outside_label") %></span>
+  </label>
+  <p class="text-xs text-secondary"><%= t("zakat.dividends_outside_hint") %></p>
 </div>

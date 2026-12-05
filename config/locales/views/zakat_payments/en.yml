@@ -1,0 +1,24 @@
+---
+en:
+  zakat_payments:
+    new:
+      title: Add a payment
+      subtitle: Zakat you have given or plan to give
+      status: Payment
+      statuses:
+        paid: Already given
+        planned: Planned
+      amount: "Total amount (%{currency})"
+      date: First date
+      instalments: Monthly payments
+      instalments_hint: More than one splits the amount into equal monthly payments. To split it between charities, add a payment for each.
+      method: Given as
+      delay_note: Zakat should be given as soon as it is due. It cannot go to your parents, children or spouse.
+      submit: Save payment
+    create:
+      saved: Payment saved.
+    pay:
+      paid: Marked as paid.
+    destroy:
+      removed: Payment removed.
+      used: This payment already counts towards a completed year and cannot be removed.

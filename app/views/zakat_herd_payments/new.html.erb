@@ -1,0 +1,46 @@
+<%= render DS::Dialog.new do |dialog| %>
+  <% dialog.with_header(title: t(".title"), subtitle: t(@year.due? ? ".subtitle_due" : ".subtitle_early", date: format_date(@year.ends_on))) %>
+  <% dialog.with_body do %>
+    <% if @choices.empty? %>
+      <p class="text-sm text-secondary"><%= t("zakat_herd_payments.create.nothing_due") %></p>
+    <% else %>
+      <%= styled_form_with url: zakat_herd_payments_path, class: "space-y-3", data: { turbo_frame: "_top", controller: "zakat-fields" } do |form| %>
+        <%= form.hidden_field :year_id, value: @year.id %>
+        <% if Current.user.zakat_animals_by_value? %>
+          <%= form.select :give_as, %w[value animals].map { |way| [ t(".ways.#{way}"), way ] }, { label: t(".give_as") }, { data: { zakat_fields_target: "select", action: "zakat-fields#update" } } %>
+        <% end %>
+        <% offered = @choices.flatten(1).group_by(&:first).transform_values { |pairs| pairs.map(&:last).max } %>
+        <% if @choices.size > 1 %>
+          <fieldset class="space-y-2">
+            <legend class="text-sm font-medium text-primary"><%= t(".choose_form") %></legend>
+            <% @choices.each_with_index do |choice, index| %>
+              <label class="flex items-center gap-2 text-sm text-primary">
+                <%= radio_button_tag :form, index, index.zero? %>
+                <%= zakat_animals(choice) %>
+              </label>
+            <% end %>
+            <p class="text-xs text-secondary"><%= t(".choose_form_hint") %></p>
+          </fieldset>
+        <% end %>
+        <% offered.each do |animal, count| %>
+          <%= form.number_field animal, name: "animals[#{animal}]", label: t("zakat.animals.#{animal}", count: count), value: count, min: 0, max: count, step: 1 %>
+        <% end %>
+        <p class="text-xs text-secondary"><%= t(".parts_hint") %></p>
+        <% if Current.user.zakat_animals_by_value? %>
+          <div class="space-y-3" data-zakat-fields-target="section" data-show-when="value">
+            <% offered.each_key do |animal| %>
+              <%= form.number_field "price_#{animal}", name: "prices[#{animal}]",
+                    label: t("zakat.animals.price", animal: t("zakat.animals.#{animal}", count: 1), currency: @tracker.calculator.currency),
+                    value: Current.user.zakat_animal_prices[animal], min: 0, step: "any" %>
+            <% end %>
+            <p class="text-xs text-secondary"><%= t(".value_hint") %></p>
+          </div>
+        <% end %>
+        <%= render "zakat/recipient_fields", form: form %>
+        <%= form.text_field :note, label: t("zakat.note"), maxlength: 200 %>
+        <%= render "zakat/intention", required: true %>
+        <%= form.submit t("zakat.show.pay") %>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>

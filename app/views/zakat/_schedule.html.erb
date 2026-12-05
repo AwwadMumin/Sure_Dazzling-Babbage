@@ -1,0 +1,31 @@
+<%# locals: (schedule:) %>
+<%= render DS::Card.new(class: "gap-4", data: { testid: "zakat-schedule" }) do %>
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <%= render "zakat/heading", icon: "calendar-days", title: t(".title") %>
+    <% if schedule.events.any? %>
+      <%= render DS::Link.new(text: t(".add_to_calendar"), icon: "calendar-plus", href: calendar_zakat_path, variant: :outline, size: :sm, data: { turbo: false }) %>
+    <% end %>
+  </div>
+  <% if schedule.events.any? %>
+    <div class="space-y-3">
+      <% schedule.events.first(6).each do |event| %>
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <%= render DS::FilledIcon.new(variant: :container, icon: event.icon, size: "sm") %>
+            <div class="min-w-0">
+              <p class="text-sm font-medium text-primary truncate"><%= event.title %></p>
+              <p class="text-xs text-secondary"><%= format_date(event.date) %> · <%= zakat_hijri_date(event.date) %></p>
+            </div>
+          </div>
+          <%= render DS::Pill.new(label: t(".in_days", count: event.days_left), tone: event.days_left <= 7 ? :red : event.days_left <= 30 ? :amber : :gray, marker: false) %>
+        </div>
+      <% end %>
+    </div>
+    <% if schedule.events.size > 6 %>
+      <p class="text-xs text-secondary"><%= t(".more", count: schedule.events.size - 6) %></p>
+    <% end %>
+    <p class="text-xs text-secondary"><%= t(".hint") %></p>
+  <% else %>
+    <p class="text-sm text-secondary"><%= t(".empty") %></p>
+  <% end %>
+<% end %>

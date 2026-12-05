@@ -96,16 +96,59 @@ class Zakat::Rules
     end
   end
 
+  # A child owes no Zakat on money, gold and goods in this school.
+  def child_exempt? = hanafi?
+
+  # The value of the animal, or of the food for Zakat al-Fitr, may be given instead.
+  def pay_by_value? = hanafi?
+
   def deduct_debts? = debt_effect != :none
 
-  def crop_threshold_kg = @config[:crop_threshold_kg]
+  # Abu Hanifa set no nisab for crops: any harvest owes.
+  def crop_threshold_kg = hanafi? ? 0 : @config[:crop_threshold_kg]
+
+  # Whether the owner's debt comes off a harvest. Maliki and Shafi'i: no. For
+  # the others the sources conflict (v5 5.21), so a scholar has to say.
+  def crop_debt_deduction = %w[maliki shafii].include?(madhhab) ? :none : :needs_scholar
 
   # Owed on the threshold in use, but not on every reading of it.
-  def crop_disputed?(kg) = kg.to_d >= crop_threshold_kg && kg.to_d < @config[:crop_disputed_below_kg]
+  def crop_disputed?(kg) = !hanafi? && kg.to_d >= crop_threshold_kg && kg.to_d < @config[:crop_disputed_below_kg]
 
   def crop_rate(irrigation) = @config[:crop_rates].fetch(irrigation, @config[:crop_rates]["rain"])
 
   def livestock_threshold(category) = @config[:livestock_thresholds].fetch(category)
+
+  # Whether animals kept this way owe Zakat as animals (rules v5, 5.20): the
+  # majority ask for grazing, Maliki counts fed animals too, and working
+  # animals are exempt. Unknown (nil) is for a scholar, so it is not counted.
+  def livestock_counts?(grazing_status)
+    case grazing_status
+    when "grazing" then true
+    when "fed" then madhhab == "maliki"
+    else false
+    end
+  end
+
+  # Every valid way to pay what a herd owes. Large herds of camels and cattle
+  # can fit two sizes of animal equally well (200 camels: 4 hiqqa or 5 bint
+  # labun); the owner chooses. The first is `livestock_due`.
+  def livestock_options(category, count)
+    due = livestock_due(category, count)
+    count = count.to_i
+
+    sizes = case category
+    when "camels" then [ [ "bint_labun", 40 ], [ "hiqqa", 50 ] ] if count > 120
+    when "cows" then [ [ "tabi", 30 ], [ "musinna", 40 ] ] if due.any?
+    end
+    return [ due ].reject(&:empty?) unless sizes
+
+    (first, size_a), (second, size_b) = sizes
+    combos = (0..count / size_b).map { |b| [ (count - b * size_b) / size_a, b ] }
+    left = ->((a, b)) { count - a * size_a - b * size_b }
+    best = combos.map(&left).min
+    others = combos.select { |c| left.(c) == best }.map { |a, b| [ [ first, a ], [ second, b ] ].reject { |_, n| n.zero? } }
+    [ due ] | others
+  end
 
   # Kilos due on a harvest: nothing below the threshold, otherwise the rate on
   # the whole harvest.

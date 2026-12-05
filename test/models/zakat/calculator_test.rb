@@ -7,6 +7,7 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
     @family.accounts.destroy_all
     @user.zakat_cycles.destroy_all
     @user.update_zakat_preferences(enabled: true, madhhab: "hanbali", nisab_basis: "silver", silver_price_override: "1")
+    @user.update_zakat_preferences(Zakat::FLAGS.to_h { |flag| [ :"#{flag}_enabled", true ] }.except(:reminders_enabled))
   end
 
   test "wealth exactly at the nisab reaches it" do
@@ -191,6 +192,16 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
     assert_equal 250, calc.money_due
   end
 
+  test "dividends already in a cash balance are not counted twice" do
+    cash(1_000)
+    account = stock(5_000, purpose: "long_term", dividends: 1_000, outside: false)
+    assert_equal 1_000, calc.total_wealth
+    assert_match "already in your cash balance", calc.line_items(:long_term_stocks).sole.name
+
+    account.accountable.update!(zakat_dividends_outside: true)
+    assert_equal 2_000, calc.total_wealth
+  end
+
   test "long-term stock owes Zakat on the dividends paid, not on its value" do
     stock(100_000, purpose: "long_term", dividends: 1_000)
     assert_equal 1_000, calc.total_wealth
@@ -219,10 +230,10 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
 
   test "a holding's own answers override the account's, and short-term holdings count in full" do
     account = @family.accounts.create!(name: "Broker", balance: 0, currency: @family.currency, owner: @user,
-                                       accountable: Investment.new(zakat_purpose: "long_term", zakat_dividends: 100))
+                                       accountable: Investment.new(zakat_purpose: "long_term", zakat_dividends: 100, zakat_dividends_outside: true))
     account.holdings.create!(security: securities(:aapl), date: Date.current, qty: 10, price: 1_000, amount: 10_000, currency: @family.currency)
     account.holdings.create!(security: securities(:msft), date: Date.current, qty: 10, price: 500, amount: 5_000, currency: @family.currency)
-    ZakatSecurityPurpose.create!(account: account, security: securities(:aapl), purpose: "long_term", dividends_amount: 300)
+    ZakatSecurityPurpose.create!(account: account, security: securities(:aapl), purpose: "long_term", dividends_amount: 300, dividends_outside: true)
     ZakatSecurityPurpose.create!(account: account, security: securities(:msft), purpose: "trading")
 
     assert_equal 5_000, calc.wealth_lines.find { |l| l.key == :trading_stocks }.amount
@@ -236,33 +247,22 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
     assert_equal 0, calc.standing_income(Date.current - 100)
   end
 
-  test "paying the animals owed records it and stops asking for them" do
-    flock = @family.accounts.create!(name: "Flock", balance: 0, currency: @family.currency, owner: @user,
-                                     accountable: OtherAsset.new(zakat_category: "sheep", zakat_quantity: 40))
+  test "two harvests of the same weight on different dates both owe" do
+    farm = @family.accounts.create!(name: "Wheat", balance: 0, currency: @family.currency, owner: @user,
+                                    accountable: OtherAsset.new(zakat_category: "crops", zakat_quantity: 1_000, zakat_irrigation: "rain", zakat_harvested_on: Date.current - 200))
+    first = calc.pay_crop!(farm.id)
 
-    assert calc.herds.sole.owed?
-    payment = calc.pay_in_kind!("livestock", "sheep")
+    farm.accountable.update!(zakat_harvested_on: Date.current)
+    second = calc.pay_crop!(farm.id)
 
-    assert_equal [ [ "sheep", 1 ] ], payment.animals
-    assert calc.herds.sole.paid?
-    assert_not calc.herds.sole.owed?
-    assert_nil calc.pay_in_kind!("livestock", "sheep")
-
-    flock.accountable.update!(zakat_quantity: 41)
-    assert calc.herds.sole.paid?, "the same animals are owed on it"
-
-    flock.accountable.update!(zakat_quantity: 130)
-    assert calc.herds.sole.owed?, "a larger herd that owes more is asked again"
-    calc.pay_in_kind!("livestock", "sheep")
-
-    flock.accountable.update!(zakat_quantity: 119)
-    assert calc.herds.sole.paid?, "selling animals asks for nothing more"
+    assert_equal [ Date.current - 200, Date.current ], [ first.harvested_on, second.harvested_on ]
+    assert_equal [ 100, 100 ], [ first.kilos, second.kilos ]
   end
 
   test "paying a crop is kept per harvest" do
     farm = @family.accounts.create!(name: "Wheat", balance: 0, currency: @family.currency, owner: @user,
-                                    accountable: OtherAsset.new(zakat_category: "crops", zakat_quantity: 1_000, zakat_irrigation: "rain"))
-    payment = calc.pay_in_kind!("crop", farm.id)
+                                    accountable: OtherAsset.new(zakat_category: "crops", zakat_quantity: 1_000, zakat_irrigation: "rain", zakat_harvested_on: Date.current))
+    payment = calc.pay_crop!(farm.id)
 
     assert_equal 100, payment.kilos
     assert_equal farm.id, payment.account_id
@@ -274,7 +274,10 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
     farm.accountable.update!(zakat_irrigation: "paid")
     assert calc.harvests.sole.paid?, "the same harvest"
 
-    farm.accountable.update!(zakat_quantity: 2_000)
+    farm.accountable.update!(zakat_quantity: 1_100)
+    assert calc.harvests.sole.paid?, "a corrected weight is the same harvest"
+
+    farm.accountable.update!(zakat_harvested_on: Date.current - 1)
     assert calc.harvests.sole.owed?
     farm.destroy!
     assert_nil payment.reload.account_id, "the record outlives the account"
@@ -283,7 +286,7 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
   test "herds of one kind in several accounts are judged together" do
     2.times do |i|
       @family.accounts.create!(name: "Flock #{i}", balance: 0, currency: @family.currency, owner: @user,
-                               accountable: OtherAsset.new(zakat_category: "sheep", zakat_quantity: 25))
+                               accountable: OtherAsset.new(zakat_category: "sheep", zakat_grazing_status: "grazing", zakat_quantity: 25))
     end
     herd = calc.herds.sole
     assert_equal 50, herd.count
@@ -304,9 +307,9 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
     def calc = Zakat::Calculator.new(@user.reload)
 
     # An investment account entered as a single balance.
-    def stock(amount, purpose:, dividends: nil, company_pays: false)
+    def stock(amount, purpose:, dividends: nil, company_pays: false, outside: true)
       @family.accounts.create!(name: "Stock", balance: amount, currency: @family.currency, owner: @user,
-                               accountable: Investment.new(zakat_purpose: purpose, zakat_dividends: dividends, zakat_company_pays: company_pays))
+                               accountable: Investment.new(zakat_purpose: purpose, zakat_dividends: dividends, zakat_company_pays: company_pays, zakat_dividends_outside: outside))
     end
 
     def cash(amount)

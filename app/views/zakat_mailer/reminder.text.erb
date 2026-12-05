@@ -1,0 +1,11 @@
+<%= t(".heading") %>
+
+<%= t(".intro") %>
+
+<% @events.each do |event| %>
+- <%= event[:title] %>: <%= I18n.l(event[:date], format: :long) %>
+<% end %>
+
+<%= t(".cta") %>: <%= @zakat_url %>
+
+<%= t(".turn_off") %>

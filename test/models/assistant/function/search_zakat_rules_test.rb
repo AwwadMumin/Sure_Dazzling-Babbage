@@ -6,6 +6,7 @@ class Assistant::Function::SearchZakatRulesTest < ActiveSupport::TestCase
     @user.update_zakat_preferences(enabled: true, madhhab: "hanafi") if @user.respond_to?(:update_zakat_preferences)
     Zakat::Kb::Indexer.stubs(:indexed?).returns(false)
     @function = Assistant::Function::SearchZakatRules.new(@user)
+    @user.update_zakat_preferences(Zakat::FLAGS.to_h { |flag| [ :"#{flag}_enabled", true ] }.except(:reminders_enabled))
   end
 
   test "answers for the user's madhhab and returns excerpts" do

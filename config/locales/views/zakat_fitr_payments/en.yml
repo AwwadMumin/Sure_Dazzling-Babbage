@@ -1,0 +1,10 @@
+---
+en:
+  zakat_fitr_payments:
+    create:
+      paid:
+        one: "Zakat al-Fitr marked as paid for %{count} person."
+        other: "Zakat al-Fitr marked as paid for %{count} people."
+      nothing_due: Zakat al-Fitr is already paid for everyone here.
+    destroy:
+      undone: Zakat al-Fitr payment removed.
