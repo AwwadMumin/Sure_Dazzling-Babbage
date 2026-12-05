@@ -327,7 +327,8 @@ class Zakat::PlanningTest < ActiveSupport::TestCase
     assert_includes ical, "TRIGGER:-P30D"
     assert_includes ical, "TRIGGER:-P7D"
     assert_includes ical, 'A\, B\; C'
-    assert_not_includes ical, "777"
+    # Only what a person reads: the random ids may contain any digits.
+    assert_no_match(/^(SUMMARY|DESCRIPTION):.*777/, ical)
     assert ical.split("\r\n").all? { |line| line.bytesize <= 75 }
   end
 
