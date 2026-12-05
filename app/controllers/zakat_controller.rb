@@ -45,6 +45,31 @@ class ZakatController < ApplicationController
     end
   end
 
+  # The "Pay Zakat" dialog: pick an organisation and the account to pay from.
+  def donation
+    calculator = Zakat::Calculator.new(Current.user)
+    tracker = Zakat::Tracker.new(Current.user, calculator: calculator)
+    tracker.refresh!
+    @amount = tracker.payable_amount
+    @currency = calculator.currency
+    @recipients = Zakat::Recipients.all
+    @accounts = Zakat::Donation.accounts_for(Current.user, @currency).order(:name)
+    return redirect_to zakat_path, alert: t("zakat.pay.nothing_due") unless @amount.positive?
+  end
+
+  # Records the Zakat as paid to the chosen organisation, from the chosen account.
+  def donate
+    result = Zakat::Donation.new(
+      user: Current.user, recipient_id: params[:recipient_id], account_id: params[:account_id]
+    ).call
+
+    if result.ok?
+      redirect_to zakat_path(tab: "logs"), notice: t(".paid", name: Zakat::Recipients.find(params[:recipient_id]).name)
+    else
+      redirect_to zakat_path, alert: t(".#{result.error}")
+    end
+  end
+
   # Marks the animals of one herd, or one harvest's crop, as paid.
   def pay_kind
     key = params[:kind] == "crop" ? params[:account_id].to_s : params[:category].to_s
