@@ -213,6 +213,7 @@ class Zakat::Tracker
       @previous_cash = history.cash(from)
 
       (from..to).each do |date|
+        nisab = calculator.on_prices_of(date) { calculator.threshold }
         # Paid "tomorrow" happens after moving to a time zone further west.
         paid_today = rebuild ? paid.select { |c| [ c.paid_on, to ].min == date } : []
 

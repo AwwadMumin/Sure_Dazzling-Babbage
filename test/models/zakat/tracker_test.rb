@@ -18,6 +18,7 @@ class Zakat::TrackerTest < ActiveSupport::TestCase
     def round_down(amount) = amount.to_d.floor(2)
     def convert(amount, _currency) = amount.to_d
     def threshold = nisab
+    def on_prices_of(_date) = yield
     def nisab_reached? = true
     def net_wealth = 4000.to_d
     def total_wealth = 4000.to_d

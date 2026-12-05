@@ -27,10 +27,21 @@ class Zakat::MetalPrice
   def self.quote(metal)
     Rails.cache.fetch("zakat/metal_price/v2/#{metal}", expires_in: CACHE_TTL, skip_nil: true) do
       price = fetch(metal)
-      { usd_per_ounce: price, at: Time.current } if price
+      if price
+        remember(metal, price)
+        { usd_per_ounce: price, at: Time.current }
+      end
     end
   end
   private_class_method :quote
+
+  # Never lets a failed write lose the price that was just fetched.
+  def self.remember(metal, usd_per_ounce)
+    ZakatMetalPrice.store(metal, usd_per_ounce.to_d / GRAMS_PER_TROY_OUNCE, "USD")
+  rescue ActiveRecord::ActiveRecordError => e
+    Rails.logger.warn("Zakat metal price not stored: #{e.class} - #{e.message}")
+  end
+  private_class_method :remember
 
   def self.fetch(metal)
     response = Faraday.get(format(URL, SYMBOLS.fetch(metal))) { |req| req.options.timeout = 5 }

@@ -479,6 +479,7 @@ en:
         one: "Mark %{count} person as paid"
         other: "Mark all %{count} people as paid"
     why:
+      price_estimated: "Price estimated: no gold or silver price is stored for the first days of your Zakat year, so today's price is used for them."
       amount: Amount
       share: "Zakat on it (%{rate})"
       rule: The rule

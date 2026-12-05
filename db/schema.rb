@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -3286,6 +3286,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_160000) do
     t.index ["user_id", "kind", "category", "paid_on"], name: "index_zakat_kind_payments_on_lookup"
     t.index ["user_id"], name: "index_zakat_kind_payments_on_user_id"
     t.index ["zakat_herd_year_id"], name: "index_zakat_kind_payments_on_zakat_herd_year_id"
+  end
+
+  create_table "zakat_metal_prices", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "currency", null: false
+    t.date "date", null: false
+    t.string "metal", null: false
+    t.decimal "price", precision: 19, scale: 6, null: false
+    t.datetime "updated_at", null: false
+    t.index ["metal", "date"], name: "index_zakat_metal_prices_on_metal_and_date", unique: true
   end
 
   create_table "zakat_payments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|

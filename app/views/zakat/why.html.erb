@@ -13,6 +13,11 @@
         </dl>
       <% end %>
 
+      <% since = Current.user.zakat_cycles.minimum(:started_on) %>
+      <% if since && %w[gold silver].include?(why.calculator.nisab_metal) && why.calculator.price_estimated?(why.calculator.nisab_metal, since) %>
+        <%= render DS::Alert.new(message: t(".price_estimated"), variant: :info) %>
+      <% end %>
+
       <section class="space-y-1">
         <h3 class="flex items-center gap-2 text-sm font-medium text-primary"><%= icon "book-open", size: "sm" %><%= t(".rule") %></h3>
         <p class="text-sm text-secondary"><%= why.rule %></p>

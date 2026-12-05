@@ -49,8 +49,25 @@ class Zakat::Calculator
   def nisab_basis = user.zakat_nisab_basis
 
   def metal_price_per_gram(metal)
-    user.zakat_metal_price_override(metal) || Zakat::MetalPrice.per_gram(metal, currency)
+    (@price_date && stored_price(metal, @price_date)) || user.zakat_metal_price_override(metal) || Zakat::MetalPrice.per_gram(metal, currency)
   end
+
+  # Runs the block with gold and silver valued as on `date`: the price kept for
+  # that day, else the nearest earlier one, else today's.
+  def on_prices_of(date)
+    return yield if date >= Date.current || stored_prices.empty?
+
+    before = [ @price_date, @counted_metals ]
+    @price_date = date
+    @counted_metals = nil
+    begin
+      yield
+    ensure
+      @price_date, @counted_metals = before
+    end
+  end
+
+  def price_estimated?(metal, date) = date < Date.current && stored_price(metal, date).nil?
 
   # nil when the price in use is one the user typed in, or none could be fetched.
   def metal_price_fetched_at(metal)
@@ -170,7 +187,8 @@ class Zakat::Calculator
   # dividends, less the interest left out and the debts set against other assets. An item
   # counts from the day it was entered, since nothing says it was held earlier.
   def standing_income(date = Date.current)
-    held = standing_items.select { |account, _| account.created_at.to_date <= date }.sum { |_, amount| amount }
+    items = on_prices_of(date) { standing_items }
+    held = items.select { |account, _| account.created_at.to_date <= date }.sum { |_, amount| amount }
     held - interest_excluded + (debt_before_offset - debts)
   end
 
@@ -633,6 +651,15 @@ class Zakat::Calculator
     end
 
     # The rented assets, metals and dividends counted, each with what it adds.
+    def stored_prices
+      @stored_prices ||= ZakatMetalPrice.order(:date).to_a.group_by(&:metal)
+    end
+
+    def stored_price(metal, date)
+      record = stored_prices.fetch(metal, []).reverse_each.find { |r| r.date <= date }
+      record && convert(record.price, record.currency)
+    end
+
     def standing_items
       rental_accounts.map { |a| [ a, rental_amount(a) ] } + counted_metals.map { |a| [ a, metal_value(a) ] } + dividend_items
     end
