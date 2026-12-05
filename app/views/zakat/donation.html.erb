@@ -27,6 +27,7 @@
       </div>
 
       <p class="text-xs text-secondary"><%= t(".note") %></p>
+      <%= render "zakat/intention", required: true %>
 
       <div class="flex justify-end gap-2 pt-1">
         <%= render DS::Button.new(text: t(".cancel"), variant: :ghost, type: "button", data: { action: "DS--dialog#close" }) %>

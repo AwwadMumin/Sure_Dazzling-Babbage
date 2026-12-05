@@ -32,7 +32,7 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
   test "paying closes the year and records the amount" do
     cash(10_000)
     get zakat_path
-    post pay_zakat_path
+    post pay_zakat_path, params: { intention: "1" }
     assert_redirected_to zakat_path(tab: "logs")
     paid = @user.zakat_cycles.paid.sole
     assert_equal 10_000, paid.paid_net
@@ -40,7 +40,7 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "there is nothing to pay below the nisab" do
-    post pay_zakat_path
+    post pay_zakat_path, params: { intention: "1" }
     assert_redirected_to zakat_path
     assert_empty @user.zakat_cycles
   end
@@ -68,7 +68,7 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     get zakat_path
     assert_select "form[action=?]", pay_zakat_path, count: 0
 
-    post pay_zakat_path
+    post pay_zakat_path, params: { intention: "1" }
     assert_redirected_to zakat_path
     assert_empty @user.zakat_cycles.paid
   end
@@ -99,8 +99,8 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
       @user.zakat_cycles.create!(started_on: Date.current - 354, ends_on: Date.current, calendar: "hijri",
                                  status: "due", matured_on: Date.current, matured_net: 10_000)
 
-      post pay_zakat_path
-      post pay_zakat_path
+      post pay_zakat_path, params: { intention: "1" }
+      post pay_zakat_path, params: { intention: "1" }
 
       assert_equal "There is no Zakat to pay yet.", flash[:alert], madhhab
       assert_equal 1, @user.zakat_cycles.paid.count, madhhab
@@ -115,7 +115,7 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     @user.zakat_cycles.create!(started_on: Date.current - 354, ends_on: Date.current, calendar: "hijri",
                                status: "due", matured_on: Date.current, matured_net: 10_000)
     @user.update_zakat_preferences(calendar: "gregorian")
-    post pay_zakat_path
+    post pay_zakat_path, params: { intention: "1" }
     assert_equal 250, @user.zakat_cycles.paid.sole.paid_amount
   end
 
@@ -125,7 +125,7 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     get zakat_path
     assert_select "form[action=?]", pay_crop_zakat_path(account_id: farm.id)
 
-    post pay_crop_zakat_path(account_id: farm.id)
+    post pay_crop_zakat_path(account_id: farm.id), params: { intention: "1" }
     assert_redirected_to zakat_path(tab: "logs")
     assert_equal 1, @user.zakat_kind_payments.count
 
@@ -133,7 +133,7 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "body", /Paid in kind/
 
-    post pay_crop_zakat_path(account_id: farm.id)
+    post pay_crop_zakat_path(account_id: farm.id), params: { intention: "1" }
     assert_equal "There is nothing left to pay on this.", flash[:alert]
     assert_equal 1, @user.zakat_kind_payments.count
   end
@@ -144,7 +144,7 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
                              accountable: OtherAsset.new(zakat_category: "sheep", zakat_quantity: 40, zakat_held_since: Date.current - 400))
     @user.zakat_cycles.create!(started_on: Date.current - 354, ends_on: Date.current, calendar: "hijri",
                                status: "due", matured_on: Date.current, matured_net: 10_000)
-    post pay_zakat_path
+    post pay_zakat_path, params: { intention: "1" }
 
     assert_equal 0, @user.zakat_kind_payments.count
     get zakat_path

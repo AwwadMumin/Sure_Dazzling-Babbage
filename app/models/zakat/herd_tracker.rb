@@ -69,7 +69,7 @@ class Zakat::HerdTracker
       payment = @user.zakat_kind_payments.create!(
         kind: "livestock", category: year.category, name: herd&.name || I18n.t("zakat.categories.#{year.category}"),
         quantity: year.animal_count || herd.count, due: animals, paid_on: Date.current, ends_on: year.ends_on, zakat_herd_year: year,
-        recipient: recipient.presence, recipient_category: recipient_category.presence, note: note.presence,
+        recipient: recipient.presence, recipient_category: recipient_category.presence, note: note.presence, intention: true,
         paid_value: (paid_value if @user.zakat_animals_by_value?)
       )
       year.given = year.given.merge(animals) { |_, before, now| before.to_i + now }

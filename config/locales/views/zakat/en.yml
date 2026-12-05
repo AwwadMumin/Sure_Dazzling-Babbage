@@ -108,6 +108,8 @@ en:
       nothing_due: There is nothing left to pay on this.
     update:
       invalid_price: "The price was not saved. Enter a positive number, using a dot for decimals."
+    intention: I intend this payment as Zakat
+    intention_required: Confirm that you intend this payment as Zakat. Nothing was recorded.
     madhhabs:
       hanafi: Hanafi
       maliki: Maliki

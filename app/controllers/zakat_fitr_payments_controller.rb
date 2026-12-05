@@ -1,6 +1,7 @@
 class ZakatFitrPaymentsController < ApplicationController
   include ZakatEnabled
   require_zakat_flag :family
+  before_action :require_intention!, only: :create
 
   # One person when `person` is given, otherwise everyone not paid for yet.
   def create

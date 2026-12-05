@@ -159,18 +159,8 @@
               <% end %>
               <% if cycle && @can_pay %>
                 <div class="space-y-2">
-                  <%= render DS::Button.new(
-                        text: t(".pay"),
-                        href: pay_zakat_path,
-                        method: :post,
-                        confirm: CustomConfirm.new(
-                          title: t(".pay_confirm_title"),
-                          body: t(cycle.due? ? ".pay_confirm_due" : ".pay_confirm_body", amount: money.(@tracker.payable_remaining, precision: 2), date: format_date(cycle.ends_on)),
-                          btn_text: t(".pay")
-                        ),
-                        variant: :outline,
-                        full_width: true
-                      ) %>
+                  <%= render "zakat/pay_form", url: pay_zakat_path, label: t(".pay"),
+                        hint: t(cycle.due? ? ".pay_confirm_due" : ".pay_confirm_body", amount: money.(@tracker.payable_remaining, precision: 2), date: format_date(cycle.ends_on)) %>
                   <%= render DS::Link.new(
                         text: t(".donate"),
                         icon: "hand-heart",

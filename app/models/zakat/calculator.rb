@@ -336,7 +336,7 @@ class Zakat::Calculator
     @crop_payments = @harvests = nil
     user.zakat_kind_payments.create!(
       kind: "crop", category: "crops", name: harvest.account.name, quantity: harvest.kg, irrigation: harvest.irrigation,
-      account: harvest.account, due: { "kg" => harvest.due_kg.to_s }, paid_on: Date.current, ends_on: year_end(Date.current)
+      account: harvest.account, due: { "kg" => harvest.due_kg.to_s }, paid_on: Date.current, ends_on: year_end(Date.current), intention: true
     )
   end
 

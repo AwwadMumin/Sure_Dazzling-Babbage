@@ -8,6 +8,7 @@ class ZakatController < ApplicationController
   WHY_FLAGS = { "livestock" => "livestock", "crops" => "crops", "fitr" => "family" }.freeze
 
   require_zakat_flag :planning, only: %i[scenario calendar]
+  before_action :require_intention!, only: %i[pay donate pay_crop]
 
   def show
     @calculator = Zakat::Calculator.new(Current.user)

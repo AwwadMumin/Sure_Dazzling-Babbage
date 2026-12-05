@@ -13,6 +13,6 @@
   <% if paid_on %>
     <%= render DS::Pill.new(label: t("zakat.show.paid_on", date: format_date(paid_on)), tone: :green) %>
   <% elsif pay_path %>
-    <%= render DS::Button.new(text: t("zakat.show.pay"), href: pay_path, method: :post, variant: :outline, size: :sm) %>
+    <div class="shrink-0"><%= render "zakat/pay_form", url: pay_path %></div>
   <% end %>
 </div>
