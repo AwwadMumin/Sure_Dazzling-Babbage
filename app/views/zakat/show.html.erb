@@ -179,6 +179,7 @@
                         full_width: true
                       ) %>
                 </div>
+                <p class="text-xs text-secondary"><%= t(".donate_hint") %></p>
               <% elsif cycle && !calc.rules.early_payment_allowed?(cycle.days_left) %>
                 <%= render DS::Alert.new(message: t(".pay_too_early", days: calc.rules.early_payment_days), variant: :info) %>
               <% end %>

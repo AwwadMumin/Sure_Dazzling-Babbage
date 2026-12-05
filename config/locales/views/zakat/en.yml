@@ -71,17 +71,15 @@ en:
       amount: Zakat to pay now
       recipient: Pay to
       account: Pay from
-      sample: Sample
-      website: Donation page
-      no_recipients: No organisations have been added yet.
+      recipient_placeholder: Who you are giving it to
       no_accounts: "You have no checking or savings account in %{currency} that you can pay from."
-      note: "This records the payment in your account and marks the Zakat as paid. It does not send the money: complete the transfer with the organisation."
+      note: "Records the payment in Sure. It does not transfer money."
       confirm: Record payment
       cancel: Cancel
     donate:
       paid: "Zakat recorded as paid to %{name}."
       nothing_due: There is no Zakat to pay yet.
-      no_recipient: Choose an organisation to pay.
+      no_recipient: Enter who you are giving it to.
       no_account: Choose an account to pay from.
       invalid: The payment could not be recorded. Nothing was changed.
     pay_crop:
@@ -695,6 +693,7 @@ en:
       expected: "Not due yet: %{amount} if nothing changes until the year ends."
       pay: Mark as paid
       donate: Pay Zakat
+      donate_hint: "Records the payment in Sure. It does not transfer money."
       pay_confirm_title: Mark Zakat as paid?
       pay_confirm_body: "%{amount} will be recorded as paid. The money it was paid on stays out of the next calculation until %{date}."
       pay_confirm_due: "%{amount} will be recorded as paid for the completed years."

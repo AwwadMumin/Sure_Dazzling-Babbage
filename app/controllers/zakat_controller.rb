@@ -86,19 +86,18 @@ class ZakatController < ApplicationController
     tracker.refresh!
     @amount = tracker.payable_remaining
     @currency = calculator.currency
-    @recipients = Zakat::Recipients.all
     @accounts = Zakat::Donation.accounts_for(Current.user, @currency).order(:name)
     redirect_to zakat_path, alert: t("zakat.pay.nothing_due") unless @amount.positive?
   end
 
-  # Records the Zakat as paid to the chosen organisation, from the chosen account.
+  # Records the Zakat as paid to the named recipient, from the chosen account.
   def donate
     result = Zakat::Donation.new(
-      user: Current.user, recipient_id: params[:recipient_id], account_id: params[:account_id]
+      user: Current.user, recipient: params[:recipient], account_id: params[:account_id], note: params[:note]
     ).call
 
     if result.ok?
-      redirect_to zakat_path(tab: "logs"), notice: t(".paid", name: Zakat::Recipients.find(params[:recipient_id]).name)
+      redirect_to zakat_path(tab: "logs"), notice: t(".paid", name: params[:recipient].to_s.strip.first(200))
     else
       redirect_to zakat_path, alert: t(".#{result.error}")
     end

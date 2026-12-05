@@ -7,32 +7,15 @@
         <p class="text-2xl font-semibold text-primary privacy-sensitive"><%= format_money(Money.new(@amount, @currency)) %></p>
       </div>
 
-      <fieldset class="space-y-2">
-        <legend class="text-sm font-medium text-primary mb-1"><%= t(".recipient") %></legend>
-        <% if @recipients.empty? %>
-          <p class="text-sm text-secondary"><%= t(".no_recipients") %></p>
-        <% end %>
-        <% @recipients.each_with_index do |recipient, index| %>
-          <label class="flex items-start gap-3 rounded-lg border border-secondary p-3 cursor-pointer has-[:checked]:border-primary has-[:checked]:bg-container-inset">
-            <%= radio_button_tag :recipient_id, recipient.id, index.zero?, class: "mt-1", required: true %>
-            <span class="min-w-0">
-              <span class="flex flex-wrap items-center gap-2">
-                <span class="text-sm font-medium text-primary"><%= recipient.name %></span>
-                <%= render DS::Pill.new(label: recipient.kind.humanize, tone: :gray, marker: false) %>
-                <% if recipient.sample? %>
-                  <%= render DS::Pill.new(label: t(".sample"), tone: :amber, marker: false) %>
-                <% end %>
-              </span>
-              <% if recipient.description.present? %>
-                <span class="block text-xs text-secondary mt-0.5"><%= recipient.description %></span>
-              <% end %>
-              <% if recipient.website.present? %>
-                <%= link_to t(".website"), recipient.website, target: "_blank", rel: "noopener noreferrer", class: "text-xs text-primary underline" %>
-              <% end %>
-            </span>
-          </label>
-        <% end %>
-      </fieldset>
+      <div>
+        <%= label_tag :recipient, t(".recipient"), class: "text-sm font-medium text-primary block mb-1" %>
+        <%= text_field_tag :recipient, nil, class: "form-field__input w-full rounded-lg border border-secondary p-2", required: true, maxlength: 200, autocomplete: "off", placeholder: t(".recipient_placeholder") %>
+      </div>
+
+      <div>
+        <%= label_tag :note, t("zakat.note"), class: "text-sm font-medium text-primary block mb-1" %>
+        <%= text_field_tag :note, nil, class: "form-field__input w-full rounded-lg border border-secondary p-2", maxlength: 200, autocomplete: "off" %>
+      </div>
 
       <div>
         <%= label_tag :account_id, t(".account"), class: "text-sm font-medium text-primary block mb-1" %>
@@ -47,7 +30,7 @@
 
       <div class="flex justify-end gap-2 pt-1">
         <%= render DS::Button.new(text: t(".cancel"), variant: :ghost, type: "button", data: { action: "DS--dialog#close" }) %>
-        <%= f.submit t(".confirm"), disabled: @recipients.empty? || @accounts.empty?, class: "cursor-pointer bg-inverse text-inverse rounded-lg px-4 py-2 text-sm font-medium hover:bg-inverse-hover disabled:opacity-50 disabled:cursor-not-allowed" %>
+        <%= f.submit t(".confirm"), disabled: @accounts.empty?, class: "cursor-pointer bg-inverse text-inverse rounded-lg px-4 py-2 text-sm font-medium hover:bg-inverse-hover disabled:opacity-50 disabled:cursor-not-allowed" %>
       </div>
     <% end %>
   <% end %>
