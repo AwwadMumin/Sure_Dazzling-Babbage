@@ -4,7 +4,14 @@ class ZakatRemindersJob < ApplicationJob
   queue_as :scheduled
   sidekiq_options lock: :until_executed, on_conflict: :log
 
+  # False where email has nowhere to go: SMTP chosen but no server given.
+  def self.mail_configured?
+    ActionMailer::Base.delivery_method != :smtp || ActionMailer::Base.smtp_settings[:address].present?
+  end
+
   def perform(user_id: nil)
+    return unless self.class.mail_configured?
+
     if user_id
       remind(User.find_by(id: user_id))
     else
@@ -12,6 +19,8 @@ class ZakatRemindersJob < ApplicationJob
         ZakatRemindersJob.perform_later(user_id: user.id)
       end
     end
+  rescue RedisClient::CannotConnectError, Redis::CannotConnectError => e
+    Rails.logger.warn("Zakat reminders skipped, the job queue is not reachable: #{e.class}")
   end
 
   private

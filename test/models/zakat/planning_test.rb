@@ -336,6 +336,7 @@ class Zakat::PlanningTest < ActiveSupport::TestCase
     # Midday UTC is the same date in every family time zone; near midnight the
     # test's date and the family's could differ by a day.
     travel_to Time.utc(2026, 6, 10, 12)
+    @user.update_zakat_preferences(reminders: true)
     form(amount: 50, status: "planned", date: Date.current + 31).save
     assert_emails_sent 0
     travel 1.day
@@ -349,6 +350,21 @@ class Zakat::PlanningTest < ActiveSupport::TestCase
   test "no reminders once they are turned off" do
     @user.update_zakat_preferences(reminders: false)
     form(amount: 50, status: "planned", date: Date.current + 5).save
+    assert_emails_sent 0
+  end
+
+  test "reminders are off until turned on, also for an old preference" do
+    @user.update!(preferences: @user.preferences.merge("zakat_reminders" => true))
+    assert_not @user.zakat_reminders_enabled?
+    form(amount: 50, status: "planned", date: Date.current + 5).save
+    assert_emails_sent 0
+  end
+
+  test "the reminder job does nothing without a mail server" do
+    @user.update_zakat_preferences(reminders: true)
+    form(amount: 50, status: "planned", date: Date.current + 5).save
+    ActionMailer::Base.stubs(:delivery_method).returns(:smtp)
+    ActionMailer::Base.stubs(:smtp_settings).returns({ address: nil })
     assert_emails_sent 0
   end
 
