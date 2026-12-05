@@ -10,7 +10,9 @@ class ZakatHerdPaymentsController < ApplicationController
   end
 
   def create
-    animals = by_animal(:animals).transform_values(&:to_i).select { |_, count| count.positive? }
+    # With more than one valid form, only the chosen one's fields count.
+    chosen = @choices.size > 1 ? @choices[params[:form].to_i.clamp(0, @choices.size - 1)].map(&:first) : nil
+    animals = by_animal(:animals).transform_values(&:to_i).select { |animal, count| count.positive? && (chosen.nil? || chosen.include?(animal)) }
     details = params.permit(:recipient, :recipient_category, :note).to_h.symbolize_keys
 
     if params[:give_as] == "value" && animals.any?
@@ -29,13 +31,13 @@ class ZakatHerdPaymentsController < ApplicationController
 
   private
     def by_animal(key)
-      params[key].is_a?(ActionController::Parameters) ? params[key].permit(*@owed.map(&:first)).to_h : {}
+      params[key].is_a?(ActionController::Parameters) ? params[key].permit(*@choices.flatten(1).map(&:first).uniq).to_h : {}
     end
 
     def set_herd
       @tracker = Zakat::HerdTracker.new(Current.user)
       @tracker.refresh!
       @year = Current.user.zakat_herd_years.find(params[:year_id])
-      @owed = @tracker.owed_on(@year)
+      @choices = @tracker.choices(@year)
     end
 end

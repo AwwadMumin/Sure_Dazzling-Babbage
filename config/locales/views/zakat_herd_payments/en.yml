@@ -5,6 +5,8 @@ en:
       title: Give animals
       subtitle_due: "For the year that ended %{date}"
       subtitle_early: "Ahead of the year ending %{date}"
+      choose_form: Which way will you give it?
+      choose_form_hint: Both are correct for this many animals. Only the animals of the way you choose are recorded.
       parts_hint: Enter fewer to give some now and the rest later.
       give_as: What you give
       ways:

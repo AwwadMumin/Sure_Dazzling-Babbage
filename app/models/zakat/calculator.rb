@@ -15,7 +15,7 @@ class Zakat::Calculator
   Item = Data.define(:name, :amount)
   # What the herd would owe today. `reached_on` is the day it first had enough
   # animals, nil below the nisab. Its year is kept by Zakat::HerdTracker.
-  Herd = Data.define(:name, :category, :count, :due, :reached_on)
+  Herd = Data.define(:name, :category, :count, :due, :options, :reached_on)
   # `payment` is the ZakatKindPayment that already covers it, if any.
   Harvest = Data.define(:account, :kg, :harvested_on, :irrigation, :due_kg, :payment) do
     def paid? = !payment.nil?
@@ -301,7 +301,8 @@ class Zakat::Calculator
                            .map do |category, herd_accounts|
       count = herd_accounts.sum { |a| a.accountable.zakat_quantity.to_i }
       Herd.new(name: herd_accounts.map(&:name).sort.to_sentence, category: category, count: count,
-               due: rules.livestock_due(category, count), reached_on: herd_reached_on(category, herd_accounts))
+               due: rules.livestock_due(category, count),
+               options: rules.livestock_options(category, count), reached_on: herd_reached_on(category, herd_accounts))
     end
   end
 

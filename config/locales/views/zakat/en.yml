@@ -362,6 +362,7 @@ en:
       given_ahead: Already given for this year
       expected: "Not due yet: %{animals} if nothing changes until the year ends."
       pay_early: Give early
+      or: or
       in_money: "or %{amount} in money"
     schedule:
       calendar_name: Zakat dates

@@ -113,6 +113,27 @@ class Zakat::Rules
 
   def livestock_threshold(category) = @config[:livestock_thresholds].fetch(category)
 
+  # Every valid way to pay what a herd owes. Large herds of camels and cattle
+  # can fit two sizes of animal equally well (200 camels: 4 hiqqa or 5 bint
+  # labun); the owner chooses. The first is `livestock_due`.
+  def livestock_options(category, count)
+    due = livestock_due(category, count)
+    count = count.to_i
+
+    sizes = case category
+    when "camels" then [ [ "bint_labun", 40 ], [ "hiqqa", 50 ] ] if count > 120
+    when "cows" then [ [ "tabi", 30 ], [ "musinna", 40 ] ] if due.any?
+    end
+    return [ due ].reject(&:empty?) unless sizes
+
+    (first, size_a), (second, size_b) = sizes
+    combos = (0..count / size_b).map { |b| [ (count - b * size_b) / size_a, b ] }
+    left = ->((a, b)) { count - a * size_a - b * size_b }
+    best = combos.map(&left).min
+    others = combos.select { |c| left.(c) == best }.map { |a, b| [ [ first, a ], [ second, b ] ].reject { |_, n| n.zero? } }
+    [ due ] | others
+  end
+
   # Kilos due on a harvest: nothing below the threshold, otherwise the rate on
   # the whole harvest.
   def crop_due_kg(kg, irrigation)

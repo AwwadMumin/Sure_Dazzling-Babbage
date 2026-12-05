@@ -61,9 +61,10 @@ class Zakat::HerdTracker
       year = @user.zakat_herd_years.open.find_by(id: year_id)
       next unless year
 
-      owed = owed_on(year).to_h
       animals = animals.transform_values(&:to_i).select { |_, count| count.positive? }
-      next if animals.empty? || animals.any? { |animal, count| count > owed.fetch(animal, 0) }
+      # The animals given must all belong to one of the valid forms.
+      form = forms(year).find { |f| animals.all? { |animal, count| count <= year.remaining(f).to_h.fetch(animal, 0) } }
+      next if animals.empty? || form.nil? || choices(year).empty?
 
       herd = herds[year.category]
       payment = @user.zakat_kind_payments.create!(
@@ -73,7 +74,10 @@ class Zakat::HerdTracker
         paid_value: (paid_value if @user.zakat_animals_by_value?)
       )
       year.given = year.given.merge(animals) { |_, before, now| before.to_i + now }
-      year.status = "paid" if year.due? && year.remaining.empty?
+      if year.due?
+        year.due = form.to_h
+        year.status = "paid" if year.remaining.empty?
+      end
       year.save!
       payment
     end
@@ -81,13 +85,25 @@ class Zakat::HerdTracker
 
   # [[animal, count], ...] that may be given on a year now: what is left of a
   # completed one, or the running one where the school allows paying early.
-  def owed_on(year)
-    return year.remaining if year.due?
+  def owed_on(year) = choices(year).first || []
 
-    herd = herds[year.category]
-    return [] if herd.nil? || herd.due.empty? || !rules.early_payment_allowed?(year.days_left)
+  # The same for each valid form of payment: [[[animal, count], ...], ...].
+  def choices(year)
+    return [] unless year.due? || rules.early_payment_allowed?(year.days_left)
 
-    year.remaining(herd.due)
+    forms(year).map { |form| year.remaining(form) }.reject(&:empty?)
+  end
+
+  # The valid forms of a year that agree with what was already given on it.
+  def forms(year)
+    all = if year.due?
+      options = rules.livestock_options(year.category, year.animal_count)
+      options.any? { |o| o.to_h == year.due.transform_values(&:to_i) } ? options : [ year.due.to_a ]
+    else
+      herds[year.category]&.options.to_a
+    end
+    fitting = all.select { |form| year.given.all? { |animal, count| form.to_h.fetch(animal, 0) >= count.to_i } }
+    fitting.presence || all.first(1)
   end
 
   private
@@ -152,7 +168,8 @@ class Zakat::HerdTracker
     end
 
     def complete(year, herd)
-      year.update!(animal_count: herd.count, due: herd.due.to_h, status: year.remaining(herd.due).any? ? "due" : "paid")
+      due = herd.options.find { |o| year.given.all? { |animal, count| o.to_h.fetch(animal, 0) >= count.to_i } } || herd.due
+      year.update!(animal_count: herd.count, due: due.to_h, status: year.remaining(due).any? ? "due" : "paid")
       create_year(year.category, year.ends_on, year.anchor_on)
     end
 

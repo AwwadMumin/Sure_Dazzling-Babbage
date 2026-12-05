@@ -44,7 +44,7 @@
       <p class="text-xs text-secondary"><%= render "zakat/why_link", item: "livestock", text: t("zakat.show.amount_title") %></p>
       <% if card.due? %>
         <% card.due_years.each do |due_year| %>
-          <p class="text-sm font-medium text-primary"><%= zakat_animals(due_year.remaining) %></p>
+          <p class="text-sm font-medium text-primary"><%= herd_tracker.choices(due_year).map { |choice| zakat_animals(choice) }.join(" #{t(".or")} ") %></p>
           <% if (value = in_money.(due_year.remaining)) %>
             <p class="text-sm text-primary privacy-sensitive"><%= value %></p>
           <% end %>

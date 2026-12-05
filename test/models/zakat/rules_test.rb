@@ -3,6 +3,14 @@ require "test_helper"
 class Zakat::RulesTest < ActiveSupport::TestCase
   setup { @rules = Zakat::Rules.for("hanafi") }
 
+  test "200 and 400 camels can be paid in more than one way" do
+    rules = Zakat::Rules.for("hanafi")
+    assert_equal [ [ [ "hiqqa", 4 ] ], [ [ "bint_labun", 5 ] ] ], rules.livestock_options("camels", 200)
+    assert_equal [ [ [ "hiqqa", 8 ] ], [ [ "bint_labun", 10 ] ], [ [ "bint_labun", 5 ], [ "hiqqa", 4 ] ] ], rules.livestock_options("camels", 400)
+    assert_equal 1, rules.livestock_options("camels", 130).size
+    assert_equal 2, rules.livestock_options("cows", 120).size
+  end
+
   test "crops owe nothing below the threshold" do
     assert_equal 0, @rules.crop_due_kg(611, "rain")
   end

@@ -209,6 +209,21 @@ class ZakatPlanningControllerTest < ActionDispatch::IntegrationTest
     assert_equal BigDecimal("3.5"), @user.zakat_fitr_price_per_kg
   end
 
+  test "the second form of 200 camels can be chosen and given" do
+    year = @user.zakat_herd_years.create!(category: "camels", status: "due", animal_count: 200, started_on: Date.current - 354,
+                                          ends_on: Date.current, anchor_on: Date.current - 354, due: { "hiqqa" => 4 })
+    @family.accounts.create!(name: "Camels", balance: 0, currency: @family.currency, owner: @user,
+                             accountable: OtherAsset.new(zakat_category: "camels", zakat_quantity: 200, zakat_held_since: Date.current - 354))
+
+    get new_zakat_herd_payment_path(year_id: year.id)
+    assert_select "input[type=radio][name=form]", 2
+
+    post zakat_herd_payments_path, params: { intention: "1", year_id: year.id, form: "1", animals: { hiqqa: 4, bint_labun: 5 } }
+    assert_equal({ "bint_labun" => 5 }, @user.zakat_kind_payments.sole.due)
+    assert_equal "paid", year.reload.status
+    assert_equal({ "bint_labun" => 5 }, year.due)
+  end
+
   private
     def account(name, balance, accountable)
       @family.accounts.create!(name: name, balance: balance, currency: @family.currency, accountable: accountable, owner: @user)
