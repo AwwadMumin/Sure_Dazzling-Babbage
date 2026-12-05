@@ -1,7 +1,7 @@
 require "test_helper"
 
-# One test per vector in section 9 of ZAKAT_INDIVIDUAL_RULES_EN_v3.md, named by
-# number. Only the four madhhab profiles exist; the vectors' authority
+# One test per vector in section 9 of the rules file, named by number
+# (1 to 26 are v3's, the rest were added up to v5). Only the four madhhab profiles exist; the vectors' authority
 # profiles (ZATCA, Egypt) are not checked.
 class Zakat::RulesVectorsTest < ActiveSupport::TestCase
   SCHOOLS = %w[hanafi maliki shafii hanbali].freeze
@@ -223,7 +223,39 @@ class Zakat::RulesVectorsTest < ActiveSupport::TestCase
     assert_equal 300, calculator.interest_total
   end
 
+  # Animals kept for trade are entered as goods for sale.
+  test "vector 27: livestock for trade" do
+    prefs(madhhab: "shafii")
+    cash(30_000)
+    account(100_000, Property.new(zakat_purpose: "for_sale"))
+
+    assert_equal 3_250, calculator.money_due
+  end
+
+  test "vector 35: camels" do
+    assert_dues "camels", 25 => { "bint_makhad" => 1 }, 24 => { "sheep" => 4 }, 130 => { "hiqqa" => 1, "bint_labun" => 2 }
+    assert_equal [ { "hiqqa" => 4 }, { "bint_labun" => 5 } ], Zakat::Rules.for("shafii").livestock_options("camels", 200).map(&:to_h)
+  end
+
+  test "vector 36: cattle" do
+    assert_dues "cows", 35 => { "tabi" => 1 }, 29 => {}, 100 => { "tabi" => 2, "musinna" => 1 }
+  end
+
+  test "vector 37: sheep" do
+    assert_dues "sheep", 39 => {}, 40 => { "sheep" => 1 }, 121 => { "sheep" => 2 }, 400 => { "sheep" => 4 }, 450 => { "sheep" => 4 }
+  end
+
+  test "vector 38: mixed watering" do
+    assert_equal 75, Zakat::Rules.for("shafii").crop_due_kg(1_000, "mixed")
+  end
+
   private
+    def assert_dues(category, expected)
+      expected.each do |count, due|
+        assert_equal due, Zakat::Rules.for("shafii").livestock_due(category, count).to_h, "#{count} #{category}"
+      end
+    end
+
     # The vectors' nisab of 20,000: silver at 33 a gram, gold far above it.
     def reset
       @family.accounts.destroy_all
