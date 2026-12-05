@@ -1,0 +1,38 @@
+<%# locals: (herds:, herd_tracker:) %>
+<% calculator = herd_tracker.calculator %>
+<% by_value = Current.user.zakat_animals_by_value? %>
+<% if herds.any? %>
+  <div class="space-y-4">
+    <div class="grid grid-cols-1 @2xl:grid-cols-3 gap-4">
+      <%= render partial: "zakat/herd_card", collection: herds, as: :card, locals: { herd_tracker: herd_tracker } %>
+    </div>
+
+    <%= render DS::Card.new(class: "gap-4", data: { testid: "zakat-animal-value" }) do %>
+      <%= render "zakat/heading", icon: "banknote", title: t(".value_title") %>
+      <%= styled_form_with scope: :zakat, url: zakat_path(tab: "animals"), method: :patch, class: "space-y-4", data: { controller: "auto-submit-form" } do |form| %>
+        <%= render "zakat/toggle_row", field: "animals_by_value", checked: by_value, title: t(".by_value"), hint: t(".by_value_hint") %>
+        <% if by_value %>
+          <% unless calculator.rules.pay_by_value? %>
+            <%= render DS::Alert.new(message: t(".school_differs"), variant: :warning) %>
+          <% end %>
+          <div class="grid grid-cols-1 @2xl:grid-cols-3 gap-3">
+            <% herds.flat_map { |card| card.owed + card.herd_due }.map(&:first).uniq.each do |animal| %>
+              <%= form.number_field animal,
+                    name: "zakat[animal_prices][#{animal}]",
+                    label: t("zakat.animals.price", animal: t("zakat.animals.#{animal}", count: 1), currency: calculator.currency),
+                    value: Current.user.zakat_animal_prices[animal], min: 0, step: "any",
+                    data: { auto_submit_form_target: "auto" } %>
+            <% end %>
+          </div>
+          <p class="text-xs text-secondary"><%= t(".price_hint") %></p>
+        <% end %>
+      <% end %>
+    <% end %>
+  </div>
+<% else %>
+  <%= render DS::EmptyState.new(icon: "paw-print", title: t(".empty_title"), description: t(".empty_hint")) do |empty| %>
+    <% empty.with_action do %>
+      <%= render DS::Link.new(text: t(".add"), icon: "plus", href: new_other_asset_path, variant: :primary, frame: :modal) %>
+    <% end %>
+  <% end %>
+<% end %>

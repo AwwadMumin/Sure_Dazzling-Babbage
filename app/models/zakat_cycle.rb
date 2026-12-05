@@ -13,6 +13,9 @@ class ZakatCycle < ApplicationRecord
   OPEN_STATUSES = %w[active due].freeze
 
   belongs_to :user
+  belongs_to :zakat_dependant, optional: true
+
+  before_validation { self.user ||= zakat_dependant&.user }
 
   validates :started_on, :ends_on, presence: true
   validates :calendar, inclusion: { in: Zakat::CALENDARS }

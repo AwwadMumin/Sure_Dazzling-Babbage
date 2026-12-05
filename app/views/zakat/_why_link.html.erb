@@ -1,0 +1,5 @@
+<%# locals: (item:, text:, account_id: nil) %>
+<%= link_to why_zakat_path(item: item, account_id: account_id), class: "group/why inline-flex items-center gap-1 min-w-0 rounded-sm hover:underline focus-ring", data: { turbo_frame: "modal" } do %>
+  <span class="min-w-0"><%= text %></span>
+  <%= icon "info", size: "xs", class: "shrink-0 opacity-60 group-hover/why:opacity-100" %>
+<% end %>

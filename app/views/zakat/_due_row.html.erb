@@ -1,9 +1,9 @@
-<%# locals: (icon:, label:, value:, paid_on: nil, pay_path: nil, note: nil) %>
+<%# locals: (icon:, label:, value:, paid_on: nil, pay_path: nil, note: nil, why: nil, why_account_id: nil) %>
 <div class="flex items-start justify-between gap-3">
   <div class="flex items-start gap-3 min-w-0">
     <%= render DS::FilledIcon.new(variant: :container, icon: icon, size: "sm") %>
     <div class="min-w-0">
-      <p class="text-xs text-secondary"><%= label %></p>
+      <p class="text-xs text-secondary"><%= why ? render("zakat/why_link", item: why, text: label, account_id: why_account_id) : label %></p>
       <p class="text-sm font-medium text-primary privacy-sensitive"><%= value %></p>
       <% if note %>
         <p class="text-xs text-warning"><%= note %></p>

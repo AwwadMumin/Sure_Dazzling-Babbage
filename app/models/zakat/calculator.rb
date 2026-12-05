@@ -11,11 +11,12 @@
 # unsettled is listed in `needs_scholar` and kept out of the total.
 class Zakat::Calculator
   Line = Data.define(:key, :name, :amount, :note)
+  # Something counted inside a line: an account, a stock, the interest taken off.
+  Item = Data.define(:name, :amount)
+  # What the herd would owe today. `reached_on` is the day it first had enough
+  # animals, nil below the nisab. Its year is kept by Zakat::HerdTracker.
+  Herd = Data.define(:name, :category, :count, :due, :reached_on)
   # `payment` is the ZakatKindPayment that already covers it, if any.
-  Herd = Data.define(:name, :category, :count, :due, :payment) do
-    def paid? = !payment.nil?
-    def owed? = due.any? && !paid?
-  end
   Harvest = Data.define(:account, :kg, :irrigation, :due_kg, :payment) do
     def paid? = !payment.nil?
     def owed? = due_kg.positive? && !paid?
@@ -27,8 +28,12 @@ class Zakat::Calculator
 
   attr_reader :user, :family, :rules
 
-  def initialize(user)
+  # `user` is a User or a ZakatDependant. `cash_change` and `without` describe
+  # a what-if (Zakat::Scenario): money that came or went, and accounts sold.
+  def initialize(user, cash_change: 0, without: [])
     @user = user
+    @cash_change = cash_change.to_d
+    @without = without
     @family = user.family
     @rules = Zakat::Rules.for(user.zakat_madhhab)
   end
@@ -36,7 +41,7 @@ class Zakat::Calculator
   def currency = family.currency
 
   def accounts
-    @accounts ||= family.accounts.where(owner_id: user.id).visible.includes(:accountable).to_a
+    @accounts ||= user.zakat_accounts.visible.includes(:accountable).where.not(id: @without).to_a
   end
 
   # --- Nisab ---------------------------------------------------------------
@@ -293,10 +298,8 @@ class Zakat::Calculator
                            .group_by { |a| a.accountable.zakat_category }
                            .map do |category, herd_accounts|
       count = herd_accounts.sum { |a| a.accountable.zakat_quantity.to_i }
-      due = rules.livestock_due(category, count)
-      # A payment still covers a herd that has not grown, or that owes the same.
-      payment = kind_payments.find { |p| p.kind == "livestock" && p.category == category && (p.quantity >= count || p.animals == due) }
-      Herd.new(name: herd_accounts.map(&:name).sort.to_sentence, category: category, count: count, due: due, payment: payment)
+      Herd.new(name: herd_accounts.map(&:name).sort.to_sentence, category: category, count: count,
+               due: rules.livestock_due(category, count), reached_on: herd_reached_on(category, herd_accounts))
     end
   end
 
@@ -320,19 +323,61 @@ class Zakat::Calculator
     @kind_payments ||= user.zakat_kind_payments.covering(Date.current).to_a
   end
 
-  # Records the animals or the crop owed as paid, and returns the record; nil
-  # when nothing is owed on it. `key` is the herd's category or the crop's account id.
-  def pay_in_kind!(kind, key)
-    case kind
-    when "livestock"
-      herd = herds.find { |h| h.category == key && h.owed? }
-      herd && create_kind_payment(kind: kind, category: herd.category, name: herd.name, quantity: herd.count,
-                                  due: herd.due.to_h { |animal, count| [ animal, count ] })
-    when "crop"
-      harvest = harvests.find { |h| h.account.id == key && h.owed? }
-      harvest && create_kind_payment(kind: kind, category: "crops", name: harvest.account.name, quantity: harvest.kg,
-                                     irrigation: harvest.irrigation, account: harvest.account, due: { "kg" => harvest.due_kg.to_s })
+  # Records the crop owed on one harvest as paid, and returns the record; nil
+  # when nothing is owed on it.
+  def pay_crop!(account_id)
+    harvest = harvests.find { |h| h.account.id == account_id && h.owed? }
+    return unless harvest
+
+    @crop_payments = @harvests = nil
+    user.zakat_kind_payments.create!(
+      kind: "crop", category: "crops", name: harvest.account.name, quantity: harvest.kg, irrigation: harvest.irrigation,
+      account: harvest.account, due: { "kg" => harvest.due_kg.to_s }, paid_on: Date.current, ends_on: year_end(Date.current)
+    )
+  end
+
+  # --- What is behind the figures -------------------------------------------
+
+  # The accounts and stocks that make up one line of `wealth_lines`.
+  def line_items(key)
+    items = case key.to_sym
+    when :cash
+      (of_type("Depository").map { |a| [ a.name, convert(a.balance, a.currency) ] } +
+        of_type("Investment").reject { |a| balance_only?(a) }.map { |a| [ a.name, convert(a.cash_balance, a.currency) ] } +
+        [ [ I18n.t("zakat.wealth.interest"), -interest_excluded ] ])
+    when :trading_stocks
+      holdings.select { |h| purpose_for(h) == "trading" }.map { |h| [ h.name, holding_value(h) ] } +
+        of_type("Investment").select { |a| balance_only?(a) && a.accountable.zakat_purpose == "trading" }.map { |a| [ a.name, convert(a.balance, a.currency) ] }
+    when :long_term_stocks then dividend_items.map { |a, amount| [ a.name, amount ] }
+    when :for_sale
+      (of_type("Vehicle") + of_type("Property")).select { |a| a.accountable.zakat_purpose == "for_sale" }.map { |a| [ a.name, convert(a.balance, a.currency) ] }
+    when :rental_income then rental_accounts.map { |a| [ a.name, rental_amount(a) ] }
+    when :gold_silver then counted_metals.map { |a| [ a.name, metal_value(a) ] }
+    when :crypto then of_type("Crypto").map { |a| [ a.name, convert(a.balance, a.currency) ] }
+    when :money_owed then receivables.select { |r| r.treatment.mode == :yearly }.map { |r| [ r.account.name, r.amount ] }
+    when :debts then accounts.select { |a| a.classification == "liability" }.map { |a| [ a.name, convert(debt_component(a, a.balance), a.currency) ] }
+    else []
     end
+    items.reject { |_, amount| amount.zero? }.sort_by { |_, amount| -amount }.map { |name, amount| Item.new(name: name, amount: amount) }
+  end
+
+  # An account's balance in the family currency.
+  def account_value(account) = convert(account.balance, account.currency)
+
+  # What other goods cover of the debts, so that much does not come off the wealth.
+  def debts_covered_by_goods = [ debt_offset, debt_before_offset ].min
+
+  # Cash the owner could spend.
+  def spendable_cash = [ gross_cash, 0.to_d ].max
+
+  # The part of today's wealth that is trade goods.
+  def trade_goods = trading_stocks_line.amount + for_sale_line.amount
+
+  def convert(amount, from_currency)
+    Money.new(amount, from_currency).exchange_to(currency).amount
+  rescue Money::ConversionError
+    (@unconverted ||= Set.new) << from_currency
+    0.to_d
   end
 
   private
@@ -340,17 +385,16 @@ class Zakat::Calculator
       @other_assets ||= accounts.select { |a| a.accountable_type == "OtherAsset" }
     end
 
-    def create_kind_payment(attributes)
-      @kind_payments = @crop_payments = nil
-      @herds = @harvests = nil
-      user.zakat_kind_payments.create!(attributes.merge(paid_on: Date.current, ends_on: year_end(Date.current)))
-    end
-
-    def convert(amount, from_currency)
-      Money.new(amount, from_currency).exchange_to(currency).amount
-    rescue Money::ConversionError
-      (@unconverted ||= Set.new) << from_currency
-      0.to_d
+    # The first day the animals held since then make up the nisab. Animals with
+    # no date count from the day they were entered.
+    def herd_reached_on(category, herd_accounts)
+      count = 0
+      herd_accounts.map { |a| [ a.accountable.zakat_held_since || a.created_at.to_date, a.accountable.zakat_quantity.to_i ] }
+                   .sort_by(&:first).each do |since, animals|
+        count += animals
+        return since if count >= rules.livestock_threshold(category)
+      end
+      nil
     end
 
     def of_type(type) = accounts.select { |a| a.accountable_type == type && a.classification == "asset" }
@@ -442,7 +486,7 @@ class Zakat::Calculator
 
     def gross_cash
       @gross_cash ||= of_type("Depository").sum { |a| convert(a.balance, a.currency) } +
-                      of_type("Investment").reject { |a| balance_only?(a) }.sum { |a| convert(a.cash_balance, a.currency) }
+                      of_type("Investment").reject { |a| balance_only?(a) }.sum { |a| convert(a.cash_balance, a.currency) } + @cash_change
     end
 
     def cash_line

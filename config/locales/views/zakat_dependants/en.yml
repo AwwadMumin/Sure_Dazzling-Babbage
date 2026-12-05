@@ -1,0 +1,29 @@
+---
+en:
+  zakat_dependants:
+    new:
+      title: Add a person
+    edit:
+      title: "Edit %{name}"
+      remove: Remove person
+      remove_title: Remove this person?
+      remove_body: Their accounts count as yours again, and their Zakat record is deleted.
+    form:
+      name: Name
+      relation: Relation
+      minor: Under age
+      minor_hint: Has not reached puberty. Some schools ask no Zakat on a child's money.
+      pays_fitr: Include in Zakat al-Fitr
+      pays_fitr_hint: You give Zakat al-Fitr for this person.
+      accounts: Accounts that belong to this person
+      accounts_hint: They are counted in this person's Zakat and not in yours.
+      save: Save
+    create:
+      saved: Person added.
+    update:
+      saved: Changes saved.
+    destroy:
+      removed: Person removed. Their accounts count as yours again.
+    pay:
+      paid: Zakat marked as paid.
+      nothing_due: There is no Zakat to pay for this person yet.

@@ -508,11 +508,22 @@ Rails.application.routes.draw do
 
   # Zakat management, available once switched on in Settings > Preferences.
   resource :zakat, only: %i[show update], controller: "zakat" do
+    get :why
+    get :scenario
+    get :calendar
     post :pay
-    post :pay_kind
+    post :pay_crop
     get :donation
     post :donate
   end
+  resources :zakat_payments, path: "zakat/payments", only: %i[new create destroy] do
+    post :pay, on: :member
+  end
+  resources :zakat_herd_payments, path: "zakat/animals", only: %i[new create]
+  resources :zakat_dependants, path: "zakat/people", except: %i[index show] do
+    post :pay, on: :member
+  end
+  resources :zakat_fitr_payments, path: "zakat/fitr", only: %i[create destroy]
 
   resources :budgets, only: %i[index show edit update], param: :month_year do
     post :copy_previous, on: :member

@@ -1,0 +1,8 @@
+<%# locals: (field:, checked:, title:, hint:) %>
+<label for="zakat_<%= field %>" class="flex cursor-pointer items-center justify-between gap-4">
+  <div class="text-sm space-y-1">
+    <p class="font-medium text-primary"><%= title %></p>
+    <p class="text-secondary"><%= hint %></p>
+  </div>
+  <%= render DS::Toggle.new(id: "zakat_#{field}", name: "zakat[#{field}]", checked: checked, data: { auto_submit_form_target: "auto" }) %>
+</label>

@@ -1,0 +1,33 @@
+<%# locals: (payment:) %>
+<% details = [
+     format_date(payment.paid? ? payment.paid_on : payment.planned_on),
+     (t("zakat.recipient_categories.#{payment.recipient_category}") if payment.recipient_category.present?),
+     (t("zakat.payment_methods.goods") if payment.payment_method == "goods"),
+     payment.note.presence
+   ].compact %>
+<div class="flex flex-wrap items-center justify-between gap-3">
+  <div class="flex items-center gap-3 min-w-0">
+    <%= render DS::FilledIcon.new(variant: :container, icon: payment.payment_method == "goods" ? "package" : "hand-coins", size: "sm") %>
+    <div class="min-w-0">
+      <p class="text-sm font-medium text-primary truncate"><%= payment.recipient.presence || t(".no_recipient") %></p>
+      <p class="text-xs text-secondary"><%= safe_join(details, " · ") %></p>
+    </div>
+  </div>
+  <div class="ml-auto flex items-center gap-2">
+    <span class="text-sm font-medium text-primary privacy-sensitive"><%= format_money(Money.new(payment.amount, payment.currency)) %></span>
+    <% if payment.paid? %>
+      <%= render DS::Pill.new(label: payment.credit.zero? ? t(".counted") : t(".credit"), tone: payment.credit.zero? ? :green : :indigo, marker: false) %>
+    <% else %>
+      <%= render DS::Pill.new(label: t(".overdue"), tone: :red, marker: false) if payment.overdue? %>
+      <%= render DS::Button.new(text: t("zakat.show.pay"), href: pay_zakat_payment_path(payment), method: :post, variant: :outline, size: :sm) %>
+    <% end %>
+    <% unless payment.used? %>
+      <%= render DS::Button.new(
+            variant: "icon", size: "sm", icon: "trash-2",
+            href: zakat_payment_path(payment), method: :delete,
+            aria_label: t(".remove"), title: t(".remove"),
+            confirm: CustomConfirm.new(title: t(".remove_title"), body: t(".remove_body"), btn_text: t(".remove"), destructive: true)
+          ) %>
+    <% end %>
+  </div>
+</div>

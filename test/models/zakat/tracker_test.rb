@@ -16,6 +16,7 @@ class Zakat::TrackerTest < ActiveSupport::TestCase
 
     def year_end(date) = date + 10
     def round_down(amount) = amount.to_d.floor(2)
+    def convert(amount, _currency) = amount.to_d
     def threshold = nisab
     def nisab_reached? = true
     def net_wealth = 4000.to_d
@@ -224,6 +225,22 @@ class Zakat::TrackerTest < ActiveSupport::TestCase
     assert_equal before, @user.zakat_cycles.order(:started_on, :status).map { |c| [ c.started_on, c.status ] }
     assert_equal 1, @user.zakat_cycles.paid.where(id: paid.id).count
     assert_equal 0, tracker.due_amount.to_d
+  end
+
+  test "a year paid in a time zone already on the next day is not asked for again" do
+    account = accounts(:depository)
+    row = account.balances.create!(date: @today - 8, balance: 5000, cash_balance: 5000, currency: "USD")
+    track("hanafi", (-12..0).to_h { |o| [ o, 5000 ] })
+    @calculator.accounts = [ account ]
+    tracker = Zakat::Tracker.new(@user.reload, calculator: @calculator)
+    tracker.refresh!
+    tracker.pay!.update!(paid_on: @today + 1)
+
+    row.update!(balance: 5001)
+    tracker.refresh!
+
+    assert_equal 0, tracker.due_amount.to_d
+    assert_equal 1, @user.zakat_cycles.paid.count
   end
 
   test "changing a choice works the unpaid years out again, changing the calendar does not" do

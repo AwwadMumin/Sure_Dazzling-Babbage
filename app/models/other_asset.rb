@@ -5,6 +5,7 @@ class OtherAsset < ApplicationRecord
   validate :zakat_fields_make_sense, if: -> { zakat_category_changed? || zakat_quantity_changed? || zakat_irrigation_changed? || unreadable_quantity? }
   validates :zakat_category, inclusion: { in: Zakat::OTHER_ASSET_CATEGORIES }, allow_blank: true, if: :zakat_category_changed?
   validates :zakat_metal_use, inclusion: { in: Zakat::METAL_USES }, allow_blank: true
+  validates :zakat_held_since, comparison: { less_than_or_equal_to: -> { Date.current } }, allow_nil: true
   validates :zakat_karat, inclusion: { in: Zakat::KARATS }, allow_nil: true
   validates :zakat_debtor_status, inclusion: { in: Zakat::DEBTOR_STATUSES }, allow_blank: true
   validates :zakat_debt_origin, inclusion: { in: Zakat::DEBT_ORIGINS }, allow_blank: true

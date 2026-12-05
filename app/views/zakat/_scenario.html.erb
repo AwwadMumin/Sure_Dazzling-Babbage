@@ -1,0 +1,26 @@
+<%# locals: (scenario:) %>
+<% max = scenario.spendable.ceil %>
+<div class="grid grid-cols-1 @3xl:grid-cols-2 gap-4 items-start">
+  <%= render DS::Card.new(class: "gap-4") do %>
+    <%= render "zakat/heading", icon: "sliders-horizontal", title: t(".title") %>
+    <p class="text-sm text-secondary"><%= t(".hint") %></p>
+    <%= styled_form_with scope: :scenario, url: scenario_zakat_path, method: :get, class: "space-y-4", data: { controller: "auto-submit-form", turbo_frame: "zakat_scenario" } do |form| %>
+      <%= form.range_field :spend,
+            label: t(".spend"), value: scenario.spend.to_i, min: 0, max: [ max, 1 ].max, step: [ max / 200, 1 ].max,
+            disabled: max.zero?, class: "w-full cursor-pointer",
+            data: { auto_submit_form_target: "auto", autosubmit_debounce_timeout: 150 } %>
+      <%= form.number_field :receive,
+            label: t(".receive", currency: scenario.currency), value: (scenario.receive if scenario.receive.positive?), min: 0, step: "any", placeholder: "0",
+            data: { auto_submit_form_target: "auto" } %>
+      <%= form.select :sell,
+            scenario.sellable_accounts.map { |a| [ "#{a.name} (#{format_money(Money.new(a.balance, a.currency), precision: 0)})", a.id ] },
+            { label: t(".sell"), include_blank: t(".sell_nothing"), selected: scenario.account&.id },
+            { data: { auto_submit_form_target: "auto" } } %>
+      <%= form.number_field :price,
+            label: t(".price", currency: scenario.currency), help_text: t(".price_hint"), value: (scenario.price if scenario.account), min: 0, step: "any",
+            data: { auto_submit_form_target: "auto" } %>
+    <% end %>
+  <% end %>
+
+  <%= render "zakat/scenario_result", scenario: scenario %>
+</div>

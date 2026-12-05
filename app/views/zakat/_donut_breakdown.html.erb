@@ -36,7 +36,7 @@
         <div class="flex items-center justify-between gap-3 text-sm">
           <span class="flex items-center gap-2 min-w-0">
             <span class="h-2 w-2 shrink-0 rounded-full" style="background-color: <%= segment.color %>"></span>
-            <span class="truncate text-primary"><%= segment.name %></span>
+            <span class="truncate text-primary"><%= Zakat::Explanation::TOPICS.key?(segment.id.to_sym) ? render("zakat/why_link", item: segment.id, text: segment.name) : segment.name %></span>
           </span>
           <span class="flex items-center gap-3 shrink-0">
             <span class="text-primary privacy-sensitive"><%= format_money(Money.new(segment.amount, currency), precision: 0) %></span>

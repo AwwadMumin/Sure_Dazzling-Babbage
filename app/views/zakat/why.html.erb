@@ -1,0 +1,72 @@
+<% why = @explanation %>
+<% money = ->(amount) { format_money(Money.new(amount, why.currency), precision: 2) } %>
+<%= render DS::Dialog.new do |dialog| %>
+  <% dialog.with_header(title: why.title) %>
+  <% dialog.with_body do %>
+    <div class="space-y-5">
+      <% if why.amount %>
+        <dl class="space-y-2">
+          <%= render DS::DetailRow.new(label: t(".amount"), value: money.(why.amount), value_class: "font-medium privacy-sensitive") %>
+          <% if why.zakat_share %>
+            <%= render DS::DetailRow.new(label: t(".share", rate: number_to_percentage(why.calculator.money_rate * 100, precision: 3, strip_insignificant_zeros: true)), value: money.(why.zakat_share), value_class: "privacy-sensitive") %>
+          <% end %>
+        </dl>
+      <% end %>
+
+      <section class="space-y-1">
+        <h3 class="flex items-center gap-2 text-sm font-medium text-primary"><%= icon "book-open", size: "sm" %><%= t(".rule") %></h3>
+        <p class="text-sm text-secondary"><%= why.rule %></p>
+      </section>
+
+      <% if why.school_rule %>
+        <section class="space-y-1">
+          <h3 class="flex items-center gap-2 text-sm font-medium text-primary">
+            <%= icon "graduation-cap", size: "sm" %>
+            <%= why.school == "none" ? t(".no_school") : t(".school", madhhab: t("zakat.madhhabs.#{why.school}")) %>
+          </h3>
+          <p class="text-sm text-secondary"><%= why.school_rule %></p>
+        </section>
+      <% end %>
+
+      <% if why.receivable %>
+        <section class="space-y-1">
+          <h3 class="flex items-center gap-2 text-sm font-medium text-primary"><%= icon "handshake", size: "sm" %><%= t(".this_debt") %></h3>
+          <dl class="space-y-2">
+            <%= render DS::DetailRow.new(label: t("zakat.debtor_status_label"), value: t("zakat.debtor_statuses.#{why.receivable.status}")) %>
+            <%= render DS::DetailRow.new(label: t("zakat.debt_origin_label"), value: t("zakat.debt_origins.#{why.receivable.origin}")) %>
+            <%= render DS::DetailRow.new(label: t(".treatment"), value: t("zakat.receivable_modes.#{why.receivable.treatment.mode}", years: why.receivable.years)) %>
+          </dl>
+        </section>
+      <% end %>
+
+      <% if why.items.any? %>
+        <section class="space-y-2">
+          <h3 class="flex items-center gap-2 text-sm font-medium text-primary"><%= icon "list", size: "sm" %><%= t(".made_of") %></h3>
+          <dl class="space-y-2 rounded-lg bg-container-inset p-3">
+            <% why.items.each do |item| %>
+              <%= render DS::DetailRow.new(label: item.name, value: money.(item.amount), value_class: "privacy-sensitive") %>
+            <% end %>
+            <% if why.key == :debts && why.calculator.debts_covered_by_goods.positive? %>
+              <%= render DS::DetailRow.new(label: t(".covered_by_goods"), value: money.(-why.calculator.debts_covered_by_goods), value_class: "privacy-sensitive") %>
+            <% end %>
+          </dl>
+        </section>
+      <% end %>
+
+      <section class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="flex items-center gap-2 text-sm font-medium text-primary"><%= icon "library", size: "sm" %><%= t(".source") %></h3>
+          <%= render DS::Pill.new(label: t(".certainty.#{why.topic.certainty}"), tone: { settled: :green, fewer_sources: :amber, differs: :red }.fetch(why.topic.certainty), marker: false) %>
+        </div>
+        <ul class="space-y-1 text-sm text-secondary">
+          <li><%= t(".rulebook", section: why.topic.section) %></li>
+          <% why.sources.each do |name, url| %>
+            <li><%= url ? link_to(name, url, target: "_blank", rel: "noopener", class: "underline hover:text-primary focus-ring rounded-sm") : name %></li>
+          <% end %>
+        </ul>
+      </section>
+
+      <%= render DS::Note.new(title: t(".not_a_fatwa_title")) do %><p><%= t(".not_a_fatwa") %></p><% end %>
+    </div>
+  <% end %>
+<% end %>

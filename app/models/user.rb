@@ -26,8 +26,14 @@ class User < ApplicationRecord
   belongs_to :default_account, class_name: "Account", optional: true
   has_many :sessions, dependent: :destroy
   has_many :chats, dependent: :destroy
-  has_many :zakat_cycles, dependent: :destroy
+  has_many :zakat_dependants, dependent: :destroy
+  # The user's own; those of a dependant are reached through the dependant.
+  has_many :zakat_cycles, -> { where(zakat_dependant_id: nil) }, dependent: :destroy
+  has_many :zakat_payments, -> { where(zakat_dependant_id: nil) }, dependent: :destroy
   has_many :zakat_kind_payments, dependent: :destroy
+  has_many :zakat_herd_years, dependent: :destroy
+  has_many :zakat_fitr_payments, dependent: :destroy
+  has_many :zakat_reminders, dependent: :destroy
   has_many :api_keys, dependent: :destroy
   has_many :push_subscriptions, dependent: :destroy
   has_many :web_push_subscriptions, dependent: :destroy
@@ -818,6 +824,41 @@ class User < ApplicationRecord
     value.present? && value.to_d.positive? ? value.to_d : nil
   end
 
+  # The accounts judged as the user's own: not those given to a dependant.
+  def zakat_accounts
+    family.accounts.where(owner_id: id, zakat_dependant_id: nil)
+  end
+
+  # Emails 30 and 7 days before a Zakat date; on unless turned off.
+  def zakat_reminders_enabled?
+    preferences&.dig("zakat_reminders") != false
+  end
+
+  # Whether the value of the animals owed may be given in money instead.
+  def zakat_animals_by_value?
+    preferences&.dig("zakat_animals_by_value") == true
+  end
+
+  # What one of each animal costs in the family currency, as typed: { "sheep" => 200 }.
+  def zakat_animal_prices
+    (preferences&.dig("zakat_animal_prices") || {}).transform_values(&:to_d)
+  end
+
+  # Whether the other members of the family may see this person's Zakat totals.
+  def zakat_shared_with_family?
+    preferences&.dig("zakat_shared_with_family") == true
+  end
+
+  def zakat_fitr_staple
+    preferences&.dig("zakat_fitr_staple").presence_in(Zakat::Fitr::STAPLES) || Zakat::Fitr::STAPLES.first
+  end
+
+  # Price of a kilo of the staple in the family currency; nil when not given.
+  def zakat_fitr_price_per_kg
+    value = preferences&.dig("zakat_fitr_price_per_kg").to_s.to_d
+    value if value.positive?
+  end
+
   # Tracking resumes from here, so each day's wealth is only judged once.
   def zakat_evaluated_on
     Date.iso8601(preferences&.dig("zakat_evaluated_on").to_s)
@@ -867,7 +908,9 @@ class User < ApplicationRecord
   end
 
   # @param attrs [Hash] any of :enabled, :madhhab, :calendar, :nisab_basis, :gold_nisab_grams, :debt_mode,
-  #   :include_interest, :crypto_status, :gold_price_override, :silver_price_override
+  #   :include_interest, :crypto_status, :gold_price_override, :silver_price_override, :reminders,
+  #   :shared_with_family, :fitr_staple, :fitr_price_per_kg, :animals_by_value,
+  #   :animal_prices ({ animal => price }; an empty price removes it, others are kept)
   def update_zakat_preferences(attrs)
     with_locked_preferences do |prefs|
       if attrs.key?(:enabled)
@@ -880,6 +923,15 @@ class User < ApplicationRecord
       prefs["zakat_debt_mode"] = attrs[:debt_mode].presence_in(Zakat::DEBT_MODES) if attrs.key?(:debt_mode)
       prefs["zakat_include_interest"] = ActiveModel::Type::Boolean.new.cast(attrs[:include_interest]) == true if attrs.key?(:include_interest)
       prefs["zakat_crypto_status"] = attrs[:crypto_status].presence_in(Zakat::CRYPTO_STATUSES) if attrs.key?(:crypto_status)
+      prefs["zakat_reminders"] = ActiveModel::Type::Boolean.new.cast(attrs[:reminders]) == true if attrs.key?(:reminders)
+      prefs["zakat_shared_with_family"] = ActiveModel::Type::Boolean.new.cast(attrs[:shared_with_family]) == true if attrs.key?(:shared_with_family)
+      prefs["zakat_fitr_staple"] = attrs[:fitr_staple].presence_in(Zakat::Fitr::STAPLES) if attrs.key?(:fitr_staple)
+      prefs["zakat_fitr_price_per_kg"] = attrs[:fitr_price_per_kg].to_s.to_d.then { |price| price.positive? ? price.to_s : nil } if attrs.key?(:fitr_price_per_kg)
+      prefs["zakat_animals_by_value"] = ActiveModel::Type::Boolean.new.cast(attrs[:animals_by_value]) == true if attrs.key?(:animals_by_value)
+      if attrs.key?(:animal_prices)
+        typed = attrs[:animal_prices].to_h.stringify_keys.slice(*Zakat::ANIMALS_OWED).transform_values { |price| price.to_s.to_d }
+        prefs["zakat_animal_prices"] = (prefs["zakat_animal_prices"] || {}).merge(typed.transform_values(&:to_s)).select { |_, price| price.to_d.positive? }
+      end
       %w[gold silver].each do |metal|
         key = :"#{metal}_price_override"
         next unless attrs.key?(key)

@@ -24,7 +24,7 @@ Only accounts the user **owns** are counted, not accounts shared with them. Amou
 | Money owed to you | By debtor status, origin and school (below) |
 | Crypto | Listed but not counted, unless the user chooses to include it at market value |
 | Interest earned in the last year | Left out unless the user includes it. Found by the whole words "interest", فائدة, فوائد or ربا (with or without ال) in a transaction name or category, or the "Interest" trade label. The page lists what was matched |
-| Camels, sheep, cows | Counted by head, all accounts of one kind together, owed in animals. Marked as paid per herd; a different head count is owed again |
+| Camels, sheep, cows | Counted by head, all accounts of one kind together, owed in animals. Each kind has its own year (see "Animals" below) |
 | Crops | Owed in kind per harvest entry: 612 kg threshold (the page warns below 744 kg, where the readings differ); 10% rain-fed, 7.5% mixed, 5% irrigated at a cost. Marked as paid per harvest, once only; a different weight is taken to be a new harvest |
 | Liabilities | Deducted by school and debt setting (below) |
 
@@ -53,6 +53,46 @@ Only accounts the user **owns** are counted, not accounts shared with them. Amou
 - When past daily balances or the settings change, every unpaid year is worked out again. Paid years are kept. Changing the calendar or typing a metal price does not trigger this.
 - The year of a lot ends with that day's spending already taken off: a withdrawal on the day a year ends lowers what that year is paid on.
 - Marking as paid records what contributed. Money paid on **early** is left out until the paid year's end date, and only while it is still held: the amount left out is the smaller of what was paid on and the lowest wealth since the payment. Paying a completed year leaves nothing out. A year opened by today's payment cannot be paid the same day.
+
+## Animals
+
+- Each kind (camels, cows, sheep and goats) has its own nisab and its own year, kept in `ZakatHerdYear` by `Zakat::HerdTracker` and shown on its own card in the Animals tab.
+- The year starts the day the animals held make up the nisab, from the "held since" date of each entry, or the day it was entered when there is none.
+- A completed year is due until the animals are given. They can be given in parts, and early within the same limits as money.
+- Their value in money can be given instead once the user turns that on and types the price of each animal. It is off by default and warns outside the Hanafi school, since the other schools ask for the animal itself.
+- There is no daily record of head counts: a herd is judged by the count entered when the page is opened, and only the last complete year before tracking began can be due.
+- Falling below the nisab breaks the running year, except in the Hanafi school, where only losing every animal does.
+
+## Payments, instalments and paying ahead
+
+- A payment (`ZakatPayment`) is planned or already given, in money or goods, with an optional recipient. Instalments are monthly payments of equal parts.
+- Payments given are a credit. Completed years are closed with it, oldest first, once it covers one in full. What is left over counts towards the next year end.
+- Paying more than is due follows the school's limit on early payment, and needs the nisab to be owned.
+- "Pay Zakat" and "Mark as paid" record only what is left after the credit.
+- A payment that already closed a year cannot be removed.
+
+## What if
+
+`Zakat::Scenario` works the figures out again with money spent or received, or something sold. Nothing is saved. It says when a change breaks or starts a year, and that getting rid of wealth to escape Zakat is not allowed.
+
+## Family
+
+- A dependant (`ZakatDependant`) has no login. The user gives them accounts, which are then judged as theirs, with their own nisab and year, by the user's school. Wealth of two people is never added up to one nisab; only what each owes is.
+- In the Hanafi school a person marked as under age owes nothing on money.
+- Animals and crops always stay with the user.
+- A family member with a login appears only after turning on "Show my Zakat to my family", with totals and no accounts.
+
+## Zakat al-Fitr
+
+Per person, for the user and each dependant included: Hanafi 1.625 kg of wheat or raisins, 3.25 kg of the rest; other schools 3 kg. Its value in money is shown in the Hanafi school only, at the price the user types. The Eid date is calculated and can differ by a day.
+
+## Dates and reminders
+
+`Zakat::Schedule` lists the year ends, planned payments and Eid. The calendar file (`/zakat/calendar`) has an alert 30 and 7 days before each date and no amounts. `ZakatRemindersJob` runs daily and emails at the same distances, once each, unless the user turns it off. Email needs Sidekiq and SMTP to be running.
+
+## Explanations
+
+Each line of the page opens its rule, the wording of the chosen school and the sources (`Zakat::Explanation`, text under `zakat.why`). The wording follows `docs/zakat/ZAKAT_INDIVIDUAL_RULES_EN_v5.md`; change both together.
 
 ## Formulas
 
@@ -103,7 +143,7 @@ Businesses, a minor's or ward's money, joint ownership shares, collecting a Hana
 | Money paid on early that is spent and replaced on the same day is still treated as held | Follow transactions rather than daily balances |
 | Maliki: a property with no type is taken to be the home | Ask for the type |
 | Interest is recognised by a fixed word list; other wordings are missed, and a match cannot be overruled one by one | Let the user mark transactions |
-| Livestock and crops are incomplete: no grazing or one-year condition, one crop threshold for all schools; their payment record covers one year and does not follow the herd through the year | A separate module with its own years |
+| Livestock and crops are incomplete: grazing is not asked, head counts have no history, and one crop threshold serves all schools | Ask about grazing and keep dated head counts |
 | A recalculation that lowers a due amount without removing the year is not announced | Show what changed |
 | The dashboard shows the years as last evaluated | Show the date, or refresh |
 | Rules not reviewed by a scholar | Scholar review of the rules and the assumptions above |

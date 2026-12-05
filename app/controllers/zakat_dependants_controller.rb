@@ -1,0 +1,56 @@
+class ZakatDependantsController < ApplicationController
+  include ZakatEnabled
+
+  before_action :set_dependant, only: %i[edit update destroy pay]
+
+  def new
+    @dependant = Current.user.zakat_dependants.new(relation: "child", minor: true)
+  end
+
+  def create
+    @dependant = Current.user.zakat_dependants.new(dependant_params)
+    save_with_accounts(:new, t(".saved"))
+  end
+
+  def edit
+  end
+
+  def update
+    @dependant.assign_attributes(dependant_params)
+    save_with_accounts(:edit, t(".saved"))
+  end
+
+  def destroy
+    @dependant.destroy!
+    redirect_to zakat_path(tab: "family"), notice: t(".removed")
+  end
+
+  # Marks the Zakat on this person's money as paid.
+  def pay
+    tracker = Zakat::Tracker.new(@dependant)
+    tracker.refresh!
+    if !@dependant.exempt? && tracker.pay!
+      redirect_to zakat_path(tab: "family"), notice: t(".paid")
+    else
+      redirect_to zakat_path(tab: "family"), alert: t(".nothing_due")
+    end
+  end
+
+  private
+    def set_dependant
+      @dependant = Current.user.zakat_dependants.find(params[:id])
+    end
+
+    def save_with_accounts(form, message)
+      if @dependant.save
+        @dependant.assign_accounts(params.dig(:zakat_dependant, :account_ids))
+        redirect_to zakat_path(tab: "family"), notice: message
+      else
+        render form, status: :unprocessable_entity
+      end
+    end
+
+    def dependant_params
+      params.require(:zakat_dependant).permit(:name, :relation, :minor, :pays_fitr)
+    end
+end

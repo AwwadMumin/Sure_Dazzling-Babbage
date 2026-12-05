@@ -96,6 +96,12 @@ class Zakat::Rules
     end
   end
 
+  # A child owes no Zakat on money, gold and goods in this school.
+  def child_exempt? = hanafi?
+
+  # The value of the animal, or of the food for Zakat al-Fitr, may be given instead.
+  def pay_by_value? = hanafi?
+
   def deduct_debts? = debt_effect != :none
 
   def crop_threshold_kg = @config[:crop_threshold_kg]

@@ -1,0 +1,22 @@
+<%= render DS::Dialog.new do |dialog| %>
+  <% dialog.with_header(title: t(".title"), subtitle: t(".subtitle")) %>
+  <% dialog.with_body do %>
+    <div class="space-y-3">
+      <%= render "shared/form_errors", model: @form if @form.errors.any? %>
+      <%= styled_form_with model: @form, url: zakat_payments_path, class: "space-y-3" do |form| %>
+        <%= form.select :status, ZakatPayment::STATUSES.reverse.map { |s| [ t(".statuses.#{s}"), s ] }, { label: t(".status") } %>
+        <%= form.number_field :amount, label: t(".amount", currency: @tracker.calculator.currency), required: true, min: 0, step: "any" %>
+        <%= render "zakat/recipient_fields", form: form %>
+        <div class="grid grid-cols-2 gap-3">
+          <%= form.date_field :date, label: t(".date"), required: true %>
+          <%= form.number_field :instalments, label: t(".instalments"), min: 1, max: Zakat::PaymentForm::MAX_INSTALMENTS, step: 1 %>
+        </div>
+        <p class="text-xs text-secondary"><%= t(".instalments_hint") %></p>
+        <%= form.select :payment_method, ZakatPayment::METHODS.map { |m| [ t("zakat.payment_methods.#{m}"), m ] }, { label: t(".method") } %>
+        <%= form.text_field :note, label: t("zakat.note"), maxlength: 200 %>
+        <p class="text-xs text-secondary"><%= t(".delay_note") %></p>
+        <%= form.submit t(".submit") %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

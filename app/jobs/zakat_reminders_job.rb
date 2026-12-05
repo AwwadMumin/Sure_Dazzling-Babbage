@@ -1,0 +1,38 @@
+# Emails each user 30 and 7 days before a Zakat date. Runs daily; what was sent
+# is kept in ZakatReminder, so a missed or repeated run sends each once.
+class ZakatRemindersJob < ApplicationJob
+  queue_as :scheduled
+  sidekiq_options lock: :until_executed, on_conflict: :log
+
+  def perform(user_id: nil)
+    if user_id
+      remind(User.find_by(id: user_id))
+    else
+      User.where(active: true).where("preferences @> ?", { zakat_enabled: true }.to_json).find_each do |user|
+        ZakatRemindersJob.perform_later(user_id: user.id)
+      end
+    end
+  end
+
+  private
+    def remind(user)
+      return unless user&.active? && user.zakat_enabled? && user.zakat_reminders_enabled?
+
+      Time.use_zone(user.family.resolved_time_zone) do
+        I18n.with_locale(user.family.locale.presence || I18n.default_locale) do
+          tracker = Zakat::Tracker.new(user)
+          tracker.refresh!
+          Zakat::HerdTracker.new(user, calculator: tracker.calculator).refresh!
+
+          user.with_lock do
+            schedule = Zakat::Schedule.new(user, tracker: tracker)
+            reminders = schedule.due_reminders
+            next if reminders.empty?
+
+            ZakatMailer.reminder(user: user, events: reminders.map { |event, _| event.to_h.slice(:title, :date) }).deliver_later
+            schedule.mark_sent(reminders)
+          end
+        end
+      end
+    end
+end

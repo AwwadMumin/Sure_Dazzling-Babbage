@@ -1,0 +1,5 @@
+<%# locals: (form:) %>
+<%= form.text_field :recipient, label: t(".recipient"), placeholder: t(".recipient_placeholder"), maxlength: 200 %>
+<%= form.select :recipient_category,
+    Zakat::RECIPIENT_CATEGORIES.map { |c| [ t("zakat.recipient_categories.#{c}"), c ] },
+    { label: t(".category"), include_blank: t(".category_none") } %>

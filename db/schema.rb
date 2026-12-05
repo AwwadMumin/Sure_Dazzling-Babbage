@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -118,6 +118,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_110000) do
     t.string "status", default: "active"
     t.string "subtype"
     t.datetime "updated_at", null: false
+    t.uuid "zakat_dependant_id"
     t.index ["accountable_id", "accountable_type"], name: "index_accounts_on_accountable_id_and_accountable_type"
     t.index ["accountable_type"], name: "index_accounts_on_accountable_type"
     t.index ["currency"], name: "index_accounts_on_currency"
@@ -130,6 +131,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_110000) do
     t.index ["plaid_account_id"], name: "index_accounts_on_plaid_account_id"
     t.index ["simplefin_account_id"], name: "index_accounts_on_simplefin_account_id"
     t.index ["status"], name: "index_accounts_on_status"
+    t.index ["zakat_dependant_id"], name: "index_accounts_on_zakat_dependant_id"
     t.check_constraint "cost_basis_method::text = ANY (ARRAY['average'::character varying::text, 'fifo'::character varying::text])", name: "accounts_cost_basis_method_known"
   end
 
@@ -1940,6 +1942,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_110000) do
     t.string "zakat_debt_origin"
     t.boolean "zakat_debt_deferred", default: false, null: false
     t.date "zakat_debt_since"
+    t.date "zakat_held_since"
   end
 
   create_table "other_liabilities", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -3205,8 +3208,54 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_110000) do
     t.decimal "lot_net", precision: 19, scale: 4
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.uuid "zakat_dependant_id"
     t.index ["user_id", "status"], name: "index_zakat_cycles_on_user_id_and_status"
     t.index ["user_id"], name: "index_zakat_cycles_on_user_id"
+    t.index ["zakat_dependant_id"], name: "index_zakat_cycles_on_zakat_dependant_id"
+  end
+
+  create_table "zakat_dependants", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "name", null: false
+    t.string "relation", null: false
+    t.boolean "minor", default: false, null: false
+    t.boolean "pays_fitr", default: true, null: false
+    t.jsonb "tracking", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_zakat_dependants_on_user_id"
+  end
+
+  create_table "zakat_fitr_payments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "person_key", null: false
+    t.integer "hijri_year", null: false
+    t.string "name", null: false
+    t.string "staple", null: false
+    t.decimal "kilos", precision: 8, scale: 3, null: false
+    t.decimal "paid_value", precision: 19, scale: 4
+    t.string "currency", null: false
+    t.date "paid_on", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "hijri_year", "person_key"], name: "index_zakat_fitr_payments_one_per_person", unique: true
+    t.index ["user_id"], name: "index_zakat_fitr_payments_on_user_id"
+  end
+
+  create_table "zakat_herd_years", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "category", null: false
+    t.date "started_on", null: false
+    t.date "ends_on", null: false
+    t.date "anchor_on", null: false
+    t.string "status", default: "active", null: false
+    t.integer "animal_count"
+    t.jsonb "due", default: {}, null: false
+    t.jsonb "given", default: {}, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "category"], name: "index_zakat_herd_years_one_running", unique: true, where: "((status)::text = 'active'::text)"
+    t.index ["user_id"], name: "index_zakat_herd_years_on_user_id"
   end
 
   create_table "zakat_kind_payments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -3222,9 +3271,46 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_110000) do
     t.date "ends_on", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.uuid "zakat_herd_year_id"
+    t.string "recipient"
+    t.string "recipient_category"
+    t.string "note"
+    t.decimal "paid_value", precision: 19, scale: 4
     t.index ["account_id"], name: "index_zakat_kind_payments_on_account_id"
     t.index ["user_id", "kind", "category", "paid_on"], name: "index_zakat_kind_payments_on_lookup"
     t.index ["user_id"], name: "index_zakat_kind_payments_on_user_id"
+    t.index ["zakat_herd_year_id"], name: "index_zakat_kind_payments_on_zakat_herd_year_id"
+  end
+
+  create_table "zakat_payments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.uuid "zakat_dependant_id"
+    t.string "status", null: false
+    t.decimal "amount", precision: 19, scale: 4, null: false
+    t.decimal "applied", precision: 19, scale: 4, default: "0.0", null: false
+    t.string "currency", null: false
+    t.date "planned_on"
+    t.date "paid_on"
+    t.string "recipient"
+    t.string "recipient_category"
+    t.string "payment_method", default: "money", null: false
+    t.string "note"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "status"], name: "index_zakat_payments_on_user_id_and_status"
+    t.index ["user_id"], name: "index_zakat_payments_on_user_id"
+    t.index ["zakat_dependant_id"], name: "index_zakat_payments_on_zakat_dependant_id"
+  end
+
+  create_table "zakat_reminders", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.string "event_key", null: false
+    t.date "event_on", null: false
+    t.integer "days_before", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "event_key", "event_on", "days_before"], name: "index_zakat_reminders_once", unique: true
+    t.index ["user_id"], name: "index_zakat_reminders_on_user_id"
   end
 
   create_table "zakat_security_purposes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -3251,6 +3337,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_110000) do
   add_foreign_key "accounts", "plaid_accounts"
   add_foreign_key "accounts", "simplefin_accounts"
   add_foreign_key "accounts", "users", column: "owner_id", on_delete: :nullify
+  add_foreign_key "accounts", "zakat_dependants", on_delete: :nullify
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "akahu_accounts", "akahu_items"
@@ -3454,8 +3541,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_110000) do
   add_foreign_key "wise_accounts", "wise_items", on_delete: :cascade
   add_foreign_key "wise_items", "families"
   add_foreign_key "zakat_cycles", "users"
+  add_foreign_key "zakat_cycles", "zakat_dependants", on_delete: :cascade
+  add_foreign_key "zakat_dependants", "users", on_delete: :cascade
+  add_foreign_key "zakat_fitr_payments", "users", on_delete: :cascade
+  add_foreign_key "zakat_herd_years", "users", on_delete: :cascade
   add_foreign_key "zakat_kind_payments", "accounts", on_delete: :nullify
   add_foreign_key "zakat_kind_payments", "users", on_delete: :cascade
+  add_foreign_key "zakat_kind_payments", "zakat_herd_years", on_delete: :nullify
+  add_foreign_key "zakat_payments", "users", on_delete: :cascade
+  add_foreign_key "zakat_payments", "zakat_dependants", on_delete: :cascade
+  add_foreign_key "zakat_reminders", "users", on_delete: :cascade
   add_foreign_key "zakat_security_purposes", "accounts", on_delete: :cascade
   add_foreign_key "zakat_security_purposes", "securities", on_delete: :cascade
 end

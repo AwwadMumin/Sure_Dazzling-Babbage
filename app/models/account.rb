@@ -27,6 +27,7 @@ class Account < ApplicationRecord
   has_many :trades, through: :entries, source: :entryable, source_type: "Trade"
   has_many :holdings, dependent: :destroy
   has_many :zakat_security_purposes, dependent: :destroy
+  belongs_to :zakat_dependant, optional: true
   has_many :holding_lots
   has_many :holding_lot_disposals
   has_many :balances, dependent: :destroy

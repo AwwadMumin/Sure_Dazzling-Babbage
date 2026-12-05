@@ -1,0 +1,37 @@
+<%# locals: (dependant:) %>
+<div class="space-y-4">
+  <%= render "shared/form_errors", model: dependant if dependant.errors.any? %>
+  <%= styled_form_with model: dependant, class: "space-y-4" do |form| %>
+    <%= form.text_field :name, label: t(".name"), required: true, maxlength: 100 %>
+    <%= form.select :relation, ZakatDependant::RELATIONS.map { |r| [ t("zakat.relations.#{r}"), r ] }, { label: t(".relation") } %>
+
+    <% { minor: t(".minor_hint"), pays_fitr: t(".pays_fitr_hint") }.each do |field, hint| %>
+      <label for="zakat_dependant_<%= field %>" class="flex cursor-pointer items-center justify-between gap-4">
+        <div class="text-sm space-y-1">
+          <p class="font-medium text-primary"><%= t(".#{field}") %></p>
+          <p class="text-secondary"><%= hint %></p>
+        </div>
+        <%= form.toggle field %>
+      </label>
+    <% end %>
+
+    <% accounts = ZakatDependant.assignable_accounts(Current.user) %>
+    <% if accounts.any? %>
+      <fieldset class="space-y-2">
+        <legend class="text-sm font-medium text-primary"><%= t(".accounts") %></legend>
+        <p class="text-xs text-secondary"><%= t(".accounts_hint") %></p>
+        <div class="max-h-64 overflow-y-auto rounded-lg bg-container-inset p-1">
+          <% accounts.each do |account| %>
+            <label class="flex cursor-pointer items-center gap-3 rounded-md px-3 py-2 hover:bg-surface-hover">
+              <%= check_box_tag "zakat_dependant[account_ids][]", account.id, dependant.persisted? && account.zakat_dependant_id == dependant.id, id: "zakat_dependant_account_#{account.id}", class: "checkbox checkbox--light shrink-0" %>
+              <span class="min-w-0 flex-1 truncate text-sm text-primary"><%= account.name %></span>
+              <span class="text-xs text-secondary privacy-sensitive"><%= format_money(Money.new(account.balance, account.currency), precision: 0) %></span>
+            </label>
+          <% end %>
+        </div>
+      </fieldset>
+    <% end %>
+
+    <%= form.submit t(".save") %>
+  <% end %>
+</div>

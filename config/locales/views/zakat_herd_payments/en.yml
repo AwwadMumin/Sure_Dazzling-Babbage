@@ -1,0 +1,17 @@
+---
+en:
+  zakat_herd_payments:
+    new:
+      title: Give animals
+      subtitle_due: "For the year that ended %{date}"
+      subtitle_early: "Ahead of the year ending %{date}"
+      parts_hint: Enter fewer to give some now and the rest later.
+      give_as: What you give
+      ways:
+        value: Their value in money
+        animals: The animals
+      value_hint: The amount recorded is the price times the number.
+    create:
+      saved: Animals marked as given.
+      no_price: Enter a price for each animal to give its value in money.
+      nothing_due: There is nothing to give for this herd now.

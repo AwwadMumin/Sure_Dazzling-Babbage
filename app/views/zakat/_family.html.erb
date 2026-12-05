@@ -1,0 +1,137 @@
+<%# locals: (people:, fitr:) %>
+<% money = ->(amount, precision: 2) { format_money(Money.new(amount, fitr.currency), precision: precision) } %>
+<div class="space-y-4">
+  <%= render DS::Card.new(class: "gap-4") do %>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <%= render "zakat/heading", icon: "users", title: t(".title") %>
+      <%= render DS::Link.new(text: t(".add"), icon: "plus", href: new_zakat_dependant_path, variant: :outline, size: :sm, frame: :modal) %>
+    </div>
+    <p class="text-sm text-secondary"><%= t(".hint") %></p>
+
+    <div class="grid grid-cols-1 @2xl:grid-cols-2 gap-4">
+      <% { total_due: people.total_due, total_expected: people.total_expected }.each do |label, amount| %>
+        <div class="rounded-lg bg-container-inset p-3">
+          <p class="text-xs text-secondary"><%= t(".#{label}") %></p>
+          <p class="text-2xl font-semibold text-primary privacy-sensitive"><%= money.(amount) %></p>
+        </div>
+      <% end %>
+    </div>
+
+    <div class="space-y-4">
+      <% people.list.each do |person| %>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <%= render DS::FilledIcon.new(variant: :container, icon: person.relation == "child" ? "baby" : "user", size: "sm") %>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 text-sm font-medium text-primary">
+                <span class="truncate"><%= person.name %></span>
+                <%= render DS::Pill.new(label: t("zakat.relations.#{person.relation}"), tone: :gray, marker: false) %>
+              </div>
+              <p class="text-xs text-secondary">
+                <% if person.exempt %>
+                  <%= render "zakat/why_link", item: "minor", text: t(".exempt") %>
+                <% else %>
+                  <span class="privacy-sensitive"><%= t(".wealth", amount: money.(person.wealth, precision: 0)) %></span>
+                  ·
+                  <% if person.cycle&.due? %>
+                    <%= t("zakat.show.year_ended", date: format_date(person.cycle.ends_on)) %>
+                  <% elsif person.cycle %>
+                    <%= t(".year_ends", date: format_date(person.cycle.ends_on)) %>
+                  <% else %>
+                    <%= person.nisab_reached ? t("zakat.show.nisab_reached") : t("zakat.show.nisab_not_reached") %>
+                  <% end %>
+                  <% if person.last_paid_on %>
+                    · <%= t("zakat.show.paid_on", date: format_date(person.last_paid_on)) %>
+                  <% end %>
+                <% end %>
+              </p>
+            </div>
+          </div>
+          <div class="ml-auto flex items-center gap-2">
+            <% unless person.exempt %>
+              <div class="text-right">
+                <p class="text-sm font-medium text-primary privacy-sensitive"><%= money.(person.due) %></p>
+                <% if person.expected.positive? %>
+                  <p class="text-xs text-secondary privacy-sensitive"><%= t(".expected", amount: money.(person.expected)) %></p>
+                <% end %>
+              </div>
+            <% end %>
+            <% if person.dependant %>
+              <% if person.can_pay %>
+                <%= render DS::Button.new(
+                      text: t("zakat.show.pay"), href: pay_zakat_dependant_path(person.dependant), method: :post, variant: :outline, size: :sm,
+                      confirm: CustomConfirm.new(title: t("zakat.show.pay_confirm_title"), body: t(".pay_confirm", amount: money.(person.payable), name: person.name), btn_text: t("zakat.show.pay"))
+                    ) %>
+              <% end %>
+              <%= render DS::Link.new(variant: "icon", size: "sm", icon: "pencil", href: edit_zakat_dependant_path(person.dependant), frame: :modal, aria_label: t(".edit", name: person.name), title: t(".edit", name: person.name)) %>
+            <% end %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+
+    <%= styled_form_with scope: :zakat, url: zakat_path(tab: "family"), method: :patch, class: "border-t border-subdued pt-4", data: { controller: "auto-submit-form" } do %>
+      <%= render "zakat/toggle_row", field: "shared_with_family", checked: Current.user.zakat_shared_with_family?, title: t(".share"), hint: t(".share_hint") %>
+    <% end %>
+  <% end %>
+
+  <%= render DS::Card.new(class: "gap-4", data: { testid: "zakat-fitr" }) do %>
+    <% paid_count = fitr.people.size - fitr.unpaid.size %>
+    <div class="flex items-center justify-between gap-2">
+      <%= render "zakat/heading", icon: "wheat", title: t(".fitr_title", year: fitr.hijri_year) %>
+      <%= render DS::Pill.new(label: t(".fitr_paid_count", paid: paid_count, total: fitr.people.size), tone: fitr.unpaid.empty? ? :green : :gray, marker: false) %>
+    </div>
+
+    <div class="grid grid-cols-1 @3xl:grid-cols-2 gap-6">
+      <div class="space-y-4">
+        <div class="flex items-center gap-4">
+          <%= render DS::ProgressRing.new(percent: paid_count * 100 / fitr.people.size, size: 88, stroke_width: 8, tone: :success, label: t(".fitr_progress")) %>
+          <div>
+            <p class="text-2xl font-semibold text-primary"><%= t("zakat.show.crop_kg", kg: zakat_kilos(fitr.remaining_kilos)) %></p>
+            <p class="text-sm text-secondary"><%= t(".fitr_left", staple: t("zakat.fitr_staples.#{fitr.staple}")) %></p>
+            <% if fitr.remaining_value %>
+              <p class="text-sm text-secondary privacy-sensitive"><%= t(".fitr_value", amount: money.(fitr.remaining_value)) %></p>
+            <% end %>
+          </div>
+        </div>
+        <dl class="space-y-2">
+          <%= render DS::DetailRow.new(label: t(".fitr_each"), value: t("zakat.show.crop_kg", kg: zakat_kilos(fitr.kilos_each))) %>
+          <%= render DS::DetailRow.new(label: t(".ramadan"), value: format_date(fitr.ramadan_on)) %>
+          <%= render DS::DetailRow.new(label: t(".eid"), value: format_date(fitr.eid_on)) %>
+        </dl>
+        <p class="text-xs text-secondary"><%= render "zakat/why_link", item: "fitr", text: t(".fitr_when") %></p>
+        <%= styled_form_with scope: :zakat, url: zakat_path(tab: "family"), method: :patch, class: "space-y-3", data: { controller: "auto-submit-form" } do |form| %>
+          <%= form.select :fitr_staple,
+                Zakat::Fitr::STAPLES.map { |s| [ t("zakat.fitr_staples.#{s}"), s ] },
+                { label: t(".staple"), selected: fitr.staple },
+                { data: { auto_submit_form_target: "auto" } } %>
+          <% if fitr.rules.pay_by_value? %>
+            <%= form.number_field :fitr_price_per_kg,
+                  label: t(".price_per_kg", currency: fitr.currency), help_text: t(".price_per_kg_hint"),
+                  value: Current.user.zakat_fitr_price_per_kg, min: 0, step: "any",
+                  data: { auto_submit_form_target: "auto" } %>
+          <% end %>
+        <% end %>
+      </div>
+
+      <div class="space-y-3">
+        <% fitr.people.each do |person| %>
+          <div class="flex items-center justify-between gap-3">
+            <span class="min-w-0 truncate text-sm text-primary"><%= person.name %></span>
+            <% if person.paid? %>
+              <div class="flex items-center gap-2">
+                <%= render DS::Pill.new(label: t("zakat.show.paid_on", date: format_date(person.payment.paid_on)), tone: :green) %>
+                <%= render DS::Button.new(variant: "icon", size: "sm", icon: "undo-2", href: zakat_fitr_payment_path(person.key), method: :delete, aria_label: t(".fitr_undo", name: person.name), title: t(".fitr_undo", name: person.name)) %>
+              </div>
+            <% else %>
+              <%= render DS::Button.new(text: t("zakat.show.pay"), href: zakat_fitr_payments_path(person: person.key), method: :post, variant: :outline, size: :sm) %>
+            <% end %>
+          </div>
+        <% end %>
+        <% if fitr.unpaid.size > 1 %>
+          <%= render DS::Button.new(text: t(".fitr_pay_all", count: fitr.unpaid.size), href: zakat_fitr_payments_path, method: :post, full_width: true) %>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

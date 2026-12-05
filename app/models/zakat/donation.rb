@@ -31,10 +31,10 @@ class Zakat::Donation
     Account.transaction do
       tracker = Zakat::Tracker.new(@user)
       tracker.refresh!
-      amount = tracker.payable_amount
+      amount = tracker.payable_remaining
       raise Halt, :nothing_due unless amount.positive?
 
-      cycle = tracker.pay!
+      cycle = tracker.pay!(recipient: @recipient.name)
       raise Halt, :nothing_due unless cycle
 
       entry = @account.entries.new(

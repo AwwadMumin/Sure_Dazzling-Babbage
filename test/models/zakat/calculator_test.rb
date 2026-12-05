@@ -236,33 +236,10 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
     assert_equal 0, calc.standing_income(Date.current - 100)
   end
 
-  test "paying the animals owed records it and stops asking for them" do
-    flock = @family.accounts.create!(name: "Flock", balance: 0, currency: @family.currency, owner: @user,
-                                     accountable: OtherAsset.new(zakat_category: "sheep", zakat_quantity: 40))
-
-    assert calc.herds.sole.owed?
-    payment = calc.pay_in_kind!("livestock", "sheep")
-
-    assert_equal [ [ "sheep", 1 ] ], payment.animals
-    assert calc.herds.sole.paid?
-    assert_not calc.herds.sole.owed?
-    assert_nil calc.pay_in_kind!("livestock", "sheep")
-
-    flock.accountable.update!(zakat_quantity: 41)
-    assert calc.herds.sole.paid?, "the same animals are owed on it"
-
-    flock.accountable.update!(zakat_quantity: 130)
-    assert calc.herds.sole.owed?, "a larger herd that owes more is asked again"
-    calc.pay_in_kind!("livestock", "sheep")
-
-    flock.accountable.update!(zakat_quantity: 119)
-    assert calc.herds.sole.paid?, "selling animals asks for nothing more"
-  end
-
   test "paying a crop is kept per harvest" do
     farm = @family.accounts.create!(name: "Wheat", balance: 0, currency: @family.currency, owner: @user,
                                     accountable: OtherAsset.new(zakat_category: "crops", zakat_quantity: 1_000, zakat_irrigation: "rain"))
-    payment = calc.pay_in_kind!("crop", farm.id)
+    payment = calc.pay_crop!(farm.id)
 
     assert_equal 100, payment.kilos
     assert_equal farm.id, payment.account_id

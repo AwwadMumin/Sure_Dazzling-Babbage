@@ -32,7 +32,7 @@ en:
       counter: "Step %{current} of %{total}"
       welcome:
         title: "Welcome to your Zakat page"
-        body: "This page keeps track of your Zakat. The Overview tab shows where you stand now, and the Logs tab keeps every payment you have marked as paid. Let's go through each part."
+        body: "This page keeps track of your Zakat. The Overview tab shows where you stand now. The Animals tab has a card for each kind, with its own nisab and year. Payments, What if and Family help you plan, and the Logs tab keeps everything you have marked as paid. Let's go through each part."
       days:
         title: "Days left"
         body: "The Hawl is the year your wealth must stay at or above the nisab before Zakat is due. The ring shows how much of the year has passed, with the days left, and the dates it started and ends. Your school decides what happens if you dip below the nisab, and whether each amount you receive has its own year."
@@ -83,7 +83,7 @@ en:
       no_recipient: Choose an organisation to pay.
       no_account: Choose an account to pay from.
       invalid: The payment could not be recorded. Nothing was changed.
-    pay_kind:
+    pay_crop:
       paid: Marked as paid.
       nothing_due: There is nothing left to pay on this.
     update:
@@ -207,6 +207,15 @@ en:
       mixed: Half rain, half paid water (7.5%)
       paid: Fully paid water (5%)
     animals:
+      price: "Price of %{animal} (%{currency})"
+      value_title: Giving money instead
+      by_value: Give the value of the animals
+      by_value_hint: Show what the animals owed are worth, and let you give that in money.
+      school_differs: Your school asks for the animal itself. Its value in money is the Hanafi view, so ask a scholar before relying on it.
+      price_hint: Enter the local price of an average animal of that age. The value follows the number owed.
+      empty_title: No animals yet
+      empty_hint: Add your camels, cows, sheep or goats as an other asset and choose the kind under Zakat type.
+      add: Add animals
       sheep:
         one: "%{count} sheep or goat"
         other: "%{count} sheep or goats"
@@ -242,6 +251,11 @@ en:
       paid_on_title: What it was paid on
       details: Details
       kind_title: Paid in kind
+      paid_as_money: "paid as %{amount}"
+      given_to: Given to
+      given_on: Given on
+      fitr_title: Zakat al-Fitr
+      fitr_label: "%{name}, Ramadan %{year}, %{staple}"
       kind_label: "%{name}, paid %{date}"
       lot: "Received %{started}, year ends %{ends}"
       empty_title: No payments yet
@@ -263,11 +277,366 @@ en:
       gold_silver: Gold and silver
       crypto: Cryptocurrency
       interest: Interest earned
+    note: Note
+    hijri_date: "%{day} %{month} %{year} AH"
+    hijri_months:
+      m1: Muharram
+      m2: Safar
+      m3: Rabi al-Awwal
+      m4: Rabi al-Thani
+      m5: Jumada al-Ula
+      m6: Jumada al-Thani
+      m7: Rajab
+      m8: Shaban
+      m9: Ramadan
+      m10: Shawwal
+      m11: Dhu al-Qadah
+      m12: Dhu al-Hijjah
+    relations:
+      self: You
+      spouse: Spouse
+      child: Child
+      parent: Parent
+      other: Other
+      member: Family member
+    recipient_categories:
+      poor: The poor
+      needy: The needy
+      collectors: Those who collect and distribute Zakat
+      hearts_reconciled: Those whose hearts are to be reconciled
+      captives: Freeing captives
+      debtors: People in debt
+      in_gods_way: In the cause of God
+      traveller: The stranded traveller
+    payment_methods:
+      money: Money
+      goods: Goods or food
+    fitr_staples:
+      wheat: Wheat or flour
+      dates: Dates
+      barley: Barley
+      raisins: Raisins
+      rice: Rice or another staple
+    recipient_fields:
+      recipient: Given to
+      recipient_placeholder: A charity or a person
+      category: Who they are
+      category_none: Not recorded
+    herd_card:
+      paid_ahead: Given ahead
+      nisab_progress: Animals as a share of the nisab
+      starts_at:
+        one: "The year starts when you have %{count}."
+        other: "The year starts when you have %{count}."
+      count: Animals
+      count_of_nisab: "%{count} (nisab %{nisab})"
+      given_ahead: Already given for this year
+      expected: "Not due yet: %{animals} if nothing changes until the year ends."
+      pay_early: Give early
+      in_money: "or %{amount} in money"
+    schedule:
+      calendar_name: Zakat dates
+      money: Zakat on money
+      animals: "Zakat year of your animals: %{category}"
+      payment: Planned Zakat payment
+      payment_to: "Planned Zakat payment to %{name}"
+      fitr:
+        one: "Zakat al-Fitr for %{count} person"
+        other: "Zakat al-Fitr for %{count} people"
+      dependant: "Zakat of %{name}"
+      title: Coming up
+      add_to_calendar: Add to calendar
+      in_days:
+        zero: Today
+        one: "In %{count} day"
+        other: "In %{count} days"
+      more: "and %{count} more in the calendar file"
+      hint: The calendar file reminds you 30 and 7 days before each date. Hijri dates are calculated and can differ by a day from the sighting of the moon.
+      empty: No dates yet. They appear once a year starts or a payment is planned.
+    payments:
+      due_title: Left to pay
+      due_progress: Share of what is due already paid
+      left_of: "of %{amount} due"
+      advance_title: Paid in advance
+      advance_progress: Share of the next Zakat already paid
+      of_expected: "of %{amount} expected at the year end"
+      advance_allowed: You can pay towards the next year end now. It is taken off when the year completes.
+      advance_not_allowed: Your school or your wealth does not allow paying ahead at the moment.
+      planned_title: Planned
+      next_planned: "Next on %{date}"
+      nothing_planned: No payments planned
+      add: Add a payment
+      planned_list: Planned payments
+      paid_list: Payments made
+      nothing_paid: No payments recorded yet.
+      errors:
+        future: cannot be in the future for a payment already made
+        below_nisab: Zakat cannot be paid ahead while your wealth is below the nisab.
+        too_early: "This is more than you owe now, and your school does not allow paying earlier than %{days} days before the year ends."
+    payment_row:
+      no_recipient: Recipient not recorded
+      counted: Counted
+      credit: Credit
+      overdue: Overdue
+      remove: Remove
+      remove_title: Remove this payment?
+      remove_body: It will no longer count towards your Zakat.
+    scenario:
+      title: What if
+      hint: Try a change before you make it. Nothing here is saved.
+      spend: I spend
+      receive: "I receive (%{currency})"
+      sell: I sell
+      sell_nothing: Nothing
+      price: "Sale price (%{currency})"
+      price_hint: Leave empty to use its current value.
+    scenario_result:
+      title: What changes
+      spending: "Spending %{amount}"
+      selling: "Selling %{name} for %{amount}"
+      wealth: Net wealth
+      zakat: Zakat at the year end
+      now: Now
+      then: After
+      difference: Difference in Zakat
+      room: You can spend before falling below the nisab
+      evasion_title: Not a way around Zakat
+      evasion_note: Spending on what you need is fine. Getting rid of wealth before the year ends in order to escape Zakat is not allowed, and scholars hold that Zakat stays due on it.
+      outcomes:
+        continues:
+          label: Year goes on
+          text: You stay above the nisab and your year carries on.
+        starts:
+          label: Year starts
+          text: This takes you to the nisab, so a new year would start that day.
+        breaks:
+          label: Year breaks
+          text: You would fall below the nisab. In your school that ends the year, and a new one starts when you reach the nisab again.
+        below_at_end:
+          label: Below the nisab
+          text: You would be below the nisab. In your school the year carries on, and Zakat is due only if you are back above it when the year ends.
+        not_started:
+          label: No year
+          text: You would still be below the nisab, so no year starts.
+    family:
+      title: Family Zakat
+      hint: Everyone has their own nisab and their own year. What each person owes is added up here, but their wealth is never put together to reach one nisab.
+      add: Add a person
+      total_due: Due now for everyone
+      total_expected: Expected at the year ends
+      exempt: A child owes no Zakat on money in your school
+      wealth: "%{amount} net"
+      year_ends: "Year ends %{date}"
+      expected: "%{amount} expected"
+      pay_confirm: "%{amount} will be recorded as paid for %{name}."
+      edit: "Edit %{name}"
+      share: Show my Zakat to my family
+      share_hint: Family members with their own login see your net wealth, year end and Zakat totals here, not your accounts.
+      fitr_title: "Zakat al-Fitr, Ramadan %{year}"
+      fitr_paid_count: "%{paid} of %{total} paid"
+      fitr_progress: People paid for
+      fitr_left: "of %{staple} left to give"
+      fitr_value: "or %{amount} in money"
+      fitr_each: For each person
+      ramadan: Ramadan starts
+      eid: Eid al-Fitr
+      fitr_when: Give it before the Eid prayer
+      staple: Food given
+      price_per_kg: "Price per kg (%{currency})"
+      price_per_kg_hint: Your school accepts the value in money. Enter the local price to see it.
+      fitr_undo: "Undo for %{name}"
+      fitr_pay_all:
+        one: "Mark %{count} person as paid"
+        other: "Mark all %{count} people as paid"
+    why:
+      amount: Amount
+      share: "Zakat on it (%{rate})"
+      rule: The rule
+      school: "In the %{madhhab} school"
+      no_school: No school chosen
+      this_debt: This debt
+      treatment: How it is counted
+      made_of: What it is made of
+      covered_by_goods: Covered by your other goods
+      source: Source
+      rulebook: "Section %{section} of the rulebook behind this page"
+      not_a_fatwa_title: Not a fatwa
+      not_a_fatwa: This explains how the page works the figure out. For a ruling on your own case, ask a scholar.
+      certainty:
+        settled: Well supported
+        fewer_sources: Fewer sources
+        differs: Scholars differ
+      cash:
+        title: Cash in accounts
+        rule: Money you hold, in any currency or account, counts in full. Once you own the nisab for a complete lunar year, 2.5% of it is due. Money saved for a purpose, such as a wedding or a house, counts too.
+      trading_stocks:
+        title: Trading stocks
+        rule: Shares bought to sell again are trade goods. Their full market value on the day the year ends counts.
+      long_term_stocks:
+        title: Dividends on long-term stocks
+        rule: When shares are kept for their dividends and you do not know the company's zakatable assets, the share itself is not counted. 2.5% of the dividends you received is due.
+      stock_share:
+        title: Long-term stock without dividends
+        rule: A share kept for its income counts by its dividends. None have been entered, so nothing is counted. If the company pays Zakat itself, you do not pay it again.
+      for_sale:
+        title: Vehicles and property for sale
+        rule: Something bought with the intention of selling it is a trade good, and its market value on the day the year ends counts. Something bought for your own use is not counted, even if you later think of selling it.
+      rental_income:
+        title: Rental income
+        rule: The property or vehicle you rent out is not counted. The rent you have received and still hold is, at 2.5%.
+      gold_silver:
+        title: Gold and silver
+        rule: Gold and silver savings count by their pure weight at today's price. 18 karat gold is 18 parts pure out of 24.
+        schools:
+          hanafi: Gold, silver, money and trade goods are added together by value to reach the nisab. The nisab is 87.48 g of gold or 612.36 g of silver.
+          maliki: Gold and silver are added together, each as a share of its own nisab. Half of one and half of the other make a whole.
+          shafii: Gold and silver are not added to each other. Each reaches the nisab on its own, or with money and trade goods.
+          hanbali: Gold and silver are added together, each as a share of its own nisab. Half of one and half of the other make a whole.
+          none: They are added together by value until you choose a school.
+      worn_jewelry:
+        title: Worn jewellery
+        rule: The schools differ on gold and silver that is worn in a permitted way. Jewellery kept as savings, for trade or for rent counts in every school. Gems and pearls do not, unless traded.
+        schools:
+          hanafi: Zakat is due on it, like other gold and silver.
+          maliki: No Zakat on permitted jewellery that is worn.
+          shafii: No Zakat on permitted jewellery that is worn. Another view in the school says it is due.
+          hanbali: No Zakat on permitted jewellery that is worn. Some later scholars of the school, such as Ibn Baz, say it is due.
+          none: It is left out until you choose a school.
+      below_nisab:
+        title: Metal below its nisab
+        rule: Gold and silver count only once they reach the nisab, alone or combined as your school allows.
+        schools:
+          hanafi: They are added to everything else by value, so this is rare.
+          maliki: The shares of the gold nisab and the silver nisab are added. Together they come to less than one.
+          shafii: Gold and silver are not added to each other, and this metal does not reach its own nisab.
+          hanbali: The shares of the gold nisab and the silver nisab are added. Together they come to less than one.
+          none: They are added to everything else by value, so this is rare.
+      crypto:
+        title: Cryptocurrency
+        rule: Scholars have not agreed on it. Some forbid trading it, and some treat a widely accepted coin like money. It is left out unless you choose in the settings to count it at market value.
+      interest:
+        title: Interest earned
+        rule: Interest is not your lawful money, so no Zakat is paid on it and it cannot be used to pay Zakat. It is to be given away for the public good. Zakat stays due on the amount you deposited.
+      money_owed:
+        title: Money people owe you
+        rule: Whether you pay each year or only when you are paid back depends on the debtor, on how the debt arose and on the school.
+        schools:
+          hanafi: A loan or the price of trade goods is paid on when you collect it, for every year it was owed. A dowry owed to you starts a new year once received. A debt that is denied, with no proof, owes nothing until it is collected.
+          maliki: A loan is paid on once, for one year, when you collect it, even if it was owed for many years. A dowry or gift not yet received owes nothing.
+          shafii: A debt that is due now, from someone able to pay, counts every year like cash in hand. Otherwise it is paid on when collected, for the years that passed.
+          hanbali: It is paid on when you collect it, for all the years that passed.
+          none: It is counted every year until you choose a school.
+      debts:
+        title: Debts taken off
+        rule: The schools differ on whether what you owe lowers your Zakat. The settings decide whether all debts, only what falls due within the year, or none are considered.
+        schools:
+          hanafi: What you owe is taken off your wealth. Zakat is due on the rest if it reaches the nisab.
+          maliki: Debts are first set against goods you own that are not counted for Zakat. Only what is left comes off your money.
+          shafii: Debts do not lower Zakat, even if they are larger than your wealth.
+          hanbali: What you owe is taken off your wealth. Zakat is due on the rest if it reaches the nisab.
+          none: What you owe is taken off your wealth until you choose a school.
+      already_paid:
+        title: Already paid on, and paying ahead
+        rule: Money you paid Zakat on early is left out until its year would have ended, so it is not paid on twice. Paying ahead needs you to own the nisab already.
+        schools:
+          hanafi: Once you own the nisab you may pay ahead, even for several years.
+          maliki: Paying ahead is allowed only shortly before the year ends, about a month.
+          shafii: Once you own the nisab you may pay up to one year ahead.
+          hanbali: Once you own the nisab you may pay up to two years ahead.
+          none: Paying ahead is not limited until you choose a school.
+      net_wealth:
+        title: Net wealth and the nisab
+        rule: The nisab is the least wealth on which Zakat is due. For money it is the value of a set weight of gold or silver. Many councils use the lower of the two, which is better for the poor. You can choose in the settings.
+        schools:
+          hanafi: The nisab is 87.48 g of gold or 612.36 g of silver.
+          maliki: The nisab is 85 g of gold or 595 g of silver.
+          shafii: The nisab is 85 g of gold or 595 g of silver.
+          hanbali: The nisab is 85 g of gold or 595 g of silver.
+          none: The nisab is 85 g of gold or 595 g of silver.
+      year:
+        title: The year
+        rule: Zakat on money is due after one complete lunar year of owning the nisab. The year starts the day you reach it.
+        schools:
+          hanafi: The nisab is needed at the start and at the end. Falling below it in between does not matter, unless you lose everything. Money you receive joins the year already running.
+          maliki: Falling below the nisab ends the year. Trade goods are judged at the year end only. Each amount you receive has its own year.
+          shafii: Falling below the nisab ends the year. Trade goods are judged at the year end only. Each amount you receive has its own year.
+          hanbali: Falling below the nisab ends the year. Each amount you receive has its own year.
+          none: All your money shares one year, and falling below the nisab ends it.
+      money_due:
+        title: Zakat on money
+        rule: One fortieth, 2.5%, of your net wealth when the lunar year ends. Counted over a Gregorian year, which is about 11 days longer, it is 2.577%.
+      livestock:
+        title: Zakat on animals
+        rule: Each kind of animal has its own nisab and its own lunar year, 5 camels, 30 cows, or 40 sheep and goats. What is due is set by the number you have. These figures are for animals kept for milk or breeding that graze on open pasture. Animals bought to be sold are trade goods, so enter those as money instead.
+        schools:
+          hanafi: The animals must graze for most of the year. The number is needed at the start and the end of the year. The value of the animal may be given in money.
+          maliki: Animals fed by their owner count as well as grazing ones. Falling below the number ends the year. The animal itself is given.
+          shafii: The animals must graze freely. Falling below the number ends the year. The animal itself is given.
+          hanbali: The animals must graze for most of the year. Falling below the number ends the year. The animal itself is given.
+          none: The animals must graze for most of the year. The animal itself is given.
+      crops:
+        title: Zakat on crops
+        rule: Due at harvest, with no year to wait for. 10% when watered by rain or rivers, 5% when watering costs money, and 7.5% when half of each. Farming costs are not taken off. This page uses a nisab of 612 kg. Scholars give figures up to 744 kg, so ask a scholar if your harvest is between the two.
+        schools:
+          hanafi: Abu Hanifa held that it is due on any amount. This page still applies the 612 kg of the other schools, so ask a scholar about a smaller harvest.
+          maliki: Due on crops that can be stored, from the nisab up. It is given from the crop itself.
+          shafii: Due on crops that can be stored, from the nisab up. It is given from the crop itself.
+          hanbali: Due on crops that can be stored, from the nisab up. It is given from the crop itself.
+          none: Due on crops that can be stored, from the nisab up. It is given from the crop itself.
+      fitr:
+        title: Zakat al-Fitr
+        rule: An amount of staple food for every person in the household, young or old, given before the Eid prayer that ends Ramadan. It is owed for each person and not on wealth.
+        schools:
+          hanafi: 1.625 kg of wheat or raisins, or 3.25 kg of dates or barley, for each person. Its value in money is accepted. It is owed by those who own the nisab beyond their needs.
+          maliki: One sa' of the local staple for each person, about 3 kg. It is given as food by anyone able to.
+          shafii: One sa' of the local staple for each person, about 3 kg. It is given as food by anyone able to.
+          hanbali: One sa' of the local staple for each person, about 3 kg. It is given as food by anyone able to.
+          none: About 3 kg of the local staple for each person, given as food.
+      minor:
+        title: A child's wealth
+        rule: The schools differ on whether a child's money, gold and goods owe Zakat. Zakat on crops and Zakat al-Fitr are due for a child in every school.
+        schools:
+          hanafi: No Zakat on a child's money, gold or goods until they come of age.
+          maliki: Zakat is due on a child's wealth, and the guardian pays it.
+          shafii: Zakat is due on a child's wealth, and the guardian pays it.
+          hanbali: Zakat is due on a child's wealth, and the guardian pays it.
+          none: Zakat is counted on a child's wealth, as in most schools.
+      sources:
+        zatca: ZATCA, guide to Zakat for individuals
+        zatca_livestock: ZATCA, livestock tables
+        egypt_debts: Dar al-Ifta Egypt, fatwa 15928
+        egypt_owed: Dar al-Ifta Egypt, fatwa 23878
+        egypt_early: Dar al-Ifta Egypt, fatwa 13922
+        egypt_fitr: Dar al-Ifta Egypt, fatwa 394
+        dorar_combining: Dorar encyclopedia, combining gold and silver
+        dorar_jewelry: Dorar encyclopedia, worn jewellery
+        dorar_trade: Dorar encyclopedia, trade goods
+        dorar_early: Dorar encyclopedia, paying early
+        dorar_minors: Dorar encyclopedia, a child's wealth
+        dorar_fitr: Dorar encyclopedia, the amount of Zakat al-Fitr
+        islamweb_grazing: IslamWeb, fatwa 18856
+        islamweb_crops: IslamWeb, fatwa 13152
+        iifa_shares: International Islamic Fiqh Academy, resolutions 28 and 121
+        iifa_rent: International Islamic Fiqh Academy, resolution 2
+        iifa_money: International Islamic Fiqh Academy, resolution 21
+        islamqa_interest: IslamQA, fatwas 45691 and 251794
+        islamqa_received: IslamQA, fatwa 128613
+        nzf_nisab: National Zakat Foundation, nisab
     show:
       years_removed:
         one: "Your records or settings changed and Zakat was recalculated. The year ending %{dates} is no longer due as before."
         other: "Your records or settings changed and Zakat was recalculated. The years ending %{dates} are no longer due as before."
       title: Zakat
+      coming_up:
+        zero: "%{title} is today, %{date}."
+        one: "%{title} is in %{count} day, on %{date}."
+        other: "%{title} is in %{count} days, on %{date}."
+      credit: "%{amount} already paid is counted."
+      pay_in_parts: Pay in parts or ahead
+      why_year: How the year works
+      why_nisab: How the nisab works
+      reminders: Email reminders
+      reminders_hint: 30 and 7 days before each date.
       ask_assistant: Ask the assistant
       ask_assistant_prompt: Explain my Zakat. Do I owe it now, how much, when does my year end, and is anything left out of the count?
       days_unit:
@@ -299,6 +668,10 @@ en:
       live_price: Live price
       tabs:
         overview: Overview
+        animals: Animals
+        payments: Payments
+        scenario: What if
+        family: Family
         logs: Logs
       days_title: Days left
       status_due: Due now

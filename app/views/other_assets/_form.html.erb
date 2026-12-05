@@ -13,11 +13,15 @@
         <p class="hidden text-sm text-secondary" data-zakat-fields-target="section" data-show-when="gold silver jewellery">
           <%= t("zakat.metal_value_hint") %>
         </p>
-        <div class="hidden" data-zakat-fields-target="section" data-show-when="camels sheep cows">
+        <div class="hidden space-y-2" data-zakat-fields-target="section" data-show-when="camels sheep cows">
           <%= asset_form.number_field :zakat_quantity,
               label: t("zakat.animals_count_label"),
-              hint: t("zakat.animals_count_hint"),
+              help_text: t("zakat.animals_count_hint"),
               min: 0, step: 1 %>
+          <%= asset_form.date_field :zakat_held_since,
+              label: t("zakat.held_since_label"),
+              help_text: t("zakat.held_since_hint"),
+              max: Date.current %>
         </div>
         <div class="hidden space-y-2" data-zakat-fields-target="section" data-show-when="gold silver">
           <%= asset_form.number_field :zakat_quantity,
