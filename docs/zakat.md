@@ -2,7 +2,7 @@
 
 **This is not a fatwa. No scholar has reviewed these rules.** The figures are an aid for the user, who should confirm them with a scholar.
 
-Rules source: the team's research file "Zakat rules for individuals, by the four madhhabs" (v3, 2026-12-04). It tags each rule by how well it is sourced and says itself that it was not reviewed by a scholar. It does not cover crops or livestock.
+Rules source: the team's research file "Zakat rules for individuals, by the four madhhabs", v5 (2026-12-05), kept in [docs/zakat/ZAKAT_INDIVIDUAL_RULES_EN_v5.md](zakat/ZAKAT_INDIVIDUAL_RULES_EN_v5.md). v3 (2026-12-04) is its history: v4 and v5 only add rules (livestock, crops, honey, buried treasure, charity) and change no v3 figure. The file tags each rule by how well it is sourced and says itself that it was not reviewed by a scholar.
 
 ## Using it
 
