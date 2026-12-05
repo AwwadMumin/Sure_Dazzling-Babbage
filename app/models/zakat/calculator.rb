@@ -293,9 +293,10 @@ class Zakat::Calculator
                            .group_by { |a| a.accountable.zakat_category }
                            .map do |category, herd_accounts|
       count = herd_accounts.sum { |a| a.accountable.zakat_quantity.to_i }
-      payment = kind_payments.find { |p| p.kind == "livestock" && p.category == category && p.quantity == count }
-      Herd.new(name: herd_accounts.map(&:name).sort.to_sentence, category: category, count: count,
-               due: rules.livestock_due(category, count), payment: payment)
+      due = rules.livestock_due(category, count)
+      # A payment still covers a herd that has not grown, or that owes the same.
+      payment = kind_payments.find { |p| p.kind == "livestock" && p.category == category && (p.quantity >= count || p.animals == due) }
+      Herd.new(name: herd_accounts.map(&:name).sort.to_sentence, category: category, count: count, due: due, payment: payment)
     end
   end
 
