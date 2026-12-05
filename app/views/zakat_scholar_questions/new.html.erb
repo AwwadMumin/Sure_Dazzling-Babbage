@@ -1,0 +1,40 @@
+<%= render DS::Dialog.new do |dialog| %>
+  <% dialog.with_header(title: t(".title"), subtitle: t(".subtitle")) %>
+  <% dialog.with_body do %>
+    <%= form_with url: zakat_scholar_questions_path, method: :post, class: "space-y-4", data: { turbo_frame: "_top" } do |f| %>
+      <div>
+        <%= label_tag :body, t(".question"), class: "text-sm font-medium text-primary block mb-1" %>
+        <%= text_area_tag :body, @body, rows: 9, maxlength: Zakat::ScholarQuestions::MAX_TEXT, required: true, class: "form-field__input w-full text-sm" %>
+        <p class="text-xs text-secondary mt-1"><%= t(".privacy") %></p>
+      </div>
+
+      <fieldset class="space-y-2">
+        <legend class="text-sm font-medium text-primary mb-1"><%= t(".who") %></legend>
+        <% @scholars.each_with_index do |scholar, index| %>
+          <label class="flex items-start gap-3 rounded-lg border border-secondary p-3 cursor-pointer has-[:checked]:border-primary has-[:checked]:bg-container-inset">
+            <%= radio_button_tag :scholar_id, scholar.id, index.zero?, class: "mt-1", required: true %>
+            <span class="min-w-0">
+              <span class="flex flex-wrap items-center gap-2">
+                <span class="text-sm font-medium text-primary"><%= scholar.name %></span>
+                <%= render DS::Pill.new(label: t(".kinds.#{scholar.kind}", default: scholar.kind.humanize), tone: :gray, marker: false) %>
+              </span>
+              <span class="block text-xs text-secondary mt-0.5"><%= scholar.description %></span>
+              <% if scholar.contactable? %>
+                <%= link_to t(".contact"), scholar.url, target: "_blank", rel: "noopener noreferrer", class: "text-xs text-primary underline" %>
+              <% else %>
+                <span class="block text-xs text-subdued mt-0.5"><%= t(".no_link") %></span>
+              <% end %>
+            </span>
+          </label>
+        <% end %>
+      </fieldset>
+
+      <%= render DS::Alert.new(message: t(".note"), variant: :info) %>
+
+      <div class="flex justify-between gap-2 pt-1">
+        <%= render DS::Link.new(text: t(".my_questions"), href: zakat_scholar_questions_path, variant: :ghost, frame: :modal) %>
+        <%= f.submit t(".submit"), class: "cursor-pointer bg-inverse text-inverse rounded-lg px-4 py-2 text-sm font-medium hover:bg-inverse-hover" %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

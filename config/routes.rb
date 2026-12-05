@@ -525,6 +525,7 @@ Rails.application.routes.draw do
     post :archive, on: :member
   end
   resources :zakat_fitr_payments, path: "zakat/fitr", only: %i[create destroy]
+  resources :zakat_scholar_questions, path: "zakat/ask", only: %i[index new create edit update destroy]
 
   resources :budgets, only: %i[index show edit update], param: :month_year do
     post :copy_previous, on: :member
