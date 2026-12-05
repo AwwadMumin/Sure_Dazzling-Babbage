@@ -104,10 +104,15 @@ class Zakat::Rules
 
   def deduct_debts? = debt_effect != :none
 
-  def crop_threshold_kg = @config[:crop_threshold_kg]
+  # Abu Hanifa set no nisab for crops: any harvest owes.
+  def crop_threshold_kg = hanafi? ? 0 : @config[:crop_threshold_kg]
+
+  # Whether the owner's debt comes off a harvest. Maliki and Shafi'i: no. For
+  # the others the sources conflict (v5 5.21), so a scholar has to say.
+  def crop_debt_deduction = %w[maliki shafii].include?(madhhab) ? :none : :needs_scholar
 
   # Owed on the threshold in use, but not on every reading of it.
-  def crop_disputed?(kg) = kg.to_d >= crop_threshold_kg && kg.to_d < @config[:crop_disputed_below_kg]
+  def crop_disputed?(kg) = !hanafi? && kg.to_d >= crop_threshold_kg && kg.to_d < @config[:crop_disputed_below_kg]
 
   def crop_rate(irrigation) = @config[:crop_rates].fetch(irrigation, @config[:crop_rates]["rain"])
 

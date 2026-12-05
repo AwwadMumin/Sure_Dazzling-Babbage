@@ -223,7 +223,7 @@ en:
     held_since_label: Held since
     held_since_hint: When you first had these animals. Their year is counted from this date; leave empty to count from the day they were added here.
     crop_kg_label: Harvest (kg)
-    crop_kg_hint: Zakat applies from 612 kg. Up to 744 kg, scholars differ on whether it is reached.
+    crop_kg_hint: Zakat applies from 612 kg (Hanafi - on any amount). Up to 744 kg, scholars differ on whether it is reached.
     harvested_on_label: Harvest date
     harvested_on_hint: Each harvest has its own date. A payment covers the harvest of that date only.
     irrigation_label: How the crop was watered
@@ -608,7 +608,7 @@ en:
         title: Zakat on crops
         rule: Due at harvest, with no year to wait for. 10% when watered by rain or rivers, 5% when watering costs money, and 7.5% when half of each. Farming costs are not taken off. This page uses a nisab of 612 kg. Scholars give figures up to 744 kg, so ask a scholar if your harvest is between the two.
         schools:
-          hanafi: Abu Hanifa held that it is due on any amount. This page still applies the 612 kg of the other schools, so ask a scholar about a smaller harvest.
+          hanafi: Abu Hanifa held that it is due on any amount and on everything the earth grows, with no minimum. Whether a debt reduces it is disputed, so ask a scholar.
           maliki: Due on crops that can be stored, from the nisab up. It is given from the crop itself.
           shafii: Due on crops that can be stored, from the nisab up. It is given from the crop itself.
           hanbali: Due on crops that can be stored, from the nisab up. It is given from the crop itself.
@@ -756,6 +756,9 @@ en:
       money_due: Money (%{rate})
       herd_label: "%{name}: %{count} %{category}"
       harvest_label: "%{name}: %{kg} kg, %{irrigation}"
+      needs_scholar: Needs a scholar
+      crop_debt: "You owe money, and scholars differ on whether a debt reduces Zakat on crops. With nothing taken off it is %{kg} kg."
+      crop_no_nisab: Abu Hanifa set no minimum for crops, so any harvest owes. The other schools start at 612 kg.
       crop_disputed: Scholars differ on the nisab for this weight. It is counted from 612 kg here; some count it only from a higher weight, up to 744 kg.
       nothing_due: Nothing due
       kilos: "%{kg} kg of the crop"

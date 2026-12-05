@@ -17,7 +17,7 @@ class Zakat::Calculator
   # animals, nil below the nisab. Its year is kept by Zakat::HerdTracker.
   Herd = Data.define(:name, :category, :count, :due, :options, :reached_on)
   # `payment` is the ZakatKindPayment that already covers it, if any.
-  Harvest = Data.define(:account, :kg, :harvested_on, :irrigation, :due_kg, :payment) do
+  Harvest = Data.define(:account, :kg, :harvested_on, :irrigation, :due_kg, :payment, :debt_needs_scholar) do
     def paid? = !payment.nil?
     def owed? = due_kg.positive? && !paid?
   end
@@ -314,9 +314,12 @@ class Zakat::Calculator
       irrigation = account.accountable.zakat_irrigation
       harvested_on = account.accountable.zakat_harvested_on
       payment = crop_payments.find { |p| p.account_id == account.id && p.harvested_on == harvested_on }
-      Harvest.new(account: account, kg: kg, harvested_on: harvested_on, irrigation: irrigation, due_kg: rules.crop_due_kg(kg, irrigation), payment: payment)
+      Harvest.new(account: account, kg: kg, harvested_on: harvested_on, irrigation: irrigation, due_kg: rules.crop_due_kg(kg, irrigation), payment: payment,
+                  debt_needs_scholar: rules.crop_debt_deduction == :needs_scholar && owes_money?)
     end
   end
+
+  def owes_money? = accounts.any? { |a| a.classification == "liability" && a.balance.positive? }
 
   # A harvest owes Zakat once, however long it is kept, so a crop payment does
   # not run out. A harvest is its account and its harvest date.

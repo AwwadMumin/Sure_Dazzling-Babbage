@@ -3,6 +3,26 @@ require "test_helper"
 class Zakat::RulesTest < ActiveSupport::TestCase
   setup { @rules = Zakat::Rules.for("hanafi") }
 
+  test "v5 vector 28: wheat" do
+    rules = Zakat::Rules.for("shafii")
+    assert_equal 100, rules.crop_due_kg(1_000, "rain")
+    assert_equal 50, rules.crop_due_kg(1_000, "paid")
+    assert_equal 0, rules.crop_due_kg(600, "rain")
+    assert_equal 70, rules.crop_due_kg(700, "rain")
+    assert_equal 63, rules.crop_due_kg(630, "rain")
+    assert rules.crop_disputed?(630)
+
+    assert_equal 60, Zakat::Rules.for("hanafi").crop_due_kg(600, "rain"), "Abu Hanifa has no nisab"
+  end
+
+  test "v5 vector 29: debt on a crop" do
+    %w[maliki shafii].each do |school|
+      assert_equal :none, Zakat::Rules.for(school).crop_debt_deduction
+      assert_equal 100, Zakat::Rules.for(school).crop_due_kg(1_000, "rain")
+    end
+    %w[hanafi hanbali].each { |school| assert_equal :needs_scholar, Zakat::Rules.for(school).crop_debt_deduction }
+  end
+
   test "200 and 400 camels can be paid in more than one way" do
     rules = Zakat::Rules.for("hanafi")
     assert_equal [ [ [ "hiqqa", 4 ] ], [ [ "bint_labun", 5 ] ] ], rules.livestock_options("camels", 200)
@@ -12,17 +32,19 @@ class Zakat::RulesTest < ActiveSupport::TestCase
   end
 
   test "crops owe nothing below the threshold" do
-    assert_equal 0, @rules.crop_due_kg(611, "rain")
+    rules = Zakat::Rules.for("shafii")
+    assert_equal 0, rules.crop_due_kg(611, "rain")
   end
 
   test "crops owe the irrigation rate on the whole harvest from the threshold" do
-    assert_equal 100, @rules.crop_due_kg(1000, "rain")
-    assert_equal 75, @rules.crop_due_kg(1000, "mixed")
-    assert_equal 50, @rules.crop_due_kg(1000, "paid")
-    assert_equal 63, @rules.crop_due_kg(630, "rain")
-    assert @rules.crop_disputed?(630)
-    assert_not @rules.crop_disputed?(744)
-    assert_not @rules.crop_disputed?(600)
+    rules = Zakat::Rules.for("shafii")
+    assert_equal 100, rules.crop_due_kg(1000, "rain")
+    assert_equal 75, rules.crop_due_kg(1000, "mixed")
+    assert_equal 50, rules.crop_due_kg(1000, "paid")
+    assert_equal 63, rules.crop_due_kg(630, "rain")
+    assert rules.crop_disputed?(630)
+    assert_not rules.crop_disputed?(744)
+    assert_not rules.crop_disputed?(600)
   end
 
   test "herds owe nothing below their threshold" do

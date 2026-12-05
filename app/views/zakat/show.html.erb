@@ -261,8 +261,10 @@
                 <% calc.harvests.each do |harvest| %>
                   <%= render "zakat/due_row", icon: "wheat",
                       label: t(".harvest_label", name: harvest.account.name, kg: zakat_kilos(harvest.kg), irrigation: t("zakat.irrigations.#{harvest.irrigation}")),
-                      value: harvest.due_kg.positive? ? t(".kilos", kg: zakat_kilos(harvest.due_kg)) : t(".nothing_due"),
-                      note: (t(".crop_disputed") if calc.rules.crop_disputed?(harvest.kg)),
+                      value: harvest.debt_needs_scholar && harvest.owed? ? t(".needs_scholar") : (harvest.due_kg.positive? ? t(".kilos", kg: zakat_kilos(harvest.due_kg)) : t(".nothing_due")),
+                      note: [ (t(".crop_disputed") if calc.rules.crop_disputed?(harvest.kg)),
+                              (t(".crop_debt", kg: zakat_kilos(harvest.due_kg)) if harvest.debt_needs_scholar && harvest.owed?),
+                              (t(".crop_no_nisab") if calc.rules.hanafi?) ].compact.join(" ").presence,
                       paid_on: harvest.payment&.paid_on,
                       pay_path: (pay_crop_zakat_path(account_id: harvest.account.id) if harvest.owed?),
                       why: "crops" %>
