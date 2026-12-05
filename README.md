@@ -43,6 +43,12 @@ That also didn’t work out — at least not as a sustainable B2C business — s
 
 Join us!
 
+## Zakat (this fork)
+
+This fork adds a Zakat feature for individuals, built for the Foothill Sidequest hackathon: Zakat worked out from the accounts already in Sure, by the four Sunni schools, with the year (Hawl) tracked, livestock, crops, family members, Zakat al-Fitr, payments, reminders, an assistant that answers from a rules knowledge base, and "Ask a scholar". It is off by default and turned on in **Settings > Preferences**.
+
+**It is not a fatwa and no scholar has reviewed its rules.** See [docs/zakat.md](docs/zakat.md) for what it counts, the rules of each school, its sources, its limits and how to run its tests.
+
 ## Hosting Sure
 
 Sure is a fully working personal finance app that can be [self hosted with Docker](docs/hosting/docker.md).

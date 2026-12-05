@@ -162,7 +162,7 @@ These are our own readings and need a scholar or the team to confirm them.
 
 ## Out of scope
 
-Businesses, a minor's or ward's money, joint ownership shares, collecting a Hanafi debt in blocks, Zakat on the estate of someone who died, wealth lost after the Hawl, Zakat al-Fitr, checking recipients, and the authority profiles (ZATCA, Dar al-Ifta Egypt).
+Businesses, a minor's or ward's money, joint ownership shares, collecting a Hanafi debt in blocks, Zakat on the estate of someone who died, wealth lost after the Hawl, checking recipients, transferring money to a recipient, and the authority profiles (ZATCA, Dar al-Ifta Egypt).
 
 ## Known limitations
 
@@ -191,17 +191,41 @@ On a fresh clone the test database and the stylesheet must exist first (page tes
 ```bash
 RAILS_ENV=test bin/rails db:setup
 bin/rails tailwindcss:build
-bin/rails test test/models/zakat test/controllers/zakat_controller_test.rb test/controllers/zakat_planning_controller_test.rb test/controllers/zakat_flags_test.rb test/controllers/pages_controller_test.rb
+bin/rails test test/models/zakat test/models/assistant test/controllers/zakat_controller_test.rb test/controllers/zakat_planning_controller_test.rb test/controllers/zakat_flags_test.rb test/controllers/zakat_scholar_questions_controller_test.rb test/controllers/pages_controller_test.rb
 ```
 
 `test/models/zakat/rules_vectors_test.rb` holds the worked examples of the rules file (28 and 29 are in `rules_test.rb`). Skipped or absent examples are the out-of-scope ones. `.github/workflows/zakat.yml` runs the tests, rubocop and Brakeman on push.
 
 ## Assistant
 
-Off unless "Zakat assistant" is switched on in Settings. Every answer that used a Zakat tool ends with the rule excerpts it was given, web pages labelled "web", and "Not a fatwa. Ask a qualified scholar." The app adds this, not the model.
+Off unless "Zakat assistant" is switched on in Settings. It has three tools:
 
-Environment variables (none is stored in the repository):
+- `get_zakat_summary`: the user's own figures from the Zakat page. It changes nothing.
+- `search_zakat_rules`: searches the rules knowledge base (`db/data/zakat_rules_kb.json`, 106 excerpts of the v5 rules file) for the user's school only. Excerpts marked for everyone come first, and an excerpt with an open question is marked "needs a scholar".
+- `search_zakat_web`: used only when the rules have no answer. It asks Gemini with Google Search and returns the pages it used.
 
+Every answer that used a Zakat tool ends with the rule excerpts it was given, web pages labelled "web", and "Not a fatwa. Ask a qualified scholar." The app adds this, not the model.
+
+The rules are searched by meaning once they are indexed, and by keywords until then or when the embedding service fails:
+
+```bash
+bin/rails zakat:index_kb                          # embed the 106 excerpts into vector_store_chunks
+bin/rails 'zakat:ask[hanafi,nisab of silver]'     # show what a question retrieves
+```
+
+The embedding table is created at the size in `EMBEDDING_DIMENSIONS`. If the model returns another size, indexing stops and says so.
+
+Environment variables (none is stored in the repository; put them in `.env.local`):
+
+- `OPENAI_ACCESS_TOKEN`, `OPENAI_URI_BASE`, `OPENAI_MODEL`: the chat provider. Gemini works through its OpenAI-compatible address, `https://generativelanguage.googleapis.com/v1beta/openai/`.
+- `EMBEDDING_URI_BASE`, `EMBEDDING_MODEL`, `EMBEDDING_DIMENSIONS`, `EMBEDDING_ACCESS_TOKEN`: the embeddings for the rules search. `.env.example` has the Gemini values.
 - `GEMINI_API_KEY`: web search fallback. Without it (or `EMBEDDING_ACCESS_TOKEN`) the web search says it is not set up.
 - `ZAKAT_WEB_MODEL`: optional, defaults to `gemini-2.5-flash`.
-- The chat itself uses the app's usual AI provider settings.
+
+The chat panel needs an AI provider configured and each user to accept the AI consent once.
+
+## Ask a scholar
+
+On for everyone who turned Zakat on. "Ask a scholar" in the page header, and under items left for a scholar, opens a question already written with the user's school and the names and reasons of those items, without amounts. The user edits it and chooses who to ask from `config/zakat_scholars.yml`. An entry without a `url` shows "Contact link not added yet".
+
+Questions and the answers the user writes down are kept in the user's preferences (`zakat_scholar_questions`, at most 100), with no table of their own. An answer is a note only: it never changes a Zakat figure.
