@@ -12,7 +12,7 @@
 class Zakat::HerdTracker
   # One herd as the page shows it: the running year, the completed ones still
   # owed, and what may be given now, as [[animal, count], ...].
-  Card = Data.define(:category, :name, :count, :threshold, :herd_due, :year, :due_years, :payable_year, :payable) do
+  Card = Data.define(:category, :name, :count, :threshold, :herd_due, :year, :due_years, :payable_year, :payable, :unknown) do
     def due? = due_years.any?
     def owed = due_years.flat_map(&:remaining)
     def threshold_percent = (count.to_f / threshold * 100).round
@@ -119,7 +119,7 @@ class Zakat::HerdTracker
       Card.new(
         category: category, name: herd&.name || I18n.t("zakat.categories.#{category}"), count: herd&.count.to_i,
         threshold: rules.livestock_threshold(category), herd_due: herd&.due || [], year: running, due_years: due_years,
-        payable_year: payable_year, payable: payable_year ? owed_on(payable_year) : []
+        payable_year: payable_year, payable: payable_year ? owed_on(payable_year) : [], unknown: herd&.unknown.to_a
       )
     end
 
@@ -130,12 +130,29 @@ class Zakat::HerdTracker
       restart_if_moved(category, herd.reached_on) if enough
 
       year = @user.zakat_herd_years.find_by(category: category, status: "active")
-      year ||= start(category, herd) if enough
+      # Animals sold since may still owe a year that ended before the sale.
+      year ||= start(category, herd) if enough || (herd&.reached_on && !@user.zakat_herd_years.exists?(category: category))
 
       while year && year.ends_on <= Date.current
-        year = enough ? complete(year, herd) : close(year, "lapsed")
+        year = finish(year)
       end
-      close(year, "broken") if year && !enough && (count.zero? || rules.dip_breaks_year?)
+      close(year, "broken") if year && broken?(year, Date.current)
+    end
+
+    # A year that has ended, judged by the animals held during it: broken by a
+    # dip where the school says so, due if the nisab is held at its end, even
+    # when the animals were sold since.
+    def finish(year)
+      return close(year, "broken") if broken?(year, year.ends_on)
+
+      count = calculator.herd_count_on(year.category, year.ends_on)
+      count >= rules.livestock_threshold(year.category) ? complete(year, count) : close(year, "lapsed")
+    end
+
+    # Hanafi: only losing every animal breaks the year; the others: any day below the nisab.
+    def broken?(year, to)
+      lowest = calculator.herd_lowest_count(year.category, [ year.started_on, year.anchor_on ].max, to)
+      lowest.zero? || (rules.dip_breaks_year? && lowest < rules.livestock_threshold(year.category))
     end
 
     # The running year, and the last complete one when the animals have been
@@ -167,9 +184,10 @@ class Zakat::HerdTracker
       years.destroy_all
     end
 
-    def complete(year, herd)
-      due = herd.options.find { |o| year.given.all? { |animal, count| o.to_h.fetch(animal, 0) >= count.to_i } } || herd.due
-      year.update!(animal_count: herd.count, due: due.to_h, status: year.remaining(due).any? ? "due" : "paid")
+    def complete(year, count)
+      options = rules.livestock_options(year.category, count)
+      due = options.find { |o| year.given.all? { |animal, given| o.to_h.fetch(animal, 0) >= given.to_i } } || options.first.to_a
+      year.update!(animal_count: count, due: due.to_h, status: year.remaining(due).any? ? "due" : "paid")
       create_year(year.category, year.ends_on, year.anchor_on)
     end
 

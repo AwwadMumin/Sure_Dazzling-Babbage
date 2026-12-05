@@ -27,7 +27,7 @@ class ZakatFlagsTest < ActionDispatch::IntegrationTest
   end
 
   test "livestock" do
-    asset(zakat_category: "sheep", zakat_quantity: 40)
+    asset(zakat_category: "sheep", zakat_grazing_status: "grazing", zakat_quantity: 40)
     toggled(:livestock) do |on|
       assert_equal on ? 1 : 0, Zakat::Calculator.new(@user.reload).herds.size
       assert_tab "animals", on

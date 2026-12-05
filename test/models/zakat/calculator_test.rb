@@ -286,7 +286,7 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
   test "herds of one kind in several accounts are judged together" do
     2.times do |i|
       @family.accounts.create!(name: "Flock #{i}", balance: 0, currency: @family.currency, owner: @user,
-                               accountable: OtherAsset.new(zakat_category: "sheep", zakat_quantity: 25))
+                               accountable: OtherAsset.new(zakat_category: "sheep", zakat_grazing_status: "grazing", zakat_quantity: 25))
     end
     herd = calc.herds.sole
     assert_equal 50, herd.count

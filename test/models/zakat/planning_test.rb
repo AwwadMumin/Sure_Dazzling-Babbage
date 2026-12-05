@@ -432,7 +432,7 @@ class Zakat::PlanningTest < ActiveSupport::TestCase
 
     def herd(category, count, since: nil)
       @family.accounts.create!(name: "Herd", balance: 0, currency: @family.currency, owner: @user,
-                               accountable: OtherAsset.new(zakat_category: category, zakat_quantity: count, zakat_held_since: since))
+                               accountable: OtherAsset.new(zakat_category: category, zakat_quantity: count, zakat_held_since: since, zakat_grazing_status: "grazing"))
     end
 
     def dependant(name, relation, **attributes) = @user.zakat_dependants.create!(name: name, relation: relation, **attributes)

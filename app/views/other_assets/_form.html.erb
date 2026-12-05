@@ -18,6 +18,9 @@
               label: t("zakat.animals_count_label"),
               help_text: t("zakat.animals_count_hint"),
               min: 0, step: 1 %>
+          <%= asset_form.select :zakat_grazing_status,
+              Zakat::GRAZING_STATUSES.map { |status| [ t("zakat.grazing_statuses.#{status}"), status ] },
+              { label: t("zakat.grazing_label"), include_blank: t("zakat.grazing_blank") } %>
           <%= asset_form.date_field :zakat_held_since,
               label: t("zakat.held_since_label"),
               help_text: t("zakat.held_since_hint"),

@@ -2,14 +2,37 @@ class OtherAsset < ApplicationRecord
   include Accountable
 
   # Only when the Zakat fields change, so older records still save.
-  validate :zakat_fields_make_sense, if: -> { zakat_category_changed? || zakat_quantity_changed? || zakat_irrigation_changed? || zakat_harvested_on_changed? || unreadable_quantity? }
+  validate :zakat_fields_make_sense, if: -> { zakat_category_changed? || zakat_quantity_changed? || zakat_irrigation_changed? || zakat_harvested_on_changed? || zakat_grazing_status_changed? || unreadable_quantity? }
   validates :zakat_category, inclusion: { in: Zakat::OTHER_ASSET_CATEGORIES }, allow_blank: true, if: :zakat_category_changed?
   validates :zakat_metal_use, inclusion: { in: Zakat::METAL_USES }, allow_blank: true
   validates :zakat_held_since, comparison: { less_than_or_equal_to: -> { Date.current } }, allow_nil: true
   validates :zakat_harvested_on, comparison: { less_than_or_equal_to: -> { Date.current } }, allow_nil: true
+  validates :zakat_grazing_status, inclusion: { in: Zakat::GRAZING_STATUSES }, allow_nil: true
   validates :zakat_karat, inclusion: { in: Zakat::KARATS }, allow_nil: true
   validates :zakat_debtor_status, inclusion: { in: Zakat::DEBTOR_STATUSES }, allow_blank: true
   validates :zakat_debt_origin, inclusion: { in: Zakat::DEBT_ORIGINS }, allow_blank: true
+
+  after_save :record_head_count, if: -> { livestock? && (saved_change_to_zakat_quantity? || saved_change_to_zakat_grazing_status? || saved_change_to_zakat_category?) }
+
+  def livestock? = Zakat::LIVESTOCK_CATEGORIES.include?(zakat_category)
+
+  # Keeps the herd's history: what it held from today on. The first time, what
+  # it held before is written from the day it was held since. A new entry has
+  # no account yet; it is read from its own fields until it changes.
+  def record_head_count(count = zakat_quantity.to_i)
+    owner_id = account&.owner_id
+    return unless owner_id && livestock?
+
+    row = { user_id: owner_id, other_asset_id: id, category: zakat_category }
+    unless previously_new_record? || ZakatHeadCount.exists?(other_asset_id: id)
+      since = zakat_held_since_before_last_save || zakat_held_since || created_at.to_date
+      if since < Date.current
+        ZakatHeadCount.record(**row, grazing_status: zakat_grazing_status_before_last_save, counted_on: since,
+                                     count: zakat_quantity_before_last_save.to_i)
+      end
+    end
+    ZakatHeadCount.record(**row, grazing_status: zakat_grazing_status, counted_on: Date.current, count: count)
+  end
 
   class << self
     def color
@@ -42,6 +65,7 @@ class OtherAsset < ApplicationRecord
       end
 
       errors.add(:zakat_irrigation, :inclusion) if zakat_category == "crops" && !Zakat::IRRIGATIONS.include?(zakat_irrigation)
+      errors.add(:zakat_grazing_status, :blank) if Zakat::LIVESTOCK_CATEGORIES.include?(zakat_category) && zakat_grazing_status.blank?
       errors.add(:zakat_harvested_on, :blank) if zakat_category == "crops" && zakat_harvested_on.blank?
     end
 end

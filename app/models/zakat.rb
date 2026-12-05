@@ -5,6 +5,8 @@ module Zakat
   # hides it and leaves its amounts out; the records are kept.
   FLAGS = %w[family livestock crops planning assistant reminders].freeze
   LIVESTOCK_CATEGORIES = %w[camels sheep cows].freeze
+  # grazing: on open pasture most of the year; fed: by the owner; working: ploughing, carrying.
+  GRAZING_STATUSES = %w[grazing fed working].freeze
   # Gold and silver are priced from their weight when it is given, otherwise
   # at their balance; worn jewellery is always taken at its balance.
   METAL_CATEGORIES = %w[gold silver jewellery].freeze

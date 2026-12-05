@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_190000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -1931,6 +1931,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_180000) do
 
   create_table "other_assets", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.date "zakat_harvested_on"
+    t.string "zakat_grazing_status"
     t.datetime "created_at", null: false
     t.jsonb "locked_attributes", default: {}
     t.string "subtype"
@@ -3245,6 +3246,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_180000) do
     t.boolean "intention", default: false, null: false
     t.index ["user_id", "hijri_year", "person_key"], name: "index_zakat_fitr_payments_one_per_person", unique: true
     t.index ["user_id"], name: "index_zakat_fitr_payments_on_user_id"
+  end
+
+  create_table "zakat_head_counts", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.string "category", null: false
+    t.integer "count", null: false
+    t.date "counted_on", null: false
+    t.datetime "created_at", null: false
+    t.string "grazing_status"
+    t.uuid "other_asset_id", null: false
+    t.datetime "updated_at", null: false
+    t.uuid "user_id", null: false
+    t.index ["other_asset_id", "counted_on"], name: "index_zakat_head_counts_on_other_asset_id_and_counted_on", unique: true
+    t.index ["user_id", "category"], name: "index_zakat_head_counts_on_user_id_and_category"
   end
 
   create_table "zakat_herd_years", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|

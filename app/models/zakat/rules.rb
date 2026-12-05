@@ -118,6 +118,17 @@ class Zakat::Rules
 
   def livestock_threshold(category) = @config[:livestock_thresholds].fetch(category)
 
+  # Whether animals kept this way owe Zakat as animals (rules v5, 5.20): the
+  # majority ask for grazing, Maliki counts fed animals too, and working
+  # animals are exempt. Unknown (nil) is for a scholar, so it is not counted.
+  def livestock_counts?(grazing_status)
+    case grazing_status
+    when "grazing" then true
+    when "fed" then madhhab == "maliki"
+    else false
+    end
+  end
+
   # Every valid way to pay what a herd owes. Large herds of camels and cattle
   # can fit two sizes of animal equally well (200 camels: 4 hiqqa or 5 bint
   # labun); the owner chooses. The first is `livestock_due`.

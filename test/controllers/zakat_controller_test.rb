@@ -141,7 +141,7 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
   test "paying the money does not close the animals" do
     cash(10_000)
     @family.accounts.create!(name: "Flock", balance: 0, currency: @family.currency, owner: @user,
-                             accountable: OtherAsset.new(zakat_category: "sheep", zakat_quantity: 40, zakat_held_since: Date.current - 400))
+                             accountable: OtherAsset.new(zakat_category: "sheep", zakat_grazing_status: "grazing", zakat_quantity: 40, zakat_held_since: Date.current - 400))
     @user.zakat_cycles.create!(started_on: Date.current - 354, ends_on: Date.current, calendar: "hijri",
                                status: "due", matured_on: Date.current, matured_net: 10_000)
     post pay_zakat_path, params: { intention: "1" }

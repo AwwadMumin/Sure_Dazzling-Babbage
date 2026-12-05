@@ -16,7 +16,10 @@ class Zakat::OtherAssetFieldsTest < ActiveSupport::TestCase
   end
 
   test "accepts whole herds and assets with no Zakat type" do
-    assert asset("cows", 30).valid?
+    assert_not asset("cows", 30).valid?, "how the animals are fed is required"
+    herd = asset("cows", 30)
+    herd.zakat_grazing_status = "grazing"
+    assert herd.valid?
     assert OtherAsset.new.valid?
   end
 
@@ -45,11 +48,11 @@ class Zakat::OtherAssetFieldsTest < ActiveSupport::TestCase
   end
 
   test "a quantity that is not a number is refused, also over a zero" do
-    asset = OtherAsset.new(zakat_category: "sheep", zakat_quantity: "abc")
+    asset = OtherAsset.new(zakat_category: "sheep", zakat_grazing_status: "grazing", zakat_quantity: "abc")
     assert_not asset.valid?
     assert asset.errors.of_kind?(:zakat_quantity, :not_a_number)
 
-    asset = OtherAsset.create!(zakat_category: "sheep", zakat_quantity: 0)
+    asset = OtherAsset.create!(zakat_category: "sheep", zakat_grazing_status: "grazing", zakat_quantity: 0)
     asset.zakat_quantity = "abc"
     assert_not asset.valid?
   end

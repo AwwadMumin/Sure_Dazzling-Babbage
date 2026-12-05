@@ -31,6 +31,10 @@
     <% end %>
   </div>
 
+  <% if card.unknown.any? %>
+    <%= render DS::Alert.new(message: t(".unknown_grazing", names: card.unknown.to_sentence), variant: :warning) %>
+  <% end %>
+
   <dl class="space-y-2">
     <%= render DS::DetailRow.new(label: t(".count"), value: t(".count_of_nisab", count: number_with_delimiter(card.count), nisab: card.threshold), align: :center) %>
     <% if year %>

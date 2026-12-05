@@ -14,7 +14,7 @@ class ZakatPlanningControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "every tab renders with everything in use" do
-    account("Flock", 0, OtherAsset.new(zakat_category: "sheep", zakat_quantity: 40, zakat_held_since: Date.current - 400))
+    account("Flock", 0, OtherAsset.new(zakat_category: "sheep", zakat_grazing_status: "grazing", zakat_quantity: 40, zakat_held_since: Date.current - 400))
     @user.zakat_dependants.create!(name: "Omar", relation: "child", minor: true)
     @user.zakat_dependants.create!(name: "Sara", relation: "spouse")
     @user.zakat_payments.create!(status: "planned", amount: 5, currency: "USD", planned_on: Date.current + 3, recipient: "Charity")
@@ -98,7 +98,7 @@ class ZakatPlanningControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "gives animals in parts" do
-    account("Flock", 0, OtherAsset.new(zakat_category: "sheep", zakat_quantity: 130, zakat_held_since: Date.current - 400))
+    account("Flock", 0, OtherAsset.new(zakat_category: "sheep", zakat_grazing_status: "grazing", zakat_quantity: 130, zakat_held_since: Date.current - 400))
     get zakat_path
     year = @user.zakat_herd_years.find_by!(status: "due")
 
@@ -118,7 +118,7 @@ class ZakatPlanningControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "gives the value of the animals in money" do
-    account("Flock", 0, OtherAsset.new(zakat_category: "sheep", zakat_quantity: 130, zakat_held_since: Date.current - 400))
+    account("Flock", 0, OtherAsset.new(zakat_category: "sheep", zakat_grazing_status: "grazing", zakat_quantity: 130, zakat_held_since: Date.current - 400))
     patch zakat_path(tab: "animals"), params: { zakat: { animals_by_value: "1", animal_prices: { sheep: "150" } } }
     assert_redirected_to zakat_path(tab: "animals")
 
@@ -213,7 +213,7 @@ class ZakatPlanningControllerTest < ActionDispatch::IntegrationTest
     year = @user.zakat_herd_years.create!(category: "camels", status: "due", animal_count: 200, started_on: Date.current - 354,
                                           ends_on: Date.current, anchor_on: Date.current - 354, due: { "hiqqa" => 4 })
     @family.accounts.create!(name: "Camels", balance: 0, currency: @family.currency, owner: @user,
-                             accountable: OtherAsset.new(zakat_category: "camels", zakat_quantity: 200, zakat_held_since: Date.current - 354))
+                             accountable: OtherAsset.new(zakat_category: "camels", zakat_grazing_status: "grazing", zakat_quantity: 200, zakat_held_since: Date.current - 354))
 
     get new_zakat_herd_payment_path(year_id: year.id)
     assert_select "input[type=radio][name=form]", 2

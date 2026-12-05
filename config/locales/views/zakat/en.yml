@@ -224,6 +224,12 @@ en:
     held_since_hint: When you first had these animals. Their year is counted from this date; leave empty to count from the day they were added here.
     crop_kg_label: Harvest (kg)
     crop_kg_hint: Zakat applies from 612 kg (Hanafi - on any amount). Up to 744 kg, scholars differ on whether it is reached.
+    grazing_label: How the animals are fed
+    grazing_blank: Choose one
+    grazing_statuses:
+      grazing: Graze on open pasture most of the year
+      fed: Fed by me most of the year
+      working: Used for work (ploughing, carrying)
     harvested_on_label: Harvest date
     harvested_on_hint: Each harvest has its own date. A payment covers the harvest of that date only.
     irrigation_label: How the crop was watered
@@ -362,6 +368,7 @@ en:
       given_ahead: Already given for this year
       expected: "Not due yet: %{animals} if nothing changes until the year ends."
       pay_early: Give early
+      unknown_grazing: "Needs a scholar: %{names} has no answer to how the animals are fed, so it is not counted. Grazing, fed and working animals are treated differently."
       or: or
       in_money: "or %{amount} in money"
     schedule:
@@ -600,10 +607,10 @@ en:
         title: Zakat on animals
         rule: Each kind of animal has its own nisab and its own lunar year, 5 camels, 30 cows, or 40 sheep and goats. What is due is set by the number you have. These figures are for animals kept for milk or breeding that graze on open pasture. Animals bought to be sold are trade goods, so enter those as money instead.
         schools:
-          hanafi: The animals must graze for most of the year. The number is needed at the start and the end of the year. The value of the animal may be given in money.
-          maliki: Animals fed by their owner count as well as grazing ones. Falling below the number ends the year. The animal itself is given.
-          shafii: The animals must graze freely. Falling below the number ends the year. The animal itself is given.
-          hanbali: The animals must graze for most of the year. Falling below the number ends the year. The animal itself is given.
+          hanafi: The animals must graze for most of the year; fed and working animals owe nothing as animals. The number is needed at the start and the end of the year. The value of the animal may be given in money.
+          maliki: Animals fed by their owner count as well as grazing ones. Working animals owe nothing. Falling below the number ends the year. The animal itself is given.
+          shafii: The animals must graze for most of the year; another Shafi'i view asks only for enough grazing that an animal could live on it. Animals fed by you or used for work owe nothing as animals. Falling below the number ends the year. The animal itself is given.
+          hanbali: The animals must graze for most of the year; fed and working animals owe nothing as animals. Falling below the number ends the year. The animal itself is given.
           none: The animals must graze for most of the year. The animal itself is given.
       crops:
         title: Zakat on crops

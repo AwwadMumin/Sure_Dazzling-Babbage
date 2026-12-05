@@ -15,7 +15,7 @@ class Zakat::Calculator
   Item = Data.define(:name, :amount)
   # What the herd would owe today. `reached_on` is the day it first had enough
   # animals, nil below the nisab. Its year is kept by Zakat::HerdTracker.
-  Herd = Data.define(:name, :category, :count, :due, :options, :reached_on)
+  Herd = Data.define(:name, :category, :count, :due, :options, :reached_on, :unknown)
   # `payment` is the ZakatKindPayment that already covers it, if any.
   Harvest = Data.define(:account, :kg, :harvested_on, :irrigation, :due_kg, :payment, :debt_needs_scholar) do
     def paid? = !payment.nil?
@@ -317,11 +317,26 @@ class Zakat::Calculator
     @herds ||= other_assets.select { |a| Zakat::LIVESTOCK_CATEGORIES.include?(a.accountable.zakat_category) }
                            .group_by { |a| a.accountable.zakat_category }
                            .map do |category, herd_accounts|
-      count = herd_accounts.sum { |a| a.accountable.zakat_quantity.to_i }
+      count = herd_count_on(category, Date.current)
+      unknown = herd_accounts.select { |a| a.accountable.zakat_grazing_status.blank? }.map(&:name).sort
       Herd.new(name: herd_accounts.map(&:name).sort.to_sentence, category: category, count: count,
-               due: rules.livestock_due(category, count),
-               options: rules.livestock_options(category, count), reached_on: herd_reached_on(category, herd_accounts))
+               due: rules.livestock_due(category, count), options: rules.livestock_options(category, count),
+               reached_on: herd_reached_on(category), unknown: unknown)
     end
+  end
+
+  # The animals of one kind that owe Zakat as animals, held on `date`.
+  def herd_count_on(category, date)
+    head_counts(category).sum do |_, rows|
+      row = rows.reverse_each.find { |r| r.counted_on <= date }
+      row && rules.livestock_counts?(row.grazing_status) ? row.count : 0
+    end
+  end
+
+  # The fewest such animals held on any day from `from` to `to`.
+  def herd_lowest_count(category, from, to)
+    days = head_counts(category).values.flatten.map(&:counted_on).select { |d| d > from && d <= to }
+    ([ from ] + days).uniq.map { |date| herd_count_on(category, date) }.min
   end
 
   def harvests
@@ -420,14 +435,28 @@ class Zakat::Calculator
 
     # The first day the animals held since then make up the nisab. Animals with
     # no date count from the day they were entered.
-    def herd_reached_on(category, herd_accounts)
-      count = 0
-      herd_accounts.map { |a| [ a.accountable.zakat_held_since || a.created_at.to_date, a.accountable.zakat_quantity.to_i ] }
-                   .sort_by(&:first).each do |since, animals|
-        count += animals
-        return since if count >= rules.livestock_threshold(category)
+    def herd_reached_on(category)
+      days = head_counts(category).values.flatten.map(&:counted_on).uniq.sort
+      days.find { |date| herd_count_on(category, date) >= rules.livestock_threshold(category) }
+    end
+
+    # { entry id => [rows by date] } for one kind of animal: the rows on record,
+    # and for an entry with none, its own fields from the day it was held since.
+    HeadCountRow = Data.define(:counted_on, :count, :grazing_status)
+
+    def head_counts(category)
+      @head_counts ||= begin
+        stored = ZakatHeadCount.where(user_id: user.id).order(:counted_on).to_a.group_by(&:category)
+        Zakat::LIVESTOCK_CATEGORIES.index_with do |kind|
+          rows = stored.fetch(kind, []).group_by(&:other_asset_id).transform_values { |list| list.map { |r| HeadCountRow.new(r.counted_on, r.count, r.grazing_status) } }
+          other_assets.select { |a| a.accountable.zakat_category == kind && !rows.key?(a.accountable_id) }.each do |a|
+            owned = a.accountable
+            rows[a.accountable_id] = [ HeadCountRow.new(owned.zakat_held_since || a.created_at.to_date, owned.zakat_quantity.to_i, owned.zakat_grazing_status) ]
+          end
+          rows
+        end
       end
-      nil
+      @head_counts.fetch(category)
     end
 
     def of_type(type) = accounts.select { |a| a.accountable_type == type && a.classification == "asset" }
