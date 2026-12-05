@@ -7,6 +7,7 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
     @family.accounts.destroy_all
     @user.zakat_cycles.destroy_all
     @user.update_zakat_preferences(enabled: true, madhhab: "hanbali", nisab_basis: "silver", silver_price_override: "1")
+    @user.update_zakat_preferences(Zakat::FLAGS.to_h { |flag| [ :"#{flag}_enabled", true ] }.except(:reminders_enabled))
   end
 
   test "wealth exactly at the nisab reaches it" do

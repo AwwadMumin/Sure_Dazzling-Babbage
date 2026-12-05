@@ -6,6 +6,7 @@ class Zakat::DonationTest < ActiveSupport::TestCase
     @user.update_zakat_preferences(enabled: true, madhhab: "hanafi")
     @account = @user.accessible_accounts.writable_by(@user).visible.find_by(accountable_type: "Depository")
     @recipient = "Local committee"
+    @user.update_zakat_preferences(Zakat::FLAGS.to_h { |flag| [ :"#{flag}_enabled", true ] }.except(:reminders_enabled))
   end
 
   test "a blank recipient or unknown account is refused and nothing is recorded" do

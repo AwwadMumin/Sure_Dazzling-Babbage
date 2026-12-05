@@ -2,6 +2,12 @@ class ZakatController < ApplicationController
   include ZakatEnabled
 
   TABS = %w[overview animals payments scenario family logs].freeze
+  # The experimental part each tab belongs to.
+  TAB_FLAGS = { "animals" => "livestock", "payments" => "planning", "scenario" => "planning", "family" => "family" }.freeze
+  # The same for the "why" pages about one.
+  WHY_FLAGS = { "livestock" => "livestock", "crops" => "crops", "fitr" => "family" }.freeze
+
+  require_zakat_flag :planning, only: %i[scenario calendar]
 
   def show
     @calculator = Zakat::Calculator.new(Current.user)
@@ -15,17 +21,18 @@ class ZakatController < ApplicationController
     @expected_amount = @tracker.expected_amount
     @can_pay = @tracker.payable_cycles.any?
     @payments = Current.user.zakat_cycles.paid.logged.newest_first
-    @kind_payments = Current.user.zakat_kind_payments.newest_first
+    @kind_payments = Current.user.zakat_kind_payments.newest_first.select { |p| flag?(p.kind == "crop" ? "crops" : "livestock") }
     @herd_tracker = Zakat::HerdTracker.new(Current.user, calculator: @calculator)
     @herd_tracker.refresh!
     @herds = @herd_tracker.cards
     @schedule = Zakat::Schedule.new(Current.user, tracker: @tracker)
     @zakat_payments = Current.user.zakat_payments.order(Arel.sql("COALESCE(paid_on, planned_on) DESC"), created_at: :desc).to_a
     @people = Zakat::People.new(Current.user, tracker: @tracker)
+    @tabs = TABS.select { |tab| TAB_FLAGS[tab].nil? || flag?(TAB_FLAGS[tab]) }
     @fitr = Zakat::Fitr.new(Current.user)
-    @fitr_payments = Current.user.zakat_fitr_payments.order(paid_on: :desc, name: :asc)
+    @fitr_payments = flag?("family") ? Current.user.zakat_fitr_payments.order(paid_on: :desc, name: :asc) : ZakatFitrPayment.none
     @scenario = scenario_for(@tracker)
-    @active_tab = params[:tab].presence_in(TABS) || "overview"
+    @active_tab = params[:tab].presence_in(@tabs) || "overview"
     @breadcrumbs = [ [ t("breadcrumbs.home"), root_path ], [ t("breadcrumbs.zakat"), nil ] ]
   end
 
@@ -50,6 +57,9 @@ class ZakatController < ApplicationController
 
   # The rule behind one line of the page, opened in a dialog.
   def why
+    flag = WHY_FLAGS[params[:item].to_s]
+    return head(:not_found) if flag && !flag?(flag)
+
     @explanation = Zakat::Explanation.new(Current.user, params[:item].to_s, account_id: params[:account_id])
     head :not_found unless @explanation.known?
   end
@@ -113,6 +123,8 @@ class ZakatController < ApplicationController
   end
 
   private
+    def flag?(name) = Current.user.public_send(:"zakat_#{name}_enabled?")
+
     def scenario_for(tracker)
       submitted = params[:scenario].is_a?(ActionController::Parameters) ? params[:scenario].permit(:spend, :receive, :sell, :price) : {}
       Zakat::Scenario.new(Current.user, tracker: tracker, **submitted.to_h.symbolize_keys)

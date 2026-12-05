@@ -829,9 +829,10 @@ class User < ApplicationRecord
     family.accounts.where(owner_id: id, zakat_dependant_id: nil)
   end
 
-  # Emails 30 and 7 days before a Zakat date; off until turned on.
-  def zakat_reminders_enabled?
-    preferences&.dig("zakat_reminders_enabled") == true
+  # zakat_family_enabled?, zakat_reminders_enabled? and the rest of Zakat::FLAGS.
+  # Reminders are emails 30 and 7 days before a Zakat date.
+  Zakat::FLAGS.each do |flag|
+    define_method(:"zakat_#{flag}_enabled?") { preferences&.dig("zakat_#{flag}_enabled") == true }
   end
 
   # Whether the value of the animals owed may be given in money instead.
@@ -924,6 +925,10 @@ class User < ApplicationRecord
       prefs["zakat_include_interest"] = ActiveModel::Type::Boolean.new.cast(attrs[:include_interest]) == true if attrs.key?(:include_interest)
       prefs["zakat_crypto_status"] = attrs[:crypto_status].presence_in(Zakat::CRYPTO_STATUSES) if attrs.key?(:crypto_status)
       prefs["zakat_reminders_enabled"] = ActiveModel::Type::Boolean.new.cast(attrs[:reminders]) == true if attrs.key?(:reminders)
+      Zakat::FLAGS.each do |flag|
+        key = :"#{flag}_enabled"
+        prefs["zakat_#{key}"] = ActiveModel::Type::Boolean.new.cast(attrs[key]) == true if attrs.key?(key)
+      end
       prefs["zakat_shared_with_family"] = ActiveModel::Type::Boolean.new.cast(attrs[:shared_with_family]) == true if attrs.key?(:shared_with_family)
       prefs["zakat_fitr_staple"] = attrs[:fitr_staple].presence_in(Zakat::Fitr::STAPLES) if attrs.key?(:fitr_staple)
       prefs["zakat_fitr_price_per_kg"] = attrs[:fitr_price_per_kg].to_s.to_d.then { |price| price.positive? ? price.to_s : nil } if attrs.key?(:fitr_price_per_kg)

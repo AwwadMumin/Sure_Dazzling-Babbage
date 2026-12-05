@@ -29,11 +29,16 @@ class Zakat::HerdTracker
 
   def rules = calculator.rules
 
+  # With livestock switched off, the years are left exactly as they were.
   def refresh!
+    return unless @user.zakat_livestock_enabled?
+
     @user.with_lock { categories.each { |category| advance(category) } }
   end
 
   def cards
+    return [] unless @user.zakat_livestock_enabled?
+
     years = @user.zakat_herd_years.open.order(:started_on).group_by(&:category)
     (herds.keys | years.keys).map { |category| card(category, years.fetch(category, [])) }
   end
@@ -50,6 +55,8 @@ class Zakat::HerdTracker
   # `paid_value` their value in money was given instead. Returns the
   # ZakatKindPayment, or nil when they are not owed or may not be given yet.
   def give!(year_id, animals, recipient: nil, recipient_category: nil, note: nil, paid_value: nil)
+    return unless @user.zakat_livestock_enabled?
+
     @user.with_lock do
       year = @user.zakat_herd_years.open.find_by(id: year_id)
       next unless year

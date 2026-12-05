@@ -342,6 +342,28 @@
   <% end %>
 <% end %>
 
+<% if @user.zakat_enabled? %>
+  <%= settings_section title: t(".zakat_experimental_title"), subtitle: t(".zakat_experimental_subtitle") do %>
+    <%= styled_form_with scope: :user, url: settings_preferences_path, method: :patch, class: "space-y-4",
+          data: { controller: "auto-submit-form" } do %>
+      <% Zakat::FLAGS.each do |flag| %>
+        <label for="user_zakat_<%= flag %>_enabled" class="flex cursor-pointer items-center gap-4 justify-between">
+          <div class="text-sm space-y-1">
+            <p class="text-primary font-medium"><%= t(".zakat_flags.#{flag}.title") %></p>
+            <p class="text-secondary"><%= t(".zakat_flags.#{flag}.hint") %></p>
+          </div>
+          <%= render DS::Toggle.new(
+                id: "user_zakat_#{flag}_enabled",
+                name: "user[zakat_#{flag}_enabled]",
+                checked: @user.public_send(:"zakat_#{flag}_enabled?"),
+                data: { auto_submit_form_target: "auto" }
+          ) %>
+        </label>
+      <% end %>
+    <% end %>
+  <% end %>
+<% end %>
+
 <%# Preview features toggle — visible to all users, not just admins. Lives at
     the bottom of Preferences as a standalone card (no section header) so the
     toggle row is the entire surface. Posts directly to

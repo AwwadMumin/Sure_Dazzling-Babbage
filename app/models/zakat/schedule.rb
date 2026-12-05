@@ -60,6 +60,8 @@ class Zakat::Schedule
     end
 
     def animal_events
+      return [] unless @user.zakat_livestock_enabled?
+
       @user.zakat_herd_years.where(status: "active").map do |year|
         title = I18n.t("zakat.schedule.animals", category: I18n.t("zakat.categories.#{year.category}"))
         event("herd-#{year.id}", :animals, title, year.ends_on)
@@ -67,6 +69,8 @@ class Zakat::Schedule
     end
 
     def payment_events
+      return [] unless @user.zakat_planning_enabled?
+
       @user.zakat_payments.planned.map do |payment|
         title = payment.recipient.present? ? I18n.t("zakat.schedule.payment_to", name: payment.recipient) : I18n.t("zakat.schedule.payment")
         event("payment-#{payment.id}", :payment, title, payment.planned_on, @calculator.convert(payment.amount, payment.currency))
@@ -74,6 +78,8 @@ class Zakat::Schedule
     end
 
     def fitr_events
+      return [] unless @user.zakat_family_enabled?
+
       fitr = Zakat::Fitr.new(@user)
       return [] if fitr.unpaid.empty?
 
@@ -81,6 +87,8 @@ class Zakat::Schedule
     end
 
     def dependant_events
+      return [] unless @user.zakat_family_enabled?
+
       @user.zakat_dependants.includes(:zakat_cycles).reject(&:exempt?).flat_map do |dependant|
         dependant.zakat_cycles.select { |c| c.status == "active" }.group_by(&:ends_on).keys.map do |date|
           event("dependant-#{dependant.id}-#{date.iso8601}", :dependant, I18n.t("zakat.schedule.dependant", name: dependant.name), date)

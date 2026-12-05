@@ -7,7 +7,7 @@
     <%= form.fields_for :accountable do |asset_form| %>
       <div class="space-y-2" data-controller="zakat-fields">
         <%= asset_form.select :zakat_category,
-            Zakat::OTHER_ASSET_CATEGORIES.map { |category| [ t("zakat.categories.#{category}"), category ] },
+            zakat_categories_for(Current.user, asset_form.object).map { |category| [ t("zakat.categories.#{category}"), category ] },
             { label: t("zakat.category_label"), include_blank: t("zakat.category_none") },
             { data: { zakat_fields_target: "select", action: "zakat-fields#update" } } %>
         <p class="hidden text-sm text-secondary" data-zakat-fields-target="section" data-show-when="gold silver jewellery">

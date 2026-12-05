@@ -10,6 +10,7 @@ class Zakat::RulesVectorsTest < ActiveSupport::TestCase
     @user = users(:family_admin)
     @family = @user.family
     reset
+    @user.update_zakat_preferences(Zakat::FLAGS.to_h { |flag| [ :"#{flag}_enabled", true ] }.except(:reminders_enabled))
   end
 
   test "vector 01: debt as large as the cash" do

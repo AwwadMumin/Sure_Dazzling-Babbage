@@ -1,5 +1,6 @@
 class ZakatPaymentsController < ApplicationController
   include ZakatEnabled
+  require_zakat_flag :planning
 
   before_action :set_tracker, only: %i[new create pay]
   before_action :set_payment, only: %i[pay destroy]

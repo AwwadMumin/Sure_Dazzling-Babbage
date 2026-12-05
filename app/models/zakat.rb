@@ -1,5 +1,9 @@
 module Zakat
   PURPOSES = %w[personal rental for_sale].freeze
+
+  # Experimental parts, each off until turned on in Settings > Preferences. Off
+  # hides it and leaves its amounts out; the records are kept.
+  FLAGS = %w[family livestock crops planning assistant reminders].freeze
   LIVESTOCK_CATEGORIES = %w[camels sheep cows].freeze
   # Gold and silver are priced from their weight when it is given, otherwise
   # at their balance; worn jewellery is always taken at its balance.

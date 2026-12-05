@@ -1,0 +1,89 @@
+require "test_helper"
+
+# One test per experimental flag: off hides and leaves out, on brings back.
+class ZakatFlagsTest < ActionDispatch::IntegrationTest
+  setup do
+    sign_in @user = users(:family_admin)
+    @family = @user.family
+    @family.accounts.destroy_all
+    @user.zakat_cycles.destroy_all
+    @user.update_zakat_preferences(enabled: true, madhhab: "hanafi", nisab_basis: "silver", silver_price_override: "1")
+  end
+
+  test "every flag is off until turned on" do
+    Zakat::FLAGS.each { |flag| assert_not @user.public_send(:"zakat_#{flag}_enabled?"), flag }
+  end
+
+  test "family" do
+    @user.zakat_dependants.create!(name: "Kid", relation: "child")
+    toggled(:family) do |on|
+      assert_equal on, Zakat::Schedule.new(@user.reload).events.any? { |e| e.kind == :fitr }
+      assert_tab "family", on
+      get new_zakat_dependant_path
+      assert_response on ? :success : :not_found
+      get why_zakat_path(item: "fitr")
+      assert_response on ? :success : :not_found
+    end
+  end
+
+  test "livestock" do
+    asset(zakat_category: "sheep", zakat_quantity: 40)
+    toggled(:livestock) do |on|
+      assert_equal on ? 1 : 0, Zakat::Calculator.new(@user.reload).herds.size
+      assert_tab "animals", on
+      get why_zakat_path(item: "livestock")
+      assert_response on ? :success : :not_found
+    end
+    assert_equal 1, @user.zakat_herd_years.where(status: "active").count, "kept while off"
+  end
+
+  test "crops" do
+    asset(zakat_category: "crops", zakat_quantity: 1_000, zakat_irrigation: "rain")
+    toggled(:crops) do |on|
+      assert_equal on ? 1 : 0, Zakat::Calculator.new(@user.reload).harvests.size
+      get why_zakat_path(item: "crops")
+      assert_response on ? :success : :not_found
+    end
+  end
+
+  test "planning" do
+    toggled(:planning) do |on|
+      assert_tab "payments", on
+      assert_tab "scenario", on
+      get new_zakat_payment_path
+      assert_response on ? :success : :not_found
+      get calendar_zakat_path
+      assert_response on ? :success : :not_found
+    end
+  end
+
+  test "assistant" do
+    toggled(:assistant) do |on|
+      names = Assistant.function_classes(@user.reload).map(&:name)
+      assert_equal on, names.include?("search_zakat_rules")
+    end
+  end
+
+  test "reminders" do
+    toggled(:reminders) { |on| assert_equal on, @user.reload.zakat_reminders_enabled? }
+  end
+
+  private
+    def toggled(flag)
+      [ false, true, false, true ].each do |on|
+        patch settings_preferences_path, params: { user: { "zakat_#{flag}_enabled" => on ? "1" : "0" } }
+        yield on
+      end
+      patch settings_preferences_path, params: { user: { "zakat_#{flag}_enabled" => "0" } }
+    end
+
+    def assert_tab(tab, on)
+      get zakat_path
+      assert_response :success
+      assert_select "[data-testid=zakat-tabs] button[data-id=?]", tab, count: on ? 1 : 0
+    end
+
+    def asset(attrs)
+      @family.accounts.create!(name: "Asset", balance: 0, currency: @family.currency, owner: @user, accountable: OtherAsset.new(attrs))
+    end
+end

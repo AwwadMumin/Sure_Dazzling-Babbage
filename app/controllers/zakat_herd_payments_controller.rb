@@ -1,6 +1,7 @@
 # Animals given for the year of one herd, all at once or in parts.
 class ZakatHerdPaymentsController < ApplicationController
   include ZakatEnabled
+  require_zakat_flag :livestock
 
   before_action :set_herd
 

@@ -17,6 +17,27 @@ en:
         zakat_madhhab_prompt: Choose a madhhab
         zakat_recalculates: Changing these settings recalculates your Zakat history.
         zakat_madhhab_hint: The rules of this school are applied when your Zakat is worked out.
+        zakat_experimental_title: Zakat experimental features
+        zakat_experimental_subtitle: Not finished yet. Switching one off hides it and leaves its amounts out; your records are kept.
+        zakat_flags:
+          family:
+            title: Family and Zakat al-Fitr
+            hint: Dependants judged on their own, and Zakat al-Fitr. Accounts given to a dependant stay out of your own figures.
+          livestock:
+            title: Livestock
+            hint: Camels, cattle, sheep and goats, paid in animals.
+          crops:
+            title: Crops
+            hint: Harvests, paid in kind.
+          planning:
+            title: Planning
+            hint: Instalments, paying ahead, what-if and the calendar.
+          assistant:
+            title: Zakat assistant
+            hint: Lets the AI assistant read your Zakat figures and the rulebook.
+          reminders:
+            title: Email reminders
+            hint: An email 30 and 7 days before a Zakat date. Needs a mail server.
   trades:
     form:
       zakat_purpose: Stock purpose - Zakat

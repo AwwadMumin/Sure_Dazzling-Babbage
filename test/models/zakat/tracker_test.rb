@@ -51,6 +51,7 @@ class Zakat::TrackerTest < ActiveSupport::TestCase
     @user = users(:family_admin)
     @user.zakat_cycles.destroy_all
     @today = Date.current
+    @user.update_zakat_preferences(Zakat::FLAGS.to_h { |flag| [ :"#{flag}_enabled", true ] }.except(:reminders_enabled))
   end
 
   def track(madhhab, wealth_by_offset, default: 0, trade: {})

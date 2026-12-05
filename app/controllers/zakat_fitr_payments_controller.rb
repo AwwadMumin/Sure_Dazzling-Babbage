@@ -1,5 +1,6 @@
 class ZakatFitrPaymentsController < ApplicationController
   include ZakatEnabled
+  require_zakat_flag :family
 
   # One person when `person` is given, otherwise everyone not paid for yet.
   def create

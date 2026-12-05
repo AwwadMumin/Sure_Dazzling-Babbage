@@ -1,5 +1,6 @@
 class ZakatDependantsController < ApplicationController
   include ZakatEnabled
+  require_zakat_flag :family
 
   before_action :set_dependant, only: %i[edit update destroy pay]
 

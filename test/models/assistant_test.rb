@@ -93,6 +93,7 @@ class AssistantTest < ActiveSupport::TestCase
       { role: "user", content: "Can you help me understand my spending habits?" },
       { role: "user", content: "What is my net worth?" }
     ]
+    users(:family_admin).update_zakat_preferences(Zakat::FLAGS.to_h { |flag| [ :"#{flag}_enabled", true ] }.except(:reminders_enabled))
   end
 
   test "errors get added to chat" do

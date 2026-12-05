@@ -20,7 +20,8 @@ class ZakatDependant < ApplicationRecord
   scope :by_name, -> { order(:name) }
 
   delegate :family, :zakat_madhhab, :zakat_calendar, :zakat_nisab_basis, :zakat_gold_nisab_grams,
-           :zakat_debt_mode, :zakat_include_interest?, :zakat_crypto_status, :zakat_metal_price_override, to: :user
+           :zakat_debt_mode, :zakat_include_interest?, :zakat_crypto_status, :zakat_metal_price_override,
+           :zakat_family_enabled?, :zakat_livestock_enabled?, :zakat_crops_enabled?, to: :user
 
   # Accounts of `user` that can be given to a dependant.
   def self.assignable_accounts(user)

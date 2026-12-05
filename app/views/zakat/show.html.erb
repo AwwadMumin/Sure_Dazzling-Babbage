@@ -26,7 +26,7 @@
       </p>
     </div>
     <div class="flex items-center gap-2">
-      <% if Current.user.ai_enabled? %>
+      <% if Current.user.ai_enabled? && Current.user.zakat_assistant_enabled? %>
         <%= button_to chats_path, params: { chat: { content: t(".ask_assistant_prompt") } }, class: "inline-flex items-center gap-1.5 rounded-lg border border-primary bg-container px-3 py-1.5 text-sm font-medium text-primary hover:bg-container-hover", data: { testid: "zakat-ask-assistant" } do %>
           <%= icon "sparkles", size: "sm" %>
           <%= t(".ask_assistant") %>
@@ -44,14 +44,14 @@
 
   <%= render DS::Tabs.new(active_tab: @active_tab, url_param_key: "tab", testid: "zakat-tabs") do |tabs| %>
     <% tabs.with_nav(classes: "overflow-x-auto no-scrollbar") do |nav| %>
-      <% ZakatController::TABS.each do |tab| %>
+      <% @tabs.each do |tab| %>
         <% nav.with_btn(id: tab, label: t(".tabs.#{tab}"), classes: "min-w-max") %>
       <% end %>
     <% end %>
 
     <% tabs.with_panel(tab_id: "overview") do %>
       <div class="space-y-6">
-        <% if (soon = @schedule.near.first) %>
+        <% if Current.user.zakat_planning_enabled? && (soon = @schedule.near.first) %>
           <%= render DS::Alert.new(message: t(".coming_up", title: soon.title, count: soon.days_left, date: format_date(soon.date)), variant: soon.days_left <= 7 ? :warning : :info) %>
         <% end %>
 
@@ -183,7 +183,7 @@
               <% elsif cycle && !calc.rules.early_payment_allowed?(cycle.days_left) %>
                 <%= render DS::Alert.new(message: t(".pay_too_early", days: calc.rules.early_payment_days), variant: :info) %>
               <% end %>
-              <% if cycle %>
+              <% if cycle && Current.user.zakat_planning_enabled? %>
                 <%= render DS::Link.new(text: t(".pay_in_parts"), href: zakat_path(tab: "payments"), variant: :outline, full_width: true, data: { turbo_frame: "_top" }) %>
               <% end %>
             <% end %>
@@ -212,7 +212,7 @@
           <% end %>
         <% end %>
 
-        <%= render "zakat/schedule", schedule: @schedule %>
+        <%= render "zakat/schedule", schedule: @schedule if Current.user.zakat_planning_enabled? %>
 
         <%# Charts %>
         <div class="grid grid-cols-1 @3xl:grid-cols-3 gap-4">
@@ -400,7 +400,6 @@
                   Zakat::CALENDARS.map { |c| [ t("zakat.calendars.#{c}", days: Zakat::HAWL_DAYS[c], rate: number_to_percentage(Zakat::MONEY_RATES[c] * 100, precision: 3, strip_insignificant_zeros: true)), c ] },
                   { label: t(".calendar"), selected: calc.calendar },
                   { data: { auto_submit_form_target: "auto" } } %>
-              <%= render "zakat/toggle_row", field: "reminders", checked: Current.user.zakat_reminders_enabled?, title: t(".reminders"), hint: t(".reminders_hint") %>
             </div>
 
             <div class="space-y-4">
@@ -423,20 +422,28 @@
       </div>
     <% end %>
 
-    <% tabs.with_panel(tab_id: "animals") do %>
-      <%= render "zakat/animals", herds: @herds, herd_tracker: @herd_tracker %>
+    <% if @tabs.include?("animals") %>
+      <% tabs.with_panel(tab_id: "animals") do %>
+        <%= render "zakat/animals", herds: @herds, herd_tracker: @herd_tracker %>
+      <% end %>
     <% end %>
 
-    <% tabs.with_panel(tab_id: "payments") do %>
-      <%= render "zakat/payments", payments: @zakat_payments, tracker: @tracker %>
+    <% if @tabs.include?("payments") %>
+      <% tabs.with_panel(tab_id: "payments") do %>
+        <%= render "zakat/payments", payments: @zakat_payments, tracker: @tracker %>
+      <% end %>
     <% end %>
 
-    <% tabs.with_panel(tab_id: "scenario") do %>
-      <%= render "zakat/scenario", scenario: @scenario %>
+    <% if @tabs.include?("scenario") %>
+      <% tabs.with_panel(tab_id: "scenario") do %>
+        <%= render "zakat/scenario", scenario: @scenario %>
+      <% end %>
     <% end %>
 
-    <% tabs.with_panel(tab_id: "family") do %>
-      <%= render "zakat/family", people: @people, fitr: @fitr %>
+    <% if @tabs.include?("family") %>
+      <% tabs.with_panel(tab_id: "family") do %>
+        <%= render "zakat/family", people: @people, fitr: @fitr %>
+      <% end %>
     <% end %>
 
     <% tabs.with_panel(tab_id: "logs") do %>

@@ -4,6 +4,15 @@ module ZakatHelper
     animals.map { |animal, count| t("zakat.animals.#{animal}", count: count) }.to_sentence
   end
 
+  # Animals and crops are offered only while switched on; an item that already
+  # is one keeps its kind.
+  def zakat_categories_for(user, asset)
+    hidden = []
+    hidden += Zakat::LIVESTOCK_CATEGORIES unless user.zakat_livestock_enabled?
+    hidden << "crops" unless user.zakat_crops_enabled?
+    Zakat::OTHER_ASSET_CATEGORIES - (hidden - [ asset&.zakat_category ])
+  end
+
   def zakat_kilos(kilos)
     number_with_precision(kilos, precision: 3, strip_insignificant_zeros: true, delimiter: ",")
   end

@@ -294,6 +294,8 @@ class Zakat::Calculator
   # One herd per kind of animal: the nisab is judged on all the owner has,
   # however many accounts they are entered in.
   def herds
+    return [] unless user.zakat_livestock_enabled?
+
     @herds ||= other_assets.select { |a| Zakat::LIVESTOCK_CATEGORIES.include?(a.accountable.zakat_category) }
                            .group_by { |a| a.accountable.zakat_category }
                            .map do |category, herd_accounts|
@@ -304,6 +306,8 @@ class Zakat::Calculator
   end
 
   def harvests
+    return [] unless user.zakat_crops_enabled?
+
     @harvests ||= other_assets.select { |a| a.accountable.zakat_category == "crops" }.map do |account|
       kg = account.accountable.zakat_quantity.to_d
       irrigation = account.accountable.zakat_irrigation
