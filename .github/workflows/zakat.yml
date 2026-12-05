@@ -1,0 +1,62 @@
+name: Zakat
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  zakat:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    env:
+      PLAID_CLIENT_ID: foo
+      PLAID_SECRET: bar
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432 # pipelock:ignore
+      REDIS_URL: redis://localhost:6379
+      RAILS_ENV: test
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: --health-cmd="pg_isready" --health-interval=10s --health-timeout=5s --health-retries=3
+      redis:
+        image: redis
+        ports:
+          - 6379:6379
+        options: --health-cmd="redis-cli ping" --health-interval=10s --health-timeout=5s --health-retries=3
+
+    steps:
+      - name: Install packages
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y curl libvips postgresql-client libpq-dev
+
+      - name: Checkout code
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@f9c4492e86def3e644ab32a0ef185eda5b0c20d0 # v1.342.0
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+
+      - name: DB setup
+        run: |
+          bin/rails db:create
+          bin/rails db:schema:load
+
+      - name: Zakat tests
+        run: bin/rails test test/models/zakat test/controllers/zakat_controller_test.rb test/controllers/zakat_planning_controller_test.rb test/controllers/zakat_flags_test.rb test/controllers/pages_controller_test.rb
+
+      - name: Rubocop
+        run: bin/rubocop -f github
+
+      - name: Brakeman
+        run: bin/brakeman --no-pager
