@@ -247,9 +247,21 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
     assert_equal 0, calc.standing_income(Date.current - 100)
   end
 
+  test "two harvests of the same weight on different dates both owe" do
+    farm = @family.accounts.create!(name: "Wheat", balance: 0, currency: @family.currency, owner: @user,
+                                    accountable: OtherAsset.new(zakat_category: "crops", zakat_quantity: 1_000, zakat_irrigation: "rain", zakat_harvested_on: Date.current - 200))
+    first = calc.pay_crop!(farm.id)
+
+    farm.accountable.update!(zakat_harvested_on: Date.current)
+    second = calc.pay_crop!(farm.id)
+
+    assert_equal [ Date.current - 200, Date.current ], [ first.harvested_on, second.harvested_on ]
+    assert_equal [ 100, 100 ], [ first.kilos, second.kilos ]
+  end
+
   test "paying a crop is kept per harvest" do
     farm = @family.accounts.create!(name: "Wheat", balance: 0, currency: @family.currency, owner: @user,
-                                    accountable: OtherAsset.new(zakat_category: "crops", zakat_quantity: 1_000, zakat_irrigation: "rain"))
+                                    accountable: OtherAsset.new(zakat_category: "crops", zakat_quantity: 1_000, zakat_irrigation: "rain", zakat_harvested_on: Date.current))
     payment = calc.pay_crop!(farm.id)
 
     assert_equal 100, payment.kilos
@@ -262,7 +274,10 @@ class Zakat::CalculatorTest < ActiveSupport::TestCase
     farm.accountable.update!(zakat_irrigation: "paid")
     assert calc.harvests.sole.paid?, "the same harvest"
 
-    farm.accountable.update!(zakat_quantity: 2_000)
+    farm.accountable.update!(zakat_quantity: 1_100)
+    assert calc.harvests.sole.paid?, "a corrected weight is the same harvest"
+
+    farm.accountable.update!(zakat_harvested_on: Date.current - 1)
     assert calc.harvests.sole.owed?
     farm.destroy!
     assert_nil payment.reload.account_id, "the record outlives the account"

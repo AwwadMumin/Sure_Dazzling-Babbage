@@ -17,7 +17,7 @@ class Zakat::Calculator
   # animals, nil below the nisab. Its year is kept by Zakat::HerdTracker.
   Herd = Data.define(:name, :category, :count, :due, :reached_on)
   # `payment` is the ZakatKindPayment that already covers it, if any.
-  Harvest = Data.define(:account, :kg, :irrigation, :due_kg, :payment) do
+  Harvest = Data.define(:account, :kg, :harvested_on, :irrigation, :due_kg, :payment) do
     def paid? = !payment.nil?
     def owed? = due_kg.positive? && !paid?
   end
@@ -311,13 +311,14 @@ class Zakat::Calculator
     @harvests ||= other_assets.select { |a| a.accountable.zakat_category == "crops" }.map do |account|
       kg = account.accountable.zakat_quantity.to_d
       irrigation = account.accountable.zakat_irrigation
-      payment = crop_payments.find { |p| p.account_id == account.id && p.quantity == kg }
-      Harvest.new(account: account, kg: kg, irrigation: irrigation, due_kg: rules.crop_due_kg(kg, irrigation), payment: payment)
+      harvested_on = account.accountable.zakat_harvested_on
+      payment = crop_payments.find { |p| p.account_id == account.id && p.harvested_on == harvested_on }
+      Harvest.new(account: account, kg: kg, harvested_on: harvested_on, irrigation: irrigation, due_kg: rules.crop_due_kg(kg, irrigation), payment: payment)
     end
   end
 
   # A harvest owes Zakat once, however long it is kept, so a crop payment does
-  # not run out. A different weight is taken to be a new harvest.
+  # not run out. A harvest is its account and its harvest date.
   def crop_payments
     @crop_payments ||= user.zakat_kind_payments.where(kind: "crop").newest_first.to_a
   end
@@ -336,7 +337,7 @@ class Zakat::Calculator
     @crop_payments = @harvests = nil
     user.zakat_kind_payments.create!(
       kind: "crop", category: "crops", name: harvest.account.name, quantity: harvest.kg, irrigation: harvest.irrigation,
-      account: harvest.account, due: { "kg" => harvest.due_kg.to_s }, paid_on: Date.current, ends_on: year_end(Date.current), intention: true
+      account: harvest.account, harvested_on: harvest.harvested_on, due: { "kg" => harvest.due_kg.to_s }, paid_on: Date.current, ends_on: year_end(Date.current), intention: true
     )
   end
 

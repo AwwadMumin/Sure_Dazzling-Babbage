@@ -121,7 +121,7 @@ class ZakatControllerTest < ActionDispatch::IntegrationTest
 
   test "crops can be marked as paid and show in the logs" do
     farm = @family.accounts.create!(name: "Wheat", balance: 0, currency: @family.currency, owner: @user,
-                                    accountable: OtherAsset.new(zakat_category: "crops", zakat_quantity: 1_000, zakat_irrigation: "rain"))
+                                    accountable: OtherAsset.new(zakat_category: "crops", zakat_quantity: 1_000, zakat_irrigation: "rain", zakat_harvested_on: Date.current))
     get zakat_path
     assert_select "form[action=?]", pay_crop_zakat_path(account_id: farm.id)
 

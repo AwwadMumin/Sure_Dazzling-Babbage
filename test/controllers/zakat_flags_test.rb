@@ -38,7 +38,7 @@ class ZakatFlagsTest < ActionDispatch::IntegrationTest
   end
 
   test "crops" do
-    asset(zakat_category: "crops", zakat_quantity: 1_000, zakat_irrigation: "rain")
+    asset(zakat_category: "crops", zakat_quantity: 1_000, zakat_irrigation: "rain", zakat_harvested_on: Date.current)
     toggled(:crops) do |on|
       assert_equal on ? 1 : 0, Zakat::Calculator.new(@user.reload).harvests.size
       get why_zakat_path(item: "crops")
@@ -86,7 +86,7 @@ class ZakatFlagsTest < ActionDispatch::IntegrationTest
   test "no pay request is accepted without the intention" do
     @user.update_zakat_preferences(planning_enabled: true, family_enabled: true, crops_enabled: true)
     cash = @family.accounts.create!(name: "Cash", balance: 10_000, currency: @family.currency, owner: @user, accountable: Depository.new)
-    farm = asset(zakat_category: "crops", zakat_quantity: 1_000, zakat_irrigation: "rain")
+    farm = asset(zakat_category: "crops", zakat_quantity: 1_000, zakat_irrigation: "rain", zakat_harvested_on: Date.current)
     get zakat_path
     planned = @user.zakat_payments.create!(status: "planned", amount: 5, currency: @family.currency, planned_on: Date.current)
 

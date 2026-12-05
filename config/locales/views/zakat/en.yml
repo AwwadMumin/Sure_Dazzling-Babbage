@@ -224,6 +224,8 @@ en:
     held_since_hint: When you first had these animals. Their year is counted from this date; leave empty to count from the day they were added here.
     crop_kg_label: Harvest (kg)
     crop_kg_hint: Zakat applies from 612 kg. Up to 744 kg, scholars differ on whether it is reached.
+    harvested_on_label: Harvest date
+    harvested_on_hint: Each harvest has its own date. A payment covers the harvest of that date only.
     irrigation_label: How the crop was watered
     irrigations:
       rain: Rain water only (10%)

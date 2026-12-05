@@ -57,6 +57,10 @@
           <%= asset_form.select :zakat_irrigation,
               Zakat::IRRIGATIONS.map { |irrigation| [ t("zakat.irrigation_options.#{irrigation}"), irrigation ] },
               { label: t("zakat.irrigation_label"), include_blank: false } %>
+          <%= asset_form.date_field :zakat_harvested_on,
+              label: t("zakat.harvested_on_label"),
+              help_text: t("zakat.harvested_on_hint"),
+              max: Date.current %>
         </div>
       </div>
     <% end %>

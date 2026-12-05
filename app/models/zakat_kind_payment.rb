@@ -1,7 +1,7 @@
 # Zakat paid in kind: animals for a herd, kilos for a harvest. Money Zakat has
 # its own record (ZakatCycle). A herd has a year too (ZakatHerdYear), which can
 # be given in several parts. A harvest owes Zakat once, so a crop payment holds
-# for as long as its weight is unchanged.
+# for the harvest of that account and date.
 class ZakatKindPayment < ApplicationRecord
   KINDS = %w[livestock crop].freeze
 

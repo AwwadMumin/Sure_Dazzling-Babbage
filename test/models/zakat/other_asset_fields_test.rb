@@ -9,7 +9,10 @@ class Zakat::OtherAssetFieldsTest < ActiveSupport::TestCase
 
   test "crops need a known irrigation method" do
     assert_not asset("crops", 1000).valid?
-    assert asset("crops", 1000.5, "mixed").valid?
+    assert_not asset("crops", 1000.5, "mixed").valid?, "the harvest date is required"
+    dated = asset("crops", 1000.5, "mixed")
+    dated.zakat_harvested_on = Date.current
+    assert dated.valid?
   end
 
   test "accepts whole herds and assets with no Zakat type" do
