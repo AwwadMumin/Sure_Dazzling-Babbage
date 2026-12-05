@@ -134,6 +134,21 @@ Each line of the page opens its rule, the wording of the chosen school and the s
 
 Money from a gift or inheritance not yet received carries no Zakat in any school.
 
+## Sources
+
+Section 14 of the [rules file](zakat/ZAKAT_INDIVIDUAL_RULES_EN_v5.md#14-sources) lists every source and says how each was read: some pages in full through a summarizing tool, many only as search extracts, and no classical book opened directly. These are the ones the app cites in its "why" windows.
+
+| Source | Used for |
+| --- | --- |
+| [ZATCA, guide to Zakat for individuals](https://www.zatca.gov.sa/ar/HelpCenter/guidelines/Documents/Zakat_Individual.pdf) | Money, trade goods, gold and silver, the year |
+| [ZATCA, eServices manual 258](https://www.zatca.gov.sa/ar/eServices/Documents/eServices_Manual_258.pdf) | Livestock tables |
+| Dar al-Ifta Egypt, fatwas [15928](https://www.dar-alifta.org/ar/fatwa/details/15928), [23878](https://www.dar-alifta.org/ar/fatwa/details/23878), [13922](https://www.dar-alifta.org/ar/fatwa/details/13922), 394 | Debts, money owed, early payment, Zakat al-Fitr |
+| Dorar al-Saniyya encyclopedia, [2106](https://dorar.net/feqhia/2106), [2134](https://dorar.net/feqhia/2134), [2155](https://dorar.net/feqhia/2155), [2174](https://dorar.net/feqhia/2174), [2432](https://dorar.net/feqhia/2432), [2595](https://dorar.net/feqhia/2595) | A child's wealth, worn jewellery, combining gold and silver, trade goods, early payment, Zakat al-Fitr |
+| IslamWeb, fatwas [18856](https://islamweb.net/en/fatwa/18856), [13152](https://islamweb.net/en/fatwa/13152) | Grazing, crops |
+| International Islamic Fiqh Academy, resolutions 2, 21, 28 and 121 | Rent, paper money, shares |
+| IslamQA, fatwas 45691, 251794, 128613 | Interest, money received during the year |
+| [National Zakat Foundation, nisab](https://nzf.org.uk/?p=7530) | Nisab in grams |
+
 ## Assumptions we made
 
 These are our own readings and need a scholar or the team to confirm them.
