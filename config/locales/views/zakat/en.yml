@@ -195,6 +195,8 @@ en:
     debt_since_label: Owed since
     animals_count_label: Number of animals
     animals_count_hint: Zakat applies from 5 camels, 30 cows or 40 sheep and goats.
+    held_since_label: Held since
+    held_since_hint: When you first had these animals. Their year is counted from this date; leave empty to count from the day they were added here.
     crop_kg_label: Harvest (kg)
     crop_kg_hint: Zakat applies from 612 kg. Up to 744 kg, scholars differ on whether it is reached.
     irrigation_label: How the crop was watered
