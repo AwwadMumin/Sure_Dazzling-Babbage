@@ -64,6 +64,7 @@ Each part below has its own switch in **Settings > Preferences > Zakat experimen
 - While a year is unpaid, the year that follows it is not offered for early payment.
 - Years are counted from the first day tracked, which is at most one year before the feature was first opened.
 - A year keeps the calendar it began on.
+- A replay keeps the record of an unpaid year that starts on the same day again and updates it in place, so its id stays; years not found again are removed. A recorded payment still closes the year with its own start date, else the oldest due one.
 - When past daily balances, the settings, gold or silver items, rent, stock purposes, exchange rates, animals or crops change, every unpaid year is worked out again. Paid years are kept. Changing the calendar or typing a metal price does not trigger this.
 - The year of a lot ends with that day's spending already taken off: a withdrawal on the day a year ends lowers what that year is paid on.
 - Marking as paid records what contributed. Money paid on **early** is left out until the paid year's end date, and only while it is still held: the amount left out is the smaller of what was paid on and the lowest wealth since the payment. Paying a completed year leaves nothing out. A year opened by today's payment cannot be paid the same day.
@@ -152,7 +153,7 @@ Businesses, a minor's or ward's money, joint ownership shares, collecting a Hana
 
 | Limitation | Planned fix |
 | --- | --- |
-| A replay deletes and recreates unpaid years (Z17): ids change, and a payment can be matched to the wrong receipt if its start date moved | Match rebuilt years to existing ones by person and start date, update in place, link payments by id |
+| A replay matches a recorded payment to the year with the same start date; if that date moved, it closes the oldest due year instead | Store on the payment the id of the year it closed |
 | Opening the Zakat page (a GET) writes to the database, replays years and calls the price service (Z15) | `Zakat::RefreshJob`, enqueued after account sync, entry changes and Zakat settings changes, and daily so that years still end; the page reads stored results and shows "updated <time>", and runs the refresh inline once when nothing is stored |
 | A debt against a harvest is not measured: any debt owed raises "needs a scholar" | Ask which debts relate to the harvest |
 | Crops entered before the harvest date was asked for take the day they were entered | The user corrects the date |

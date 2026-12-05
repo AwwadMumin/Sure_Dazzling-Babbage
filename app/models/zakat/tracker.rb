@@ -237,7 +237,7 @@ class Zakat::Tracker
       were_due = rebuild ? @user.zakat_cycles.where(status: "due").pluck(:started_on, :ends_on) : []
       forget_unpaid_cycles if rebuild
 
-      cycles = open_cycles
+      cycles = rebuild ? [] : open_cycles
       @previous_cash = history.cash(from)
 
       (from..to).each do |date|
@@ -255,6 +255,7 @@ class Zakat::Tracker
         cycles = judge(cycles, history, date, paid, nisab)
       end
 
+      drop_unused_cycles
       note_removed_years(were_due)
     end
 
@@ -275,11 +276,19 @@ class Zakat::Tracker
       advance_single(cycles, date, wealth, nisab)
     end
 
-    # A year keeps the calendar it began on, even when it is worked out again.
+    # The unpaid years are worked out again. Each keeps its calendar, and a
+    # year that starts on the same day again is the same record, updated in
+    # place, so its id does not change.
     def forget_unpaid_cycles
-      unpaid = @user.zakat_cycles.where.not(status: "paid")
+      unpaid = @user.zakat_cycles.where.not(status: "paid").order(:created_at).to_a
       @began_with = unpaid.to_h { |c| [ c.started_on, [ c.calendar, c.ends_on ] ] }
-      unpaid.destroy_all
+      @reusable = unpaid.group_by(&:started_on)
+    end
+
+    # Unpaid years the replay did not find again.
+    def drop_unused_cycles
+      @reusable&.values&.flatten&.each(&:destroy!)
+      @reusable = nil
     end
 
     # Takes out of a replay the years that a recorded payment closed.
@@ -384,10 +393,12 @@ class Zakat::Tracker
     def start_cycle(date, lot_net: nil)
       calendar, ends_on = @began_with&.fetch(date, nil) || [ calculator.calendar, calculator.year_end(date) ]
 
-      @user.zakat_cycles.create!(
-        started_on: date, ends_on: ends_on, calendar: calendar,
-        madhhab: @user.zakat_madhhab, status: "active", lot_net: lot_net
-      )
+      attributes = { started_on: date, ends_on: ends_on, calendar: calendar, madhhab: @user.zakat_madhhab, status: "active", lot_net: lot_net }
+      cycle = @reusable&.fetch(date, nil)&.shift
+      return @user.zakat_cycles.create!(attributes) unless cycle
+
+      cycle.update!(ZakatCycle.column_defaults.except("id", "user_id", "zakat_dependant_id", "created_at", "updated_at").merge(attributes.stringify_keys))
+      cycle
     end
 
     # One running year for the whole wealth (Hanafi, or no school chosen),

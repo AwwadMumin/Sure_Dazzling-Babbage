@@ -35,14 +35,15 @@ class Zakat::PastPricesTest < ActiveSupport::TestCase
     assert first.any?
 
     travel 1.day do
+      Zakat::Tracker.any_instance.expects(:forget_unpaid_cycles).never
       refresh.()
-      assert_includes @user.zakat_cycles.pluck(:id), first.sole, "nothing changed"
     end
 
     gold.accountable.update!(zakat_karat: 18)
     travel 2.days do
+      Zakat::Tracker.any_instance.unstub(:forget_unpaid_cycles)
+      Zakat::Tracker.any_instance.expects(:forget_unpaid_cycles).once.returns(nil)
       refresh.()
-      assert_not_includes @user.zakat_cycles.pluck(:id), first.sole
     end
   end
 
