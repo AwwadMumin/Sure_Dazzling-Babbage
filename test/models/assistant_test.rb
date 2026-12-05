@@ -197,6 +197,31 @@ class AssistantTest < ActiveSupport::TestCase
     end
   end
 
+  test "an answer that used Zakat tools lists its rules, labels the web and says it is not a fatwa" do
+    @chat.user.update_zakat_preferences(enabled: true, assistant_enabled: true)
+    Assistant::Function::SearchZakatRules.any_instance.stubs(:call).returns(excerpts: [ { id: "c1", section: "5.1 Nisab" } ])
+    Assistant::Function::SearchZakatWeb.any_instance.stubs(:call).returns(source: "web", sources: [ { title: "A", url: "https://example.org/a" } ])
+    assistant = Assistant::Builtin.new(@chat, functions: [ Assistant::Function::SearchZakatRules, Assistant::Function::SearchZakatWeb ])
+    assistant.stubs(:get_model_provider).returns(@provider)
+    @assistant = assistant
+
+    requests = %w[search_zakat_rules search_zakat_web].map.with_index do |name, i|
+      provider_function_request(id: i.to_s, call_id: i.to_s, function_name: name, function_args: '{"query":"nisab"}')
+    end
+    done = provider_response_chunk(id: "2", model: "gpt-4.1", messages: [ provider_message(id: "1", text: "Answer.") ], function_requests: [])
+    expect_provider_rounds(
+      [ provider_response_chunk(id: "1", model: "gpt-4.1", messages: [], function_requests: requests) ],
+      [ provider_text_chunk("Answer."), done ]
+    )
+
+    @assistant.respond_to(@message)
+
+    content = @chat.messages.ordered.where(type: "AssistantMessage").last.content
+    assert_includes content, "Rule excerpts used: c1 (5.1 Nisab)"
+    assert_includes content, "web: https://example.org/a"
+    assert content.end_with?("Not a fatwa. Ask a qualified scholar.")
+  end
+
   test "responds with tool function calls" do
     @assistant.expects(:get_model_provider).with("gpt-4.1").returns(@provider).once
 

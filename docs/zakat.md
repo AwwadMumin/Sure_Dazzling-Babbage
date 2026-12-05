@@ -159,3 +159,13 @@ bin/rails test test/models/zakat test/controllers/zakat_controller_test.rb test/
 ```
 
 `test/models/zakat/rules_vectors_test.rb` holds one test per worked example in the rules file. Skipped examples are the out-of-scope ones.
+
+## Assistant
+
+Off unless "Zakat assistant" is switched on in Settings. Every answer that used a Zakat tool ends with the rule excerpts it was given, web pages labelled "web", and "Not a fatwa. Ask a qualified scholar." The app adds this, not the model.
+
+Environment variables (none is stored in the repository):
+
+- `GEMINI_API_KEY`: web search fallback. Without it (or `EMBEDDING_ACCESS_TOKEN`) the web search says it is not set up.
+- `ZAKAT_WEB_MODEL`: optional, defaults to `gemini-2.5-flash`.
+- The chat itself uses the app's usual AI provider settings.
