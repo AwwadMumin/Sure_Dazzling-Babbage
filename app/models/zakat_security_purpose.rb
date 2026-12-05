@@ -7,5 +7,6 @@ class ZakatSecurityPurpose < ApplicationRecord
   belongs_to :security
 
   validates :purpose, inclusion: { in: PURPOSES }
+  validates :dividends_amount, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
   validates :security_id, uniqueness: { scope: :account_id }
 end

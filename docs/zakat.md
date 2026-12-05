@@ -15,17 +15,17 @@ Only accounts the user **owns** are counted, not accounts shared with them. Amou
 | Account or asset | Treatment |
 | --- | --- |
 | Depository | Full balance, minus excluded interest |
-| Investment | Cash part in full. Holdings marked "trading" in full. Long-term holdings count only through the cash their income becomes. An account with no holdings is judged by its own purpose |
+| Investment | Cash part in full. Holdings marked short-term (trading) in full: 2.5% of their market value. Long-term holdings: the owner says whether the company pays Zakat for them; if it does they are left out, if not Zakat is owed on the **dividends paid to the owner** (amount entered), at 2.5%. A long-term holding with no dividends entered is listed under "Left out" and not counted. An account with no holdings is judged by its own purpose and answers |
 | Vehicle, property: for sale | Full value |
-| Vehicle, property: rental | The rental income entered |
+| Vehicle, property: rental | The rental income entered: rent held outside the listed accounts (rent already paid into an account counts there). Counted from the day it was entered |
 | Vehicle, property: personal | Not counted |
-| Gold, silver | Weight × live price (gold × karat / 24) when a weight is given, otherwise the balance |
+| Gold, silver | Weight × live price (gold × karat / 24) when a weight is given, otherwise the balance. Counted from the day it was entered |
 | Worn jewellery | Counted at its balance in the Hanafi school only; otherwise listed as exempt |
 | Money owed to you | By debtor status, origin and school (below) |
 | Crypto | Listed but not counted, unless the user chooses to include it at market value |
 | Interest earned in the last year | Left out unless the user includes it. Found by the whole words "interest", فائدة, فوائد or ربا (with or without ال) in a transaction name or category, or the "Interest" trade label. The page lists what was matched |
-| Camels, sheep, cows | Counted by head, all accounts of one kind together, owed in animals |
-| Crops | Owed in kind per harvest entry: 650 kg threshold; 10% rain-fed, 7.5% mixed, 5% irrigated at a cost |
+| Camels, sheep, cows | Counted by head, all accounts of one kind together, owed in animals. Marked as paid per herd; a different head count is owed again |
+| Crops | Owed in kind per harvest entry: 650 kg threshold; 10% rain-fed, 7.5% mixed, 5% irrigated at a cost. Marked as paid per harvest; a changed harvest is owed again |
 | Liabilities | Deducted by school and debt setting (below) |
 
 ## Madhhab rules
@@ -51,6 +51,7 @@ Only accounts the user **owns** are counted, not accounts shared with them. Amou
 - Years are counted from the first day tracked, which is at most one year before the feature was first opened.
 - A year keeps the calendar it began on.
 - When past daily balances or the settings change, every unpaid year is worked out again. Paid years are kept. Changing the calendar or typing a metal price does not trigger this.
+- The year of a lot ends with that day's spending already taken off: a withdrawal on the day a year ends lowers what that year is paid on.
 - Marking as paid records what contributed. Money paid on **early** is left out until the paid year's end date, and only while it is still held: the amount left out is the smaller of what was paid on and the lowest wealth since the payment. Paying a completed year leaves nothing out. A year opened by today's payment cannot be paid the same day.
 
 ## Formulas
@@ -58,7 +59,8 @@ Only accounts the user **owns** are counted, not accounts shared with them. Amou
 - Net wealth = counted wealth − deductible debts − money paid on early and still held.
 - Money Zakat = net wealth × 2.5% (Hijri year) or × 2.577% (Gregorian year), when due.
 - Gold value = weight × karat / 24 × price of one gram of 24k gold.
-- By parts: gold value / gold nisab value + silver value / silver nisab value + other money / nisab ≥ 1.
+- By parts: gold value / gold nisab value + silver value / silver nisab value + other money / nisab ≥ 1. When it holds, the net wealth is judged against the metals held plus what is still missing of one nisab, so the Zakat is due even if the total is under the nisab in use (for example the gold nisab).
+- Short-term stock: Zakat = market value × 2.5%. Long-term stock: Zakat = dividends paid to the owner × 2.5%, or nothing if the company pays Zakat. Dividends of 1,000 on a stock worth 100,000 owe 25 (once the wealth reaches the nisab).
 - Debts, default setting: a loan counts its next 12 instalments; cards and other debts count in full. Other settings: all debts, or none. Sellable assets that carry no Zakat are set against debts first (Maliki: only if owned a year; personal property counts only when marked as land, agricultural land, commercial, investment property or second home).
 
 ## Money owed to you
@@ -80,7 +82,7 @@ These are our own readings and need a scholar or the team to confirm them.
 1. When gold and silver combine by parts, other money and goods enter the ratio as a share of the nisab.
 2. Jewellery with no metal stated is taken as gold.
 3. With no metal price available, metal items are counted.
-4. With the nisab basis set to gold, the parts ratio can reach 1 while the value is under the chosen nisab. This is not handled.
+4. The dividends of a long-term stock are one amount entered by the owner. They count from the day the stock was entered, and the lunar year from receipt of each dividend is not tracked.
 5. A shared account counts wholly for its owner; ownership shares are not supported.
 6. Expected livestock amounts follow commonly published tables; the rules file does not cover them.
 
@@ -101,7 +103,7 @@ Businesses, a minor's or ward's money, joint ownership shares, collecting a Hana
 | Money paid on early that is spent and replaced on the same day is still treated as held | Follow transactions rather than daily balances |
 | Maliki: a property with no type is taken to be the home | Ask for the type |
 | Interest is recognised by a fixed word list; other wordings are missed, and a match cannot be overruled one by one | Let the user mark transactions |
-| Livestock and crops are incomplete: no grazing or one-year condition, one crop threshold for all schools, no payment record of their own | A separate module with its own years |
+| Livestock and crops are incomplete: no grazing or one-year condition, one crop threshold for all schools; their payment record covers one year and does not follow the herd through the year | A separate module with its own years |
 | A recalculation that lowers a due amount without removing the year is not announced | Show what changed |
 | The dashboard shows the years as last evaluated | Show the date, or refresh |
 | Rules not reviewed by a scholar | Scholar review of the rules and the assumptions above |

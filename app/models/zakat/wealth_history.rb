@@ -2,7 +2,8 @@
 # balances so the year can start on the day the nisab was actually reached.
 # Today's figure is the calculator's own. What has no daily record (rentals,
 # gold and silver, interest left out, debts set against other assets) is
-# counted at its current level every day.
+# counted at its current level, and rentals and metals only from the day they
+# were entered.
 #
 # Alongside the total it gives the cash-like part, whose rises are money
 # received, and the trade-goods part, which the Maliki and Shafi'i schools
@@ -30,7 +31,7 @@ class Zakat::WealthHistory
   def raw_net(date)
     return @calculator.raw_net_wealth if date >= @to
 
-    [ series[:total].fetch(date, 0.to_d) + @calculator.standing_income, 0.to_d ].max
+    [ series[:total].fetch(date, 0.to_d) + @calculator.standing_income(date), 0.to_d ].max
   end
 
   # Whether any account has a figure for that day.

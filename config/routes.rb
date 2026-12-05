@@ -509,6 +509,7 @@ Rails.application.routes.draw do
   # Zakat management, available once switched on in Settings > Preferences.
   resource :zakat, only: %i[show update], controller: "zakat" do
     post :pay
+    post :pay_kind
   end
 
   resources :budgets, only: %i[index show edit update], param: :month_year do
@@ -589,6 +590,7 @@ Rails.application.routes.draw do
       patch :remap_security
       post :reset_security
       post :sync_prices
+      patch :update_zakat
     end
 
     resources :lots, only: :update, controller: "holding_lots" do

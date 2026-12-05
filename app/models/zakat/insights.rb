@@ -6,6 +6,7 @@ class Zakat::Insights
   MIX = {
     cash: { color: "var(--color-blue-500)", icon: "banknote" },
     trading_stocks: { color: "var(--color-violet-500)", icon: "chart-line" },
+    long_term_stocks: { color: "var(--color-cyan-500)", icon: "landmark" },
     for_sale: { color: "var(--color-orange-500)", icon: "car" },
     rental_income: { color: "var(--color-green-500)", icon: "building-2" },
     gold_silver: { color: "var(--color-warning)", icon: "gem" },
@@ -33,10 +34,10 @@ class Zakat::Insights
 
   # Net wealth as a share of the nisab, uncapped.
   def nisab_percent
-    nisab = calculator.nisab
-    return 0 unless nisab&.positive?
+    limit = calculator.threshold
+    return 0 unless limit&.positive?
 
-    (calculator.net_wealth / nisab * 100).round
+    (calculator.net_wealth / limit * 100).round
   end
 
   # What the counted wealth is made of, largest first.

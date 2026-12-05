@@ -2,6 +2,7 @@ class Investment < ApplicationRecord
   include Accountable
 
   validates :zakat_purpose, inclusion: { in: ZakatSecurityPurpose::PURPOSES }
+  validates :zakat_dividends, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
 
   # Tax treatment categories:
   # - taxable: Gains taxed when realized

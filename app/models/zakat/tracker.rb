@@ -76,7 +76,7 @@ class Zakat::Tracker
     return calculator.money_due if unpaid.zero?
 
     base = calculator.net_wealth - unpaid
-    base < calculator.nisab ? 0.to_d : amount_on(cycle, base)
+    base < calculator.threshold ? 0.to_d : amount_on(cycle, base)
   end
 
   # What marking as paid would record now, early payment included.
@@ -136,7 +136,7 @@ class Zakat::Tracker
     end
 
     def replay(from, to, rebuild:)
-      nisab = calculator.nisab
+      nisab = calculator.threshold
       paid = @user.zakat_cycles.paid.to_a
       # Back far enough to see whether money paid on early has been held since.
       reach = paid.select { |c| c.ends_on > from }.map(&:paid_on)
@@ -306,6 +306,11 @@ class Zakat::Tracker
     def advance_lots(cycles, date, wealth, cash, trade, nisab)
       cycles.each { |c| c.update!(lot_net: wealth) if c.status == "active" && c.lot_net.nil? }
 
+      # What was spent comes off before any year is judged, so a withdrawal on
+      # the day a year ends lowers what that year is paid on.
+      held = cycles.reject(&:due?).sum(0.to_d) { |c| lot_net(c) }
+      cycles = take_from_lots(cycles, held - wealth) if wealth < held
+
       cycles.select { |c| c.status == "active" && date >= c.ends_on }.each do |c|
         if wealth >= nisab
           c.update!(status: "due", matured_on: date, matured_net: [ c.lot_net.to_d - unpaid_before(c), 0.to_d ].max)
@@ -323,11 +328,7 @@ class Zakat::Tracker
 
       # A due year's money is carried by the year that followed it.
       delta = wealth - cycles.reject(&:due?).sum { |c| lot_net(c) }
-      if delta.positive? && wealth >= nisab
-        cycles = add_to_lots(cycles, date, delta, [ cash - @previous_cash, 0.to_d ].max, nisab)
-      elsif delta.negative?
-        cycles = take_from_lots(cycles, -delta)
-      end
+      cycles = add_to_lots(cycles, date, delta, [ cash - @previous_cash, 0.to_d ].max, nisab) if delta.positive? && wealth >= nisab
 
       @previous_cash = cash
       cycles
@@ -388,9 +389,7 @@ class Zakat::Tracker
         "total_amount" => amount.to_s,
         "paid_flag" => true,
         "lines" => calculator.wealth_lines.map { |l| { "name" => l.name, "amount" => l.amount.to_s, "paid" => true } },
-        "excluded" => calculator.exclusions.map { |c| { "paid_on" => c.paid_on.iso8601, "amount" => c.paid_net.to_s } },
-        "herds" => calculator.herds.map { |h| { "name" => h.name, "category" => h.category, "count" => h.count, "due" => h.due } },
-        "harvests" => calculator.harvests.map { |h| { "name" => h.account.name, "kg" => h.kg.to_s, "irrigation" => h.irrigation, "due_kg" => h.due_kg.to_s } }
+        "excluded" => calculator.exclusions.map { |c| { "paid_on" => c.paid_on.iso8601, "amount" => c.paid_net.to_s } }
       }
       snapshot["lots"] = parts.map { |c, n, a| { "started_on" => c.started_on.iso8601, "ends_on" => c.ends_on.iso8601, "net" => n.to_s, "amount" => a.to_s } } if rules.separate_receipts?
       snapshot

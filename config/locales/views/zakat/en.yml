@@ -20,7 +20,7 @@ en:
   trades:
     form:
       zakat_purpose: Stock purpose - Zakat
-      zakat_purpose_hint: Long-term stocks count only the income they earn. Trading stocks count their full value.
+      zakat_purpose_hint: Short-term stocks count their full value, 2.5% of it. For long-term stocks you are asked whether the company pays Zakat and, if not, about the dividends you received.
   zakat:
     tour:
       label: "Zakat page tour"
@@ -65,6 +65,9 @@ en:
     pay:
       paid: Zakat marked as paid.
       nothing_due: There is no Zakat to pay yet.
+    pay_kind:
+      paid: Marked as paid.
+      nothing_due: There is nothing left to pay on this.
     update:
       invalid_price: "The price was not saved. Enter a positive number, using a dot for decimals."
     madhhabs:
@@ -94,6 +97,7 @@ en:
       receivable: Scholars differ on this, so it is not counted
       interest: Forbidden money, not counted; give it away
       worn_jewelry: Worn jewelry is not zakatable in your school
+      stock_share: Long-term stock. Enter the dividends paid to you to count it
       below_nisab: Does not reach the nisab under your school's way of combining
     receivable_modes:
       at_collection: "Zakat when collected, for %{years} year(s)"
@@ -112,16 +116,26 @@ en:
       silver: silver
     stock_purposes:
       long_term: Long-term investment
-      trading: Buy and sell for profit
+      trading: Short term, quick buy and sell
     purposes:
       personal: Personal use
       rental: Rented out
       for_sale: For sale
     purpose_label: Purpose - Zakat
     investment_purpose_label: Stock purpose - Zakat
-    investment_purpose_hint: Applies to the balance you enter and to any holding without its own purpose. Long-term counts only the income earned; trading counts the full value.
+    investment_purpose_hint: Applies to the balance you enter and to any holding without its own purpose. Short-term counts the full value; long-term counts the dividends you enter.
+    company_pays_label: Does the company pay Zakat for you?
+    company_pays_hint: If it does, this stock is left out of your Zakat.
+    company_pays_options:
+      "yes": "Yes, the company pays"
+      "no": "No, I pay"
+    dividends_label: Dividends paid to you
+    dividends_hint: The total dividends this stock paid you. 2.5% of it is your Zakat.
+    holding_zakat_title: Zakat
+    holding_zakat_save: Save
+    holding_zakat_saved: Zakat details saved.
     rental_income_label: Rental income
-    rental_income_hint: Income received from renting it out. Only this income counts, not the value.
+    rental_income_hint: Rent you have received and hold outside the accounts listed here. Rent already paid into an account is counted there, so do not enter it again. Only this income counts, not the value.
     category_label: Zakat type
     category_none: Not a Zakat asset
     metal_value_hint: With a weight, gold and silver are priced at today's metal price. With no weight, the balance is taken as the market value. Worn jewellery is always counted at its balance.
@@ -209,6 +223,8 @@ en:
         other: "%{count} payments"
       paid_on_title: What it was paid on
       details: Details
+      kind_title: Paid in kind
+      kind_label: "%{name}, paid %{date}"
       lot: "Received %{started}, year ends %{ends}"
       empty_title: No payments yet
       empty_hint: Zakat you mark as paid is kept here with everything that contributed to it.
@@ -222,6 +238,7 @@ en:
     wealth:
       cash: Cash in accounts
       trading_stocks: Trading stocks (full value)
+      long_term_stocks: Dividends on long-term stocks
       for_sale: Vehicles and property for sale (full value)
       rental_income: Rental income
       money_owed: Money people owe you
@@ -280,6 +297,7 @@ en:
       received: Received on
       receipts_more: and %{count} more, soonest first
       amount_title: Zakat to pay
+      paid_on: "Paid %{date}"
       expected: "Not due yet: %{amount} if nothing changes until the year ends."
       pay: Mark as paid
       pay_confirm_title: Mark Zakat as paid?

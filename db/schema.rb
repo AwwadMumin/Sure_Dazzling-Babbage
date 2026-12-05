@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_05_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pgcrypto"
@@ -1518,6 +1518,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_180000) do
     t.string "subtype"
     t.datetime "updated_at", null: false
     t.string "zakat_purpose", default: "long_term", null: false
+    t.boolean "zakat_company_pays", default: false, null: false
+    t.decimal "zakat_dividends", precision: 19, scale: 4
   end
 
   create_table "invitations", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
@@ -3207,12 +3209,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_180000) do
     t.index ["user_id"], name: "index_zakat_cycles_on_user_id"
   end
 
+  create_table "zakat_kind_payments", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
+    t.uuid "user_id", null: false
+    t.uuid "account_id"
+    t.string "kind", null: false
+    t.string "category", null: false
+    t.string "name", null: false
+    t.decimal "quantity", precision: 19, scale: 4, null: false
+    t.string "irrigation"
+    t.jsonb "due", default: {}, null: false
+    t.date "paid_on", null: false
+    t.date "ends_on", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_zakat_kind_payments_on_account_id"
+    t.index ["user_id", "kind", "category", "paid_on"], name: "index_zakat_kind_payments_on_lookup"
+    t.index ["user_id"], name: "index_zakat_kind_payments_on_user_id"
+  end
+
   create_table "zakat_security_purposes", id: :uuid, default: -> { "gen_random_uuid()" }, force: :cascade do |t|
     t.uuid "account_id", null: false
     t.uuid "security_id", null: false
     t.string "purpose", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "company_pays", default: false, null: false
+    t.decimal "dividends_amount", precision: 19, scale: 4
     t.index ["account_id", "security_id"], name: "index_zakat_security_purposes_on_account_id_and_security_id", unique: true
     t.index ["account_id"], name: "index_zakat_security_purposes_on_account_id"
     t.index ["security_id"], name: "index_zakat_security_purposes_on_security_id"
@@ -3432,6 +3454,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_180000) do
   add_foreign_key "wise_accounts", "wise_items", on_delete: :cascade
   add_foreign_key "wise_items", "families"
   add_foreign_key "zakat_cycles", "users"
-  add_foreign_key "zakat_security_purposes", "accounts"
-  add_foreign_key "zakat_security_purposes", "securities"
+  add_foreign_key "zakat_kind_payments", "accounts", on_delete: :nullify
+  add_foreign_key "zakat_kind_payments", "users", on_delete: :cascade
+  add_foreign_key "zakat_security_purposes", "accounts", on_delete: :cascade
+  add_foreign_key "zakat_security_purposes", "securities", on_delete: :cascade
 end
